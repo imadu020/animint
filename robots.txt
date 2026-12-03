@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://animint.pages.dev/sitemap.xml
