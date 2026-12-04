@@ -1,12 +1,10 @@
-/* AniMint — ad loader (Adsterra scaffold, EMPTY config).
-   AniMint is not registered with Adsterra yet, so every slot is empty and
-   removes itself — no blank boxes ever show. When registration happens,
-   fill window.ADS_CONFIG.slots with the real codes:
-   page-top = 728x90 banner · page-bottom = 300x250 banner + Native banner. */
+/* AniMint — ad loader. Adsterra wired 4 Dec 2026 (site 6251374).
+   page-top = 728x90 banner · page-bottom = 300x250 banner + Native banner
+   (below content). Empty slots remove themselves — nothing shows. */
 window.ADS_CONFIG = {
   slots: {
-    "page-top": "",
-    "page-bottom": ""
+    "page-top": "<script>atOptions={'key':'2f5f93dbf04d5bc7693ac3abcacaee1f','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/2f5f93dbf04d5bc7693ac3abcacaee1f/invoke.js\"></script>",
+    "page-bottom": "<script>atOptions={'key':'c87e44e6f079689262d6ab0dc562fe96','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/c87e44e6f079689262d6ab0dc562fe96/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/6a9bf9dd415a9e67208465da273e0c33/invoke.js\"></script><div id=\"container-6a9bf9dd415a9e67208465da273e0c33\"></div>"
   }
 };
 (function () {
