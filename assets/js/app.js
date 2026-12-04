@@ -582,6 +582,39 @@
     loadTopPage(true);
   }
 
+  /* ================= MOVIES ================= */
+  if (page === "movies") {
+    var mbox = document.getElementById("movies-grid");
+    var mfilter = "", mpage = 1;
+    document.querySelectorAll("[data-movie-btn]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll("[data-movie-btn]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        mfilter = b.getAttribute("data-movie-btn");
+        mpage = 1; loadMoviePage(true);
+      });
+    });
+    var MOV_Q = "query ($page: Int, $sort: [MediaSort]) { Page(page: $page, perPage: 25) { pageInfo { hasNextPage } " +
+      "media(type: ANIME, isAdult: false, format: MOVIE, sort: $sort) { " + CARD + " } } }";
+    function loadMoviePage(reset) {
+      if (reset) skeleton(mbox, 12);
+      var sort = mfilter === "bypopularity" ? ["POPULARITY_DESC"] : ["SCORE_DESC"];
+      anilist("movies:" + mfilter + ":" + mpage, MOV_Q, { page: mpage, sort: sort }).then(function (d) {
+        var pg = d.Page || {};
+        var list = (pg.media || []).map(function (m) { return normMedia(m); });
+        if (reset) fillGrid(mbox, list, true);
+        else {
+          var g = mbox.querySelector(".grid");
+          list.forEach(function (a, i) { g.appendChild(card(a, (mpage - 1) * 25 + i + 1)); });
+        }
+        if (pg.pageInfo && pg.pageInfo.hasNextPage) {
+          loadMoreBtn(mbox, function (btn) { mpage++; loadMoviePage(false); btn.remove(); });
+        }
+      }).catch(function () { if (reset) errorState(mbox, function () { loadMoviePage(true); }); });
+    }
+    loadMoviePage(true);
+  }
+
   /* ================= SCHEDULE ================= */
   if (page === "schedule") {
     var sbox = document.getElementById("sched-list");
