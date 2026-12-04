@@ -18,12 +18,14 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 NAV = [
     ("/season/", "Season Chart"),
     ("/top/", "Top Anime"),
+    ("/trending/", "Trending"),
     ("/scenes/", "Scenes"),
     ("/manga/", "Manga"),
     ("/characters/", "Characters"),
     ("/schedule/", "Schedule"),
     ("/finder/", "Finder"),
     ("/quiz/", "Quiz"),
+    ("/mylist/", "My List"),
     ("/guides/", "Guides"),
 ]
 
@@ -31,7 +33,7 @@ SISTERS = [
     ("Dreamland", "#FF6A00", "https://dreamlandhd.pages.dev",
      "Watch free legal classics and public-domain anime"),
     ("Playpocket", "#FF1744", "https://playpocket.pages.dev",
-     "100 free browser games, no downloads"),
+     "200 free browser games, no downloads"),
     ("WebMint", "#25FB8E", "https://webmintpk.pages.dev",
      "Every free tool and website in one hub"),
 ]
@@ -66,26 +68,26 @@ def head(title, desc, path, ld=None, extra=""):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="{BASE}/og-image.png?v=20261204">
+<meta property="og:image" content="{BASE}/og-image.png?v=20261204e3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="{BASE}/og-image.png?v=20261204">
+<meta name="twitter:image" content="{BASE}/og-image.png?v=20261204e3">
 <meta name="theme-color" content="{COLOR}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261204">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261204">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261204">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261204">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261204">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261204e3">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261204e3">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261204e3">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261204e3">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261204e3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=20261204">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261204e3">
 {ld_html}{extra}</head>
 """
 
@@ -96,7 +98,7 @@ def header(current):
     return f"""<body>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.png?v=20261204" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes" width="96" height="96"></span>Ani<em>Mint</em></a>
+    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.png?v=20261204e3" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes" width="96" height="96"></span>Ani<em>Mint</em></a>
     <nav class="main-nav" aria-label="Main">{links}</nav>
   </div>
 </header>
@@ -121,6 +123,8 @@ def footer():
       <a href="/about/">About AniMint</a>
       <a href="/privacy/">Privacy</a>
       <a href="https://araplhn.org/4/8af1c21f8e1f5c04996908ad0fb60765" target="_blank" rel="sponsored noopener">Sponsored</a>
+      <a href="/trending/">Trending Now</a>
+      <a href="/mylist/">My List</a>
       <a href="/scenes/">Legendary Scenes</a>
       <a href="/top-episodes/">Legendary Episodes</a>
       <a href="/openings/">Legendary Openings</a>
@@ -135,8 +139,8 @@ def footer():
     For legal free watching, see Dreamland. AniMint is not affiliated with AniList.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=20261204"></script>
-<script src="/assets/js/app.js?v=20261204"></script>
+<script src="/assets/js/ads.js?v=20261204e3"></script>
+<script src="/assets/js/app.js?v=20261204e3"></script>
 </body>
 </html>"""
 
@@ -182,7 +186,14 @@ def home():
       AniMint pulls live data from AniList so you stop scrolling and start watching.</p>
       {search_form()}
       <p class="muted small">Live data via the AniList API. AniMint never hosts episodes — title pages link to official streaming.</p>
-      <img class="hero-art" src="/assets/img/hero.jpg?v=20261204" width="1600" height="900"
+      <nav class="quickbar" aria-label="Quick jumps">
+        <a href="/trending/">🔥 Trending now</a>
+        <a href="/schedule/">⏱️ Episode countdowns</a>
+        <a href="/mylist/">🔖 My List</a>
+        <a href="/gems/">💎 Hidden gems</a>
+        <a href="/quiz/">🕵️ Play the quiz</a>
+      </nav>
+      <img class="hero-art" src="/assets/img/hero.jpg?v=20261204e3" width="1600" height="900"
         alt="Original AniMint key visual: anime friends on a night rooftop above a violet neon city, watching glowing countdown clocks for the next episode">
     </div>
 
@@ -212,6 +223,10 @@ def home():
           <p>Long franchise? Open any title to see its story line in order — prequels, sequels, side stories.</p></a></div>
         <div class="fcard"><a href="/top/"><div class="ic">🏆</div><h3>Top Anime Charts</h3>
           <p>All-time greats, this season's hits and the most popular titles ever, ranked by fans.</p></a></div>
+        <div class="fcard"><a href="/trending/"><div class="ic">🔥</div><h3>Trending + Next Season</h3>
+          <p>What everyone is watching this week — and the upcoming shows fans are already hyped for.</p></a></div>
+        <div class="fcard"><a href="/mylist/"><div class="ic">🔖</div><h3>My List — No Sign-Up</h3>
+          <p>Save any anime to your personal list, stored only in your browser. No account, ever.</p></a></div>
         <div class="fcard"><a href="/manga/"><div class="ic">📚</div><h3>Top Manga Charts</h3>
           <p>The highest-rated manga ever — full title pages with chapters, authors, characters and reading orders.</p></a></div>
         <div class="fcard"><a href="/gems/"><div class="ic">💎</div><h3>Hidden Gems</h3>
@@ -223,6 +238,12 @@ def home():
         <div class="fcard"><a href="/openings/"><div class="ic">🎵</div><h3>Legendary Openings</h3>
           <p>The opening songs that defined their series — the themes a whole generation can sing from the first bar.</p></a></div>
       </div>
+    </section>
+
+    <section class="block">
+      <div class="section-head"><h2>🔥 Trending now</h2><a class="more" href="/trending/">Trending + next-season hype →</a></div>
+      <p class="muted">What the whole AniList community is watching and talking about this week — ranked by AniList's live trending score.</p>
+      <div id="trending-strip"></div>
     </section>
 
     <section class="block">
@@ -415,6 +436,66 @@ def anime_page():
 </main>"""
     PAGES.append(page("/anime/", "", "Anime Details — AniMint",
                       "Full anime details on AniMint: synopsis, score, episodes, studio, main characters, franchise watch order and official streaming links, live from AniList.", body))
+
+
+def trending_page():
+    body = f"""
+<main data-page="trending">
+  <div class="wrap">
+    <section class="block">
+      <h1>Trending Anime — What Everyone Is Watching Now</h1>
+      <p class="muted" style="max-width:46em">Ranked by AniList's live trending score: the shows the whole
+      community is watching, scoring and talking about this week. Trending is not the same as top-rated —
+      it is the heat of the moment, and it moves fast.</p>
+      <div id="trend-grid"></div>
+    </section>
+    {adslot("page-top")}
+    <section class="block">
+      <div class="section-head"><h2>Next season — most anticipated</h2></div>
+      <p class="muted" style="max-width:46em">The upcoming season's most-followed titles, straight from AniList.
+      This is the hype chart: the sequels everyone is waiting for and the new premieres fans have already
+      added to their lists. Browse the full line-up on the <a href="/season/">season chart</a> when it lands.</p>
+      <div id="anticip-grid"></div>
+    </section>
+    {adslot("page-bottom")}
+    <section class="block article">
+      <h2>Trending vs top rated</h2>
+      <p>A classic from 2009 can sit at the top of the all-time chart forever — trending answers a different
+      question: <strong>what is hot this week</strong>. A show trends when lots of fans start it, score it and
+      talk about it at once, which is why a mid-season episode everyone argues about can out-trend a finale.
+      Pair this page with the <a href="/schedule/">countdown schedule</a> and you have the full weekly picture:
+      what is hot, and exactly when its next episode lands — in Japan time and in yours.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/trending/", "/trending/", "Trending Anime Now + Next Season Most Anticipated | AniMint",
+                      "Trending anime ranked live by AniList's trending score, plus next season's most anticipated upcoming anime — the hype chart fans check weekly. On AniMint.", body, crumb_ld("Trending Anime", "/trending/")))
+
+
+def mylist_page():
+    body = f"""
+<main data-page="mylist">
+  <div class="wrap">
+    <section class="block">
+      <h1>My Anime List — No Sign-Up</h1>
+      <p class="muted" style="max-width:46em">Your personal watchlist, saved only in this browser — no account,
+      no password, nothing sent anywhere. Open any anime's title page and tap <strong>＋ Add to My List</strong>
+      to pin it here. Clear the list any time; it lives and dies with this browser's storage.</p>
+      <div style="margin:10px 0"><button class="btn ghost" id="mylist-clear">Clear my list</button></div>
+      <div id="mylist-grid"></div>
+    </section>
+    {adslot("page-bottom")}
+    <section class="block article">
+      <h2>Why no account?</h2>
+      <p>The big databases make you register before you can track a single show. AniMint's list is deliberately
+      simpler: it is stored in your own browser (localStorage), works instantly, and AniMint never sees it.
+      The trade-off is honest — the list does not follow you to another device or browser. For episode timing,
+      pair your list with the <a href="/schedule/">weekly countdown schedule</a>.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/mylist/", "/mylist/", "My Anime List — Track What to Watch, No Sign-Up | AniMint",
+                      "Your personal AniMint watchlist with no account: save anime from any title page, stored only in your browser, with scores and episode counts. Free forever.", body, crumb_ld("My List", "/mylist/")))
 
 
 def crumb_ld(name, path):
@@ -821,10 +902,10 @@ def scenes_hub():
       what the moment is, where to find it, and why it still lands. Two collections to start; the argument in the
       comments of your heart is part of the fun.</p>
       <div class="guide-grid">
-        <div class="fcard"><a href="/scenes/heroic/"><img class="card-art" src="/assets/img/genre-action.jpg?v=20261204" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a heroic sword clash, made for AniMint"><div class="ic">⚔️</div><h3>Most Heroic Moments</h3>
+        <div class="fcard"><a href="/scenes/heroic/"><img class="card-art" src="/assets/img/genre-action.jpg?v=20261204e3" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a heroic sword clash, made for AniMint"><div class="ic">⚔️</div><h3>Most Heroic Moments</h3>
           <p>Last stands, impossible arrivals and sacrifices that redefined their series — ten scenes where a
           character becomes a legend.</p></a></div>
-        <div class="fcard"><a href="/scenes/emotional/"><img class="card-art" src="/assets/img/genre-drama.jpg?v=20261204" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a rainy station farewell, made for AniMint"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
+        <div class="fcard"><a href="/scenes/emotional/"><img class="card-art" src="/assets/img/genre-drama.jpg?v=20261204e3" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a rainy station farewell, made for AniMint"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
           <p>Goodbyes, letters and funerals that emptied tissue boxes worldwide — ten scenes fans still cannot
           watch with dry eyes.</p></a></div>
       </div>
@@ -1080,7 +1161,7 @@ def genre_pages():
     <section class="block">
       <h1>Best {name} Anime</h1>
       <p class="muted" style="max-width:46em">{esc(tagline)}</p>
-      <img class="genre-art" src="/assets/img/genre-{slug}.jpg?v=20261204" width="1600" height="700" loading="lazy"
+      <img class="genre-art" src="/assets/img/genre-{slug}.jpg?v=20261204e3" width="1600" height="700" loading="lazy"
         alt="Original {name} anime-style illustration, made for AniMint">
       <div id="genre-grid"></div>
     </section>
@@ -1148,7 +1229,7 @@ def guides_index():
     <section class="block">
       <h2>Browse by genre</h2>
       <div class="guide-grid">
-        {''.join(f'<div class="fcard"><a href="/genre/{s}/"><img class="card-art" src="/assets/img/genre-{s}.jpg?v=20261204" width="1600" height="700" loading="lazy" alt="Original {n} anime-style illustration, made for AniMint"><h3>Best {n} Anime</h3><p>{esc(t)}</p></a></div>' for _, s, n, t, _ in GENRES)}
+        {''.join(f'<div class="fcard"><a href="/genre/{s}/"><img class="card-art" src="/assets/img/genre-{s}.jpg?v=20261204e3" width="1600" height="700" loading="lazy" alt="Original {n} anime-style illustration, made for AniMint"><h3>Best {n} Anime</h3><p>{esc(t)}</p></a></div>' for _, s, n, t, _ in GENRES)}
       </div>
     </section>
   </div>
@@ -1446,7 +1527,9 @@ def about_page():
       the seasonal chart, the weekly airing schedule with episode countdowns, all-time top charts, franchise watch
       orders, a recommendation finder and a just-for-fun quiz. It also charts the top manga, profiles the most-loved
       characters with their voice actors and appearances, keeps a seasonal archive back to 1980, and digs up
-      hidden-gem anime that scored highly with almost nobody watching. It also keeps the legendary-scenes lists
+      hidden-gem anime that scored highly with almost nobody watching. It now also tracks what is trending
+      this week and next season's most anticipated shows, and lets you keep a personal watchlist with no
+      sign-up at all — your list is stored only in your own browser. It also keeps the legendary-scenes lists
       fans argue about — the most heroic and most emotional moments in the medium — a hall-of-fame list of
       legendary single episodes, and a hall of fame for the greatest opening songs.</p>
       <h2>Where the data comes from</h2>
@@ -1504,7 +1587,7 @@ def not_found():
 <main>
   <div class="wrap">
     <section class="block" style="text-align:center;padding:70px 0">
-      <img class="mascot-404" src="/assets/img/mascot.png?v=20261204" width="512" height="512" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes">
+      <img class="mascot-404" src="/assets/img/mascot.png?v=20261204e3" width="512" height="512" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes">
       <h1>Lost in another world?</h1>
       <p class="muted">This page got isekai'd. Let's get you back.</p>
       <p><a class="btn" href="/">Go to the homepage</a></p>
@@ -1535,6 +1618,7 @@ def static_files():
     urls = ["/", "/season/", "/top/", "/schedule/", "/finder/", "/quiz/", "/search/", "/anime/",
             "/scenes/", "/scenes/heroic/", "/scenes/emotional/", "/top-episodes/", "/openings/",
             "/manga/", "/manga/title/", "/characters/", "/character/", "/archive/", "/gems/",
+            "/trending/", "/mylist/",
             "/guides/", "/guides/anime-seasons-explained/", "/guides/watch-order-explained/", "/guides/new-to-anime/",
             "/guides/anime-movies-vs-series/", "/guides/understanding-ratings-scores/",
             "/about/", "/privacy/"] + [f"/genre/{s}/" for _, s, _, _, _ in GENRES]
@@ -1548,7 +1632,8 @@ def static_files():
 def main():
     home(); season_page(); top_page(); schedule_page(); finder_page(); quiz_page()
     search_page(); anime_page(); manga_page(); manga_title_page(); characters_page()
-    character_page(); archive_page(); gems_page(); scenes_pages(); legendary_episodes_page()
+    character_page(); archive_page(); gems_page(); trending_page(); mylist_page()
+    scenes_pages(); legendary_episodes_page()
     openings_page(); genre_pages(); guides_index()
     guide_seasons(); guide_watch_order(); guide_new(); guide_movies_vs_series()
     guide_ratings_scores(); about_page(); privacy_page()

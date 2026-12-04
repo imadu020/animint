@@ -78,7 +78,9 @@
     "averageScore popularity favourites genres startDate { year } " +
     "title { english romaji native } coverImage { large medium }";
   var CHAR = "id name { full native } image { large medium } favourites description";
-  var DETAIL = CARD + " description source isAdult duration " +
+  var DETAIL = CARD + " description source isAdult duration bannerImage meanScore " +
+    "nextAiringEpisode { episode airingAt } trailer { id site } " +
+    "tags { name rank isMediaSpoiler isGeneralSpoiler } " +
     "studios { edges { isMain node { name } } } " +
     "externalLinks { site url type } " +
     "relations { edges { relationType node { idMal id type format title { english romaji } } } } " +
@@ -139,6 +141,11 @@
       genres: (m.genres || []).map(function (g) { return { name: g }; }),
       members: m.popularity, favorites: m.favourites,
       synopsis: stripHtml(m.description),
+      banner: m.bannerImage || "",
+      trailer: (m.trailer && m.trailer.site === "youtube" && m.trailer.id) ? m.trailer.id : "",
+      nextEp: m.nextAiringEpisode || null,
+      tagsList: (m.tags || []).filter(function (t) { return !t.isMediaSpoiler && !t.isGeneralSpoiler && t.rank >= 40; })
+        .sort(function (x, y) { return y.rank - x.rank; }).slice(0, 10).map(function (t) { return t.name; }),
       source: sourceLabel(m.source), isAdult: m.isAdult, duration: m.duration,
       published: null
     };
@@ -326,6 +333,11 @@
       return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(sec * 1000));
     } catch (e) { return ""; }
   }
+  function localTime(sec) {
+    try {
+      return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(sec * 1000));
+    } catch (e) { return ""; }
+  }
   function fmtCd(ms) {
     if (ms == null) return "—";
     var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400);
@@ -360,7 +372,7 @@
     info.appendChild(t);
     var bits = [];
     bits.push("Episode " + entry.episode);
-    if (entry.airingAt) bits.push(jstTime(entry.airingAt) + " Japan time");
+    if (entry.airingAt) { bits.push(jstTime(entry.airingAt) + " Japan"); var lt = localTime(entry.airingAt); if (lt) bits.push(lt + " your time"); }
     if (a.score) bits.push("★ " + a.score.toFixed(2));
     info.appendChild(h("div", "meta muted small", bits.join(" · ")));
     row.appendChild(info);
@@ -415,6 +427,7 @@
     var todayBox = document.getElementById("airing-today");
     var topBox = document.getElementById("top-strip");
     var cotdBox = document.getElementById("cotd");
+    var trendBox = document.getElementById("trending-strip");
     var SEASON_ENUM = ["WINTER", "SPRING", "SUMMER", "FALL"];
     function seasonOf(date) {
       return { season: SEASON_ENUM[Math.floor(date.getMonth() / 3)], year: date.getFullYear() };
@@ -424,9 +437,10 @@
       " topChart: Page(page: 1, perPage: 12) { media(type: ANIME, isAdult: false, sort: [SCORE_DESC]) { " + CARD + " } }" +
       " today: Page(page: 1, perPage: 50) { airingSchedules(airingAt_greater: $start, airingAt_lesser: $end, sort: [TIME]) { episode airingAt media { " + CARD + " } } }" +
       " chars: Page(page: 1, perPage: 25) { characters(sort: [FAVOURITES_DESC]) { " + CHAR + " } }" +
+      " trendingChart: Page(page: 1, perPage: 12) { media(type: ANIME, isAdult: false, sort: [TRENDING_DESC]) { " + CARD + " } }" +
       " }";
     function loadHome() {
-      skeleton(seasonBox, 12); skeleton(todayBox, 6); skeleton(topBox, 12);
+      skeleton(seasonBox, 12); skeleton(todayBox, 6); skeleton(topBox, 12); if (trendBox) skeleton(trendBox, 6);
       var cur = seasonOf(new Date());
       var win = jstDayWindow(null);
       anilist("home:" + cur.season + ":" + cur.year + ":" + win.start, HOME_Q,
@@ -436,6 +450,8 @@
             .map(function (m) { return normMedia(m); })
             .filter(function (a) { return a.format !== "CM" && a.format !== "PV"; }).slice(0, 18);
           fillGrid(seasonBox, season);
+          /* trending now */
+          if (trendBox) fillGrid(trendBox, ((d.trendingChart && d.trendingChart.media) || []).map(function (m) { return normMedia(m); }), true);
           /* top chart */
           fillGrid(topBox, ((d.topChart && d.topChart.media) || []).map(function (m) { return normMedia(m); }), true);
           /* airing today: one row per show (earliest episode), most-followed first */
@@ -643,6 +659,55 @@
     else document.getElementById("search-grid").appendChild(h("div", "state", "Type a title above to search the whole AniList database."));
   }
 
+  /* ================= TRENDING ================= */
+  if (page === "trending") {
+    var trBox = document.getElementById("trend-grid");
+    var anBox = document.getElementById("anticip-grid");
+    skeleton(trBox, 12); if (anBox) skeleton(anBox, 6);
+    anilist("trending:now",
+      "query { Page(page: 1, perPage: 24) { media(type: ANIME, isAdult: false, sort: [TRENDING_DESC]) { " + CARD + " } } }",
+      {}).then(function (d) {
+        fillGrid(trBox, ((d.Page && d.Page.media) || []).map(function (m) { return normMedia(m); }), true);
+      }).catch(function () { errorState(trBox, function () { location.reload(); }); });
+    var SEASON_ENUM2 = ["WINTER", "SPRING", "SUMMER", "FALL"];
+    var nd = new Date(); nd.setMonth(nd.getMonth() + 3);
+    var nSeason = SEASON_ENUM2[Math.floor(nd.getMonth() / 3)], nYear = nd.getFullYear();
+    anilist("trending:next:" + nSeason + ":" + nYear,
+      "query ($season: MediaSeason, $year: Int) { Page(page: 1, perPage: 12) { media(season: $season, seasonYear: $year, type: ANIME, isAdult: false, status: NOT_YET_RELEASED, sort: [POPULARITY_DESC]) { " + CARD + " } } }",
+      { season: nSeason, year: nYear }).then(function (d) {
+        if (anBox) fillGrid(anBox, ((d.Page && d.Page.media) || []).map(function (m) { return normMedia(m); }), true);
+      }).catch(function () { if (anBox) errorState(anBox, function () { location.reload(); }); });
+  }
+
+  /* ================= MY LIST ================= */
+  if (page === "mylist") {
+    var mlBox = document.getElementById("mylist-grid");
+    function mlIds() { try { return JSON.parse(localStorage.getItem("am:mylist") || "[]"); } catch (e) { return []; } }
+    var clearBtn = document.getElementById("mylist-clear");
+    if (clearBtn) clearBtn.addEventListener("click", function () {
+      try { localStorage.removeItem("am:mylist"); } catch (e) {}
+      location.reload();
+    });
+    var ids = mlIds();
+    if (!ids.length) {
+      mlBox.appendChild(h("div", "state", "Your list is empty. Open any anime and tap \u201c＋ Add to My List\u201d to pin it here."));
+    } else {
+      skeleton(mlBox, Math.min(12, ids.length));
+      anilist("mylist:" + ids.join(","),
+        "query ($ids: [Int]) { Page(page: 1, perPage: 50) { media(id_in: $ids, isAdult: false) { " + CARD + " } } }",
+        { ids: ids }).then(function (d) {
+          var byId = {};
+          ((d.Page && d.Page.media) || []).forEach(function (m) { byId[m.id] = normMedia(m); });
+          var ordered = ids.map(function (i) { return byId[i]; }).filter(Boolean);
+          mlBox.innerHTML = "";
+          if (!ordered.length) { mlBox.appendChild(h("div", "state", "Those titles could not be loaded — try again in a moment.")); return; }
+          var g = h("div", "grid");
+          ordered.forEach(function (a) { g.appendChild(card(a)); });
+          mlBox.appendChild(g);
+        }).catch(function () { errorState(mlBox, function () { location.reload(); }); });
+    }
+  }
+
   /* ================= FINDER ================= */
   if (page === "finder") {
     var chosen = {};
@@ -755,10 +820,46 @@
         var a = normMedia(raw);
         document.title = titleOf(a) + " — Episodes, Score, Watch Order | AniMint";
         box.innerHTML = "";
+        if (a.banner) {
+          var bn = h("div", "banner-hero");
+          bn.appendChild(img(a.banner, titleOf(a) + " banner art", "", true));
+          box.appendChild(bn);
+        }
         var hero = h("div", "detail-hero");
         hero.appendChild(img(posterOf(a), titleOf(a) + " poster", "poster"));
         var info = h("div", "info");
         info.appendChild(h("h1", null, titleOf(a)));
+        if (a.nextEp && a.nextEp.airingAt) {
+          var ne = h("div", "nextep");
+          var neTxt = h("span", null, "Episode " + a.nextEp.episode + " airs in ");
+          var neCd = h("span", "num", fmtCd(a.nextEp.airingAt * 1000 - Date.now()));
+          neCd.setAttribute("data-cd", String(a.nextEp.airingAt));
+          ne.appendChild(neTxt); ne.appendChild(neCd);
+          ne.appendChild(h("span", "muted small", " · " + jstTime(a.nextEp.airingAt) + " Japan · " + localTime(a.nextEp.airingAt) + " your time"));
+          info.appendChild(ne);
+          startCdTicker();
+        }
+        (function () {
+          var myBtn = h("button", "btn ghost", "");
+          function myIds() { try { return JSON.parse(localStorage.getItem("am:mylist") || "[]"); } catch (e) { return []; } }
+          function paint() { myBtn.textContent = myIds().indexOf(raw.id) >= 0 ? "🔖 In My List — tap to remove" : "＋ Add to My List"; }
+          myBtn.addEventListener("click", function () {
+            var ids = myIds(), i = ids.indexOf(raw.id);
+            if (i >= 0) ids.splice(i, 1); else ids.push(raw.id);
+            try { localStorage.setItem("am:mylist", JSON.stringify(ids)); } catch (e) {}
+            paint();
+          });
+          paint();
+          var myWrap = h("p"); myWrap.style.margin = "10px 0"; myWrap.appendChild(myBtn);
+          var myNote = h("a", "muted small", "Open My List →"); myNote.href = "/mylist/"; myWrap.appendChild(document.createTextNode("  ")); myWrap.appendChild(myNote);
+          info.appendChild(myWrap);
+        })();
+        if (a.trailer) {
+          var trWrap = h("p"); trWrap.style.margin = "6px 0";
+          var tr = h("a", "btn ghost", "▶ Watch the official trailer");
+          tr.href = "https://www.youtube.com/watch?v=" + a.trailer; tr.target = "_blank"; tr.rel = "noopener";
+          trWrap.appendChild(tr); info.appendChild(trWrap);
+        }
         if (a.title_japanese) info.appendChild(h("p", "muted", a.title_japanese));
         if (a.synopsis) info.appendChild(h("p", null, a.synopsis));
         var stream = ((raw.externalLinks) || []).filter(function (s) { return s.type === "STREAMING" && s.url; });
@@ -791,6 +892,12 @@
         var gt = h("div", "tags");
         (a.genres || []).forEach(function (g) { gt.appendChild(h("span", "tag", g.name)); });
         box.appendChild(gt);
+        if (a.tagsList && a.tagsList.length) {
+          box.appendChild(h("h3", null, "Themes & tropes"));
+          var tt = h("div", "tags");
+          a.tagsList.forEach(function (t) { tt.appendChild(h("span", "tag", t)); });
+          box.appendChild(tt);
+        }
 
         /* watch order from relations */
         var rels = (raw.relations && raw.relations.edges) || [];

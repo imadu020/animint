@@ -15,26 +15,26 @@
 <meta property="og:title" content="AniMint — Seasonal Anime Charts, Schedules, Episode Countdowns &amp; Quiz">
 <meta property="og:description" content="AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live AniList data.">
 <meta property="og:url" content="https://animint.pages.dev/">
-<meta property="og:image" content="https://animint.pages.dev/og-image.png?v=20261204">
+<meta property="og:image" content="https://animint.pages.dev/og-image.png?v=20261204e3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AniMint — Seasonal Anime Charts, Schedules, Episode Countdowns &amp; Quiz">
 <meta name="twitter:description" content="AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live AniList data.">
-<meta name="twitter:image" content="https://animint.pages.dev/og-image.png?v=20261204">
+<meta name="twitter:image" content="https://animint.pages.dev/og-image.png?v=20261204e3">
 <meta name="theme-color" content="#BF00FF">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261204">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261204">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261204">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261204">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261204">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261204e3">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261204e3">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261204e3">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261204e3">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261204e3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=20261204">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261204e3">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -53,8 +53,8 @@
 <body>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.png?v=20261204" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes" width="96" height="96"></span>Ani<em>Mint</em></a>
-    <nav class="main-nav" aria-label="Main"><a href="/season/">Season Chart</a><a href="/top/">Top Anime</a><a href="/scenes/">Scenes</a><a href="/manga/">Manga</a><a href="/characters/">Characters</a><a href="/schedule/">Schedule</a><a href="/finder/">Finder</a><a href="/quiz/">Quiz</a><a href="/guides/">Guides</a></nav>
+    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.png?v=20261204e3" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes" width="96" height="96"></span>Ani<em>Mint</em></a>
+    <nav class="main-nav" aria-label="Main"><a href="/season/">Season Chart</a><a href="/top/">Top Anime</a><a href="/trending/">Trending</a><a href="/scenes/">Scenes</a><a href="/manga/">Manga</a><a href="/characters/">Characters</a><a href="/schedule/">Schedule</a><a href="/finder/">Finder</a><a href="/quiz/">Quiz</a><a href="/mylist/">My List</a><a href="/guides/">Guides</a></nav>
   </div>
 </header>
 
@@ -67,7 +67,14 @@
       AniMint pulls live data from AniList so you stop scrolling and start watching.</p>
       <form class="searchbar" data-search role="search"><input type="search" name="q" placeholder="Search any anime — try “Frieren”…" aria-label="Search anime" autocomplete="off"><button class="btn" type="submit">Search</button></form>
       <p class="muted small">Live data via the AniList API. AniMint never hosts episodes — title pages link to official streaming.</p>
-      <img class="hero-art" src="/assets/img/hero.jpg?v=20261204" width="1600" height="900"
+      <nav class="quickbar" aria-label="Quick jumps">
+        <a href="/trending/">🔥 Trending now</a>
+        <a href="/schedule/">⏱️ Episode countdowns</a>
+        <a href="/mylist/">🔖 My List</a>
+        <a href="/gems/">💎 Hidden gems</a>
+        <a href="/quiz/">🕵️ Play the quiz</a>
+      </nav>
+      <img class="hero-art" src="/assets/img/hero.jpg?v=20261204e3" width="1600" height="900"
         alt="Original AniMint key visual: anime friends on a night rooftop above a violet neon city, watching glowing countdown clocks for the next episode">
     </div>
 
@@ -97,6 +104,10 @@
           <p>Long franchise? Open any title to see its story line in order — prequels, sequels, side stories.</p></a></div>
         <div class="fcard"><a href="/top/"><div class="ic">🏆</div><h3>Top Anime Charts</h3>
           <p>All-time greats, this season's hits and the most popular titles ever, ranked by fans.</p></a></div>
+        <div class="fcard"><a href="/trending/"><div class="ic">🔥</div><h3>Trending + Next Season</h3>
+          <p>What everyone is watching this week — and the upcoming shows fans are already hyped for.</p></a></div>
+        <div class="fcard"><a href="/mylist/"><div class="ic">🔖</div><h3>My List — No Sign-Up</h3>
+          <p>Save any anime to your personal list, stored only in your browser. No account, ever.</p></a></div>
         <div class="fcard"><a href="/manga/"><div class="ic">📚</div><h3>Top Manga Charts</h3>
           <p>The highest-rated manga ever — full title pages with chapters, authors, characters and reading orders.</p></a></div>
         <div class="fcard"><a href="/gems/"><div class="ic">💎</div><h3>Hidden Gems</h3>
@@ -111,6 +122,12 @@
     </section>
 
     <section class="block">
+      <div class="section-head"><h2>🔥 Trending now</h2><a class="more" href="/trending/">Trending + next-season hype →</a></div>
+      <p class="muted">What the whole AniList community is watching and talking about this week — ranked by AniList's live trending score.</p>
+      <div id="trending-strip"></div>
+    </section>
+
+    <section class="block">
       <div class="section-head"><h2>Top anime of all time</h2><a class="more" href="/top/">Full chart →</a></div>
       <div id="top-strip"></div>
     </section>
@@ -120,11 +137,13 @@
 <footer class="site">
   <div class="wrap">
     <h2>More from the same maker</h2>
-    <div class="sisters"><a class="sister-card" style="--sc:#FF6A00" href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener"><span><strong>Dreamland</strong><span class="d">Watch free legal classics and public-domain anime</span></span></a><a class="sister-card" style="--sc:#FF1744" href="https://playpocket.pages.dev" target="_blank" rel="noopener"><span><strong>Playpocket</strong><span class="d">100 free browser games, no downloads</span></span></a><a class="sister-card" style="--sc:#25FB8E" href="https://webmintpk.pages.dev" target="_blank" rel="noopener"><span><strong>WebMint</strong><span class="d">Every free tool and website in one hub</span></span></a></div>
+    <div class="sisters"><a class="sister-card" style="--sc:#FF6A00" href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener"><span><strong>Dreamland</strong><span class="d">Watch free legal classics and public-domain anime</span></span></a><a class="sister-card" style="--sc:#FF1744" href="https://playpocket.pages.dev" target="_blank" rel="noopener"><span><strong>Playpocket</strong><span class="d">200 free browser games, no downloads</span></span></a><a class="sister-card" style="--sc:#25FB8E" href="https://webmintpk.pages.dev" target="_blank" rel="noopener"><span><strong>WebMint</strong><span class="d">Every free tool and website in one hub</span></span></a></div>
     <div class="foot-links">
       <a href="/about/">About AniMint</a>
       <a href="/privacy/">Privacy</a>
       <a href="https://araplhn.org/4/8af1c21f8e1f5c04996908ad0fb60765" target="_blank" rel="sponsored noopener">Sponsored</a>
+      <a href="/trending/">Trending Now</a>
+      <a href="/mylist/">My List</a>
       <a href="/scenes/">Legendary Scenes</a>
       <a href="/top-episodes/">Legendary Episodes</a>
       <a href="/openings/">Legendary Openings</a>
@@ -139,7 +158,7 @@
     For legal free watching, see Dreamland. AniMint is not affiliated with AniList.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=20261204"></script>
-<script src="/assets/js/app.js?v=20261204"></script>
+<script src="/assets/js/ads.js?v=20261204e3"></script>
+<script src="/assets/js/app.js?v=20261204e3"></script>
 </body>
 </html>
