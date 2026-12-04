@@ -4,28 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AniMint — Seasonal Anime Charts, Schedules, Episode Countdowns &amp; Quiz</title>
-<meta name="description" content="AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live MyAnimeList data.">
+<meta name="description" content="AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live AniList data.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://animint.pages.dev/">
 <meta property="og:site_name" content="AniMint">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AniMint — Seasonal Anime Charts, Schedules, Episode Countdowns &amp; Quiz">
-<meta property="og:description" content="AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live MyAnimeList data.">
+<meta property="og:description" content="AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live AniList data.">
 <meta property="og:url" content="https://animint.pages.dev/">
 <meta property="og:image" content="https://animint.pages.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AniMint — Seasonal Anime Charts, Schedules, Episode Countdowns &amp; Quiz">
-<meta name="twitter:description" content="AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live MyAnimeList data.">
+<meta name="twitter:description" content="AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live AniList data.">
 <meta name="twitter:image" content="https://animint.pages.dev/og-image.png">
 <meta name="theme-color" content="#BF00FF">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://api.jikan.moe">
-<link rel="preconnect" href="https://cdn.myanimelist.net">
+<link rel="preconnect" href="https://graphql.anilist.co">
+<link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">
@@ -34,7 +34,7 @@
  "@type": "WebSite",
  "name": "AniMint",
  "url": "https://animint.pages.dev/",
- "description": "Seasonal anime charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a guess-the-anime quiz \u2014 live data from MyAnimeList.",
+ "description": "Seasonal anime charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a guess-the-anime quiz \u2014 live data from AniList.",
  "potentialAction": {
   "@type": "SearchAction",
   "target": "https://animint.pages.dev/search/?q={search_term_string}",
@@ -57,9 +57,9 @@
       <span class="kicker">For anime fans · Free · No sign-up</span>
       <h1>Every anime season, <span class="hl">one fresh hub.</span></h1>
       <p class="lede">What is airing this season, when the next episode lands, what to watch next —
-      AniMint pulls live data from MyAnimeList so you stop scrolling and start watching.</p>
+      AniMint pulls live data from AniList so you stop scrolling and start watching.</p>
       <form class="searchbar" data-search role="search"><input type="search" name="q" placeholder="Search any anime — try “Frieren”…" aria-label="Search anime" autocomplete="off"><button class="btn" type="submit">Search</button></form>
-      <p class="muted small">Live data via the Jikan API (MyAnimeList). AniMint never hosts episodes — title pages link to official streaming.</p>
+      <p class="muted small">Live data via the AniList API. AniMint never hosts episodes — title pages link to official streaming.</p>
     </div>
 
     <section class="block">
@@ -68,7 +68,7 @@
 
     <section class="block">
       <div class="section-head"><h2>Airing today</h2><a class="more" href="/schedule/">Full weekly schedule →</a></div>
-      <p class="muted">The most-followed shows with an episode today, and a live countdown to the next one (Japan time).</p>
+      <p class="muted">The most-followed shows with an episode today, and a live countdown to each drop (Japan time).</p>
       <div id="airing-today"></div>
     </section>
     <div class="ad-slot" data-slot="page-top"></div>
@@ -94,8 +94,8 @@
           <p>Scored 8+ by the fans who found them, watched by almost nobody. Your next favourite is hiding here.</p></a></div>
         <div class="fcard"><a href="/scenes/"><div class="ic">⚔️</div><h3>Legendary Scenes</h3>
           <p>The most heroic stands and the most emotional goodbyes in anime history — the moments fans still argue about.</p></a></div>
-        <div class="fcard"><a href="/top-episodes/"><div class="ic">📺</div><h3>Top Rated Episodes</h3>
-          <p>The highest fan-scored single episodes ever, scanned live from the top series on MyAnimeList.</p></a></div>
+        <div class="fcard"><a href="/top-episodes/"><div class="ic">📺</div><h3>Legendary Episodes</h3>
+          <p>The single episodes fans call perfect — the finales and turning points a whole fandom still talks about.</p></a></div>
         <div class="fcard"><a href="/openings/"><div class="ic">🎵</div><h3>Legendary Openings</h3>
           <p>The opening songs that defined their series — the themes a whole generation can sing from the first bar.</p></a></div>
       </div>
@@ -116,7 +116,7 @@
       <a href="/about/">About AniMint</a>
       <a href="/privacy/">Privacy</a>
       <a href="/scenes/">Legendary Scenes</a>
-      <a href="/top-episodes/">Top Episodes</a>
+      <a href="/top-episodes/">Legendary Episodes</a>
       <a href="/openings/">Legendary Openings</a>
       <a href="/manga/">Manga</a>
       <a href="/characters/">Characters</a>
@@ -125,8 +125,8 @@
       <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Watch legally on Dreamland</a>
     </div>
     <p class="foot-note">AniMint is a fan-made discovery hub. It does not host, stream or offer downloads of any anime.
-    Show data, scores and artwork come from MyAnimeList through the free Jikan API and belong to their respective owners.
-    For legal free watching, see Dreamland. AniMint is not affiliated with MyAnimeList or Jikan.</p>
+    Show data, scores and artwork come from AniList through its free API and belong to their respective owners.
+    For legal free watching, see Dreamland. AniMint is not affiliated with AniList.</p>
   </div>
 </footer>
 <script src="/assets/js/ads.js"></script>

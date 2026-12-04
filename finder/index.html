@@ -24,8 +24,8 @@
 <link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://api.jikan.moe">
-<link rel="preconnect" href="https://cdn.myanimelist.net">
+<link rel="preconnect" href="https://graphql.anilist.co">
+<link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 </head>
@@ -42,10 +42,10 @@
     <section class="block">
       <h1>What Should You Watch?</h1>
       <p class="muted" style="max-width:46em">The recommendation finder. Choose up to three genres, narrow by format
-      and length of commitment, and AniMint returns the highest-rated matches from MyAnimeList.</p>
+      and length of commitment, and AniMint returns the highest-rated matches from AniList.</p>
       <div class="pickbox">
         <h3>1 · Pick your genres</h3>
-        <div class="chips"><button class="chip" data-genre-chip="1" aria-pressed="false">Action</button><button class="chip" data-genre-chip="2" aria-pressed="false">Adventure</button><button class="chip" data-genre-chip="4" aria-pressed="false">Comedy</button><button class="chip" data-genre-chip="8" aria-pressed="false">Drama</button><button class="chip" data-genre-chip="10" aria-pressed="false">Fantasy</button><button class="chip" data-genre-chip="14" aria-pressed="false">Horror</button><button class="chip" data-genre-chip="7" aria-pressed="false">Mystery</button><button class="chip" data-genre-chip="22" aria-pressed="false">Romance</button><button class="chip" data-genre-chip="24" aria-pressed="false">Sci-Fi</button><button class="chip" data-genre-chip="36" aria-pressed="false">Slice of Life</button><button class="chip" data-genre-chip="30" aria-pressed="false">Sports</button><button class="chip" data-genre-chip="37" aria-pressed="false">Supernatural</button><button class="chip" data-genre-chip="41" aria-pressed="false">Suspense</button><button class="chip" data-genre-chip="5" aria-pressed="false">Avant Garde</button><button class="chip" data-genre-chip="46" aria-pressed="false">Award Winning</button></div>
+        <div class="chips"><button class="chip" data-genre-chip="Action" aria-pressed="false">Action</button><button class="chip" data-genre-chip="Adventure" aria-pressed="false">Adventure</button><button class="chip" data-genre-chip="Comedy" aria-pressed="false">Comedy</button><button class="chip" data-genre-chip="Drama" aria-pressed="false">Drama</button><button class="chip" data-genre-chip="Fantasy" aria-pressed="false">Fantasy</button><button class="chip" data-genre-chip="Horror" aria-pressed="false">Horror</button><button class="chip" data-genre-chip="Mystery" aria-pressed="false">Mystery</button><button class="chip" data-genre-chip="Romance" aria-pressed="false">Romance</button><button class="chip" data-genre-chip="Sci-Fi" aria-pressed="false">Sci-Fi</button><button class="chip" data-genre-chip="Slice of Life" aria-pressed="false">Slice of Life</button><button class="chip" data-genre-chip="Sports" aria-pressed="false">Sports</button><button class="chip" data-genre-chip="Supernatural" aria-pressed="false">Supernatural</button><button class="chip" data-genre-chip="Thriller" aria-pressed="false">Thriller</button><button class="chip" data-genre-chip="Psychological" aria-pressed="false">Psychological</button><button class="chip" data-genre-chip="Avant Garde" aria-pressed="false">Avant Garde</button></div>
         <h3>2 · Format &amp; commitment</h3>
         <div>
           <select class="sel" id="f-type" aria-label="Format">
@@ -79,7 +79,7 @@
       <a href="/about/">About AniMint</a>
       <a href="/privacy/">Privacy</a>
       <a href="/scenes/">Legendary Scenes</a>
-      <a href="/top-episodes/">Top Episodes</a>
+      <a href="/top-episodes/">Legendary Episodes</a>
       <a href="/openings/">Legendary Openings</a>
       <a href="/manga/">Manga</a>
       <a href="/characters/">Characters</a>
@@ -88,8 +88,8 @@
       <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Watch legally on Dreamland</a>
     </div>
     <p class="foot-note">AniMint is a fan-made discovery hub. It does not host, stream or offer downloads of any anime.
-    Show data, scores and artwork come from MyAnimeList through the free Jikan API and belong to their respective owners.
-    For legal free watching, see Dreamland. AniMint is not affiliated with MyAnimeList or Jikan.</p>
+    Show data, scores and artwork come from AniList through its free API and belong to their respective owners.
+    For legal free watching, see Dreamland. AniMint is not affiliated with AniList.</p>
   </div>
 </footer>
 <script src="/assets/js/ads.js"></script>

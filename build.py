@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """AniMint — anime fan hub. Static pages generated here; live charts, schedules,
-search, details, finder and quiz run in the browser on the Jikan API
-(unofficial MyAnimeList API, free, no key). Data credit: MyAnimeList via Jikan.
+search, details, finder and quiz run in the browser on the AniList API
+(GraphQL, free, no key). Data credit: AniList. (Migrated from Jikan/
+MyAnimeList on 4 Dec 2026 — api.jikan.moe is unreachable from Pakistan.)
 Legal line: AniMint never hosts episodes — information and tools only, with
 official streaming links from the API and a link out to Dreamland for legal
 public-domain watching."""
@@ -73,8 +74,8 @@ def head(title, desc, path, ld=None, extra=""):
 <link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://api.jikan.moe">
-<link rel="preconnect" href="https://cdn.myanimelist.net">
+<link rel="preconnect" href="https://graphql.anilist.co">
+<link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 {ld_html}{extra}</head>
@@ -112,7 +113,7 @@ def footer():
       <a href="/about/">About AniMint</a>
       <a href="/privacy/">Privacy</a>
       <a href="/scenes/">Legendary Scenes</a>
-      <a href="/top-episodes/">Top Episodes</a>
+      <a href="/top-episodes/">Legendary Episodes</a>
       <a href="/openings/">Legendary Openings</a>
       <a href="/manga/">Manga</a>
       <a href="/characters/">Characters</a>
@@ -121,8 +122,8 @@ def footer():
       <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Watch legally on Dreamland</a>
     </div>
     <p class="foot-note">AniMint is a fan-made discovery hub. It does not host, stream or offer downloads of any anime.
-    Show data, scores and artwork come from MyAnimeList through the free Jikan API and belong to their respective owners.
-    For legal free watching, see Dreamland. AniMint is not affiliated with MyAnimeList or Jikan.</p>
+    Show data, scores and artwork come from AniList through its free API and belong to their respective owners.
+    For legal free watching, see Dreamland. AniMint is not affiliated with AniList.</p>
   </div>
 </footer>
 <script src="/assets/js/ads.js"></script>
@@ -155,7 +156,7 @@ def home():
         "@type": "WebSite",
         "name": NAME,
         "url": BASE + "/",
-        "description": "Seasonal anime charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a guess-the-anime quiz — live data from MyAnimeList.",
+        "description": "Seasonal anime charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a guess-the-anime quiz — live data from AniList.",
         "potentialAction": {
             "@type": "SearchAction",
             "target": BASE + "/search/?q={search_term_string}",
@@ -169,9 +170,9 @@ def home():
       <span class="kicker">For anime fans · Free · No sign-up</span>
       <h1>Every anime season, <span class="hl">one fresh hub.</span></h1>
       <p class="lede">What is airing this season, when the next episode lands, what to watch next —
-      AniMint pulls live data from MyAnimeList so you stop scrolling and start watching.</p>
+      AniMint pulls live data from AniList so you stop scrolling and start watching.</p>
       {search_form()}
-      <p class="muted small">Live data via the Jikan API (MyAnimeList). AniMint never hosts episodes — title pages link to official streaming.</p>
+      <p class="muted small">Live data via the AniList API. AniMint never hosts episodes — title pages link to official streaming.</p>
     </div>
 
     <section class="block">
@@ -180,7 +181,7 @@ def home():
 
     <section class="block">
       <div class="section-head"><h2>Airing today</h2><a class="more" href="/schedule/">Full weekly schedule →</a></div>
-      <p class="muted">The most-followed shows with an episode today, and a live countdown to the next one (Japan time).</p>
+      <p class="muted">The most-followed shows with an episode today, and a live countdown to each drop (Japan time).</p>
       <div id="airing-today"></div>
     </section>
     {adslot("page-top")}
@@ -206,8 +207,8 @@ def home():
           <p>Scored 8+ by the fans who found them, watched by almost nobody. Your next favourite is hiding here.</p></a></div>
         <div class="fcard"><a href="/scenes/"><div class="ic">⚔️</div><h3>Legendary Scenes</h3>
           <p>The most heroic stands and the most emotional goodbyes in anime history — the moments fans still argue about.</p></a></div>
-        <div class="fcard"><a href="/top-episodes/"><div class="ic">📺</div><h3>Top Rated Episodes</h3>
-          <p>The highest fan-scored single episodes ever, scanned live from the top series on MyAnimeList.</p></a></div>
+        <div class="fcard"><a href="/top-episodes/"><div class="ic">📺</div><h3>Legendary Episodes</h3>
+          <p>The single episodes fans call perfect — the finales and turning points a whole fandom still talks about.</p></a></div>
         <div class="fcard"><a href="/openings/"><div class="ic">🎵</div><h3>Legendary Openings</h3>
           <p>The opening songs that defined their series — the themes a whole generation can sing from the first bar.</p></a></div>
       </div>
@@ -221,7 +222,7 @@ def home():
   </div>
 </main>"""
     PAGES.append(page("/", "/", "AniMint — Seasonal Anime Charts, Schedules, Episode Countdowns & Quiz",
-                      "AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live MyAnimeList data.", body, ld))
+                      "AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live AniList data.", body, ld))
 
 
 def season_page():
@@ -230,7 +231,7 @@ def season_page():
   <div class="wrap">
     <section class="block">
       <h1 id="season-title">Seasonal Anime Chart</h1>
-      <p class="muted" style="max-width:46em">Every anime airing in the selected season, straight from MyAnimeList.
+      <p class="muted" style="max-width:46em">Every anime airing in the selected season, straight from AniList.
       Pick a season and year to time-travel — or plan ahead with next season's announcements.</p>
       <div class="chiptabs" role="group" aria-label="Season">
         <button data-season-btn="winter" aria-pressed="false">❄️ Winter</button>
@@ -260,7 +261,7 @@ def top_page():
   <div class="wrap">
     <section class="block">
       <h1>Top Anime Charts</h1>
-      <p class="muted" style="max-width:46em">Ranked by millions of MyAnimeList fans. Switch charts to see the
+      <p class="muted" style="max-width:46em">Ranked by millions of AniList fans. Switch charts to see the
       all-time greats, what's hot while it airs, the most popular titles ever, or the most anticipated upcoming shows.</p>
       <div class="chiptabs" role="group" aria-label="Chart">
         <button data-top-btn="" aria-pressed="true">All-time top</button>
@@ -274,7 +275,7 @@ def top_page():
   </div>
 </main>"""
     PAGES.append(page("/top/", "/top/", "Top Anime of All Time — Ranked by Fans | AniMint",
-                      "The top anime charts: all-time highest rated, top airing right now, most popular and most anticipated upcoming anime — ranked live from MyAnimeList scores on AniMint.", body))
+                      "The top anime charts: all-time highest rated, top airing right now, most popular and most anticipated upcoming anime — ranked live from AniList scores on AniMint.", body))
 
 
 def schedule_page():
@@ -303,22 +304,23 @@ def schedule_page():
                       "The weekly anime airing schedule by day with live next-episode countdowns for every show, Japan broadcast times, scores and episode counts. Never miss an episode — AniMint.", body))
 
 
+# AniList genre names (the finder and gems filters query genre_in by name).
 FINDER_GENRES = [
-    (1, "Action"), (2, "Adventure"), (4, "Comedy"), (8, "Drama"), (10, "Fantasy"),
-    (14, "Horror"), (7, "Mystery"), (22, "Romance"), (24, "Sci-Fi"), (36, "Slice of Life"),
-    (30, "Sports"), (37, "Supernatural"), (41, "Suspense"), (5, "Avant Garde"), (46, "Award Winning"),
+    "Action", "Adventure", "Comedy", "Drama", "Fantasy",
+    "Horror", "Mystery", "Romance", "Sci-Fi", "Slice of Life",
+    "Sports", "Supernatural", "Thriller", "Psychological", "Avant Garde",
 ]
 
 
 def finder_page():
-    chips = "".join(f'<button class="chip" data-genre-chip="{i}" aria-pressed="false">{n}</button>' for i, n in FINDER_GENRES)
+    chips = "".join(f'<button class="chip" data-genre-chip="{n}" aria-pressed="false">{n}</button>' for n in FINDER_GENRES)
     body = f"""
 <main data-page="finder">
   <div class="wrap">
     <section class="block">
       <h1>What Should You Watch?</h1>
       <p class="muted" style="max-width:46em">The recommendation finder. Choose up to three genres, narrow by format
-      and length of commitment, and AniMint returns the highest-rated matches from MyAnimeList.</p>
+      and length of commitment, and AniMint returns the highest-rated matches from AniList.</p>
       <div class="pickbox">
         <h3>1 · Pick your genres</h3>
         <div class="chips">{chips}</div>
@@ -362,7 +364,7 @@ def quiz_page():
       so every answer is a show worth watching.</p>
       <div class="quizbox" id="quiz-stage">
         <h3>Ready?</h3>
-        <p class="muted">Posters load live from MyAnimeList. No sign-up, no timer — just you and your fandom.</p>
+        <p class="muted">Posters load live from AniList. No sign-up, no timer — just you and your fandom.</p>
         <button class="btn" id="quiz-start">Start the quiz</button>
       </div>
     </section>
@@ -385,7 +387,7 @@ def search_page():
   </div>
 </main>"""
     PAGES.append(page("/search/", "", "Search Anime — AniMint",
-                      "Search the whole MyAnimeList anime database by title on AniMint: scores, episodes, genres and full title pages with watch orders and official streaming links.", body))
+                      "Search the whole AniList anime database by title on AniMint: scores, episodes, genres and full title pages with watch orders and official streaming links.", body))
 
 
 def anime_page():
@@ -395,13 +397,13 @@ def anime_page():
     <div id="detail"></div>
     {adslot("page-bottom")}
     <section class="block">
-      <p class="muted small">Looking for where to watch? Title pages list official streaming links from MyAnimeList.
+      <p class="muted small">Looking for where to watch? Title pages list official streaming links from AniList.
       For free legal classics and public-domain anime, visit <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Dreamland</a>.</p>
     </section>
   </div>
 </main>"""
     PAGES.append(page("/anime/", "", "Anime Details — AniMint",
-                      "Full anime details on AniMint: synopsis, score, episodes, studio, main characters, franchise watch order and official streaming links, live from MyAnimeList.", body))
+                      "Full anime details on AniMint: synopsis, score, episodes, studio, main characters, franchise watch order and official streaming links, live from AniList.", body))
 
 
 def crumb_ld(name, path):
@@ -421,7 +423,7 @@ def manga_page():
     <section class="block">
       <h1>Top Manga Charts</h1>
       <p class="muted" style="max-width:46em">The manga fans rate highest — the source material behind half the anime
-      on this site, ranked live from MyAnimeList. Open any title for its full page: synopsis, chapters, volumes,
+      on this site, ranked live from AniList. Open any title for its full page: synopsis, chapters, volumes,
       authors, characters and the reading order for its series.</p>
       <div class="chiptabs" role="group" aria-label="Chart">
         <button data-manga-btn="" aria-pressed="true">All-time top</button>
@@ -442,7 +444,7 @@ def manga_page():
   </div>
 </main>"""
     PAGES.append(page("/manga/", "/manga/", "Top Manga of All Time — Ranked by Fans | AniMint",
-                      "The top manga charts: all-time highest rated, most popular and most favourited manga with chapters, volumes and authors. Live MyAnimeList data on AniMint.", body, crumb_ld("Top Manga", "/manga/")))
+                      "The top manga charts: all-time highest rated, most popular and most favourited manga with chapters, volumes and authors. Live AniList data on AniMint.", body, crumb_ld("Top Manga", "/manga/")))
 
 
 def manga_title_page():
@@ -458,7 +460,7 @@ def manga_title_page():
   </div>
 </main>"""
     PAGES.append(page("/manga/title/", "/manga/", "Manga Details — AniMint",
-                      "Full manga details on AniMint: synopsis, score, chapters, volumes, authors, characters, reading order and fan recommendations, live from MyAnimeList.", body))
+                      "Full manga details on AniMint: synopsis, score, chapters, volumes, authors, characters, reading order and fan recommendations, live from AniList.", body))
 
 
 def characters_page():
@@ -467,7 +469,7 @@ def characters_page():
   <div class="wrap">
     <section class="block">
       <h1>Top Anime Characters</h1>
-      <p class="muted" style="max-width:46em">The characters fans love most, ranked by how many MyAnimeList members
+      <p class="muted" style="max-width:46em">The characters fans love most, ranked by how many AniList users
       call them a favourite. Open any character for their full page — biography, voice actors in every language,
       and every anime and manga they appear in.</p>
       <div id="characters-grid"></div>
@@ -476,7 +478,7 @@ def characters_page():
   </div>
 </main>"""
     PAGES.append(page("/characters/", "/characters/", "Top Anime Characters — Most Loved by Fans | AniMint",
-                      "The most favourited anime characters of all time, ranked by MyAnimeList fans — with full character pages: voice actors, appearances and stories. On AniMint.", body, crumb_ld("Top Characters", "/characters/")))
+                      "The most favourited anime characters of all time, ranked by AniList fans — with full character pages: voice actors, appearances and stories. On AniMint.", body, crumb_ld("Top Characters", "/characters/")))
 
 
 def character_page():
@@ -486,13 +488,13 @@ def character_page():
     <div id="character-detail"></div>
     {adslot("page-bottom")}
     <section class="block">
-      <p class="muted small">Character data, artwork and voice credits come from MyAnimeList via the Jikan API.
+      <p class="muted small">Character data, artwork and voice credits come from AniList.
       AniMint hosts no episodes — open any appearance to reach that title's page with official streaming links.</p>
     </section>
   </div>
 </main>"""
     PAGES.append(page("/character/", "/characters/", "Character Details — AniMint",
-                      "Full anime character pages on AniMint: biography, Japanese and English voice actors, every anime and manga appearance, and fan favourite counts from MyAnimeList.", body))
+                      "Full anime character pages on AniMint: biography, Japanese and English voice actors, every anime and manga appearance, and fan favourite counts from AniList.", body))
 
 
 def archive_page():
@@ -534,7 +536,7 @@ def archive_page():
 
 
 def gems_page():
-    opts = "".join(f'<option value="{i}">{n}</option>' for i, n in FINDER_GENRES)
+    opts = "".join(f'<option value="{n}">{n}</option>' for n in FINDER_GENRES)
     body = f"""
 <main data-page="gems">
   <div class="wrap">
@@ -542,7 +544,7 @@ def gems_page():
       <h1>Hidden Gem Anime</h1>
       <p class="muted" style="max-width:46em">Great anime is not always famous anime. AniMint digs for titles the
       fans who found them scored <strong>8 or higher</strong> — but that only a small crowd has ever watched.
-      Every gem below is live-dug from MyAnimeList: high score, small audience, sorted by score.</p>
+      Every gem below is live-dug from AniList: high score, small audience, sorted by score.</p>
       <div class="pickbox">
         <h3>Narrow the dig</h3>
         <div>
@@ -551,8 +553,8 @@ def gems_page():
           </select>
           <button class="btn" id="gems-go">Dig for hidden gems</button>
         </div>
-        <p class="muted small" style="margin:0">A “gem” here means: fan score 8+, at least a few hundred ratings behind it,
-        and a fraction of the audience of a chart-topper. Obscure, not unproven.</p>
+        <p class="muted small" style="margin:0">A “gem” here means: fan score 8+, a real crowd of trackers behind it
+        (at least 1,500 AniList users), and a fraction of the audience of a chart-topper. Obscure, not unproven.</p>
       </div>
       <div id="gems-results"></div>
     </section>
@@ -567,7 +569,7 @@ def gems_page():
   </div>
 </main>"""
     PAGES.append(page("/gems/", "/finder/", "Hidden Gem Anime — Great Shows Nobody Watched | AniMint",
-                      "Hidden gem anime on AniMint: series and movies scored 8+ by fans but watched by few — dug up live from MyAnimeList. Find the classic you missed.", body, crumb_ld("Hidden Gem Anime", "/gems/")))
+                      "Hidden gem anime on AniMint: series and movies scored 8+ by fans but watched by few — dug up live from AniList. Find the classic you missed.", body, crumb_ld("Hidden Gem Anime", "/gems/")))
 
 
 def crumb3_ld(mid_name, mid_path, name, path):
@@ -794,7 +796,7 @@ def scenes_hub():
     ld_items = itemlist_ld("Legendary Anime Scenes", [
         ("Most Heroic Moments", "/scenes/heroic/"),
         ("Most Emotional Moments", "/scenes/emotional/"),
-        ("Top Rated Episodes", "/top-episodes/"),
+        ("Legendary Episodes", "/top-episodes/"),
         ("Legendary Openings", "/openings/"),
     ])
     ld_crumb = crumb_ld("Legendary Scenes", "/scenes/")
@@ -828,8 +830,8 @@ def scenes_hub():
     <section class="block">
       <div class="section-head"><h2>More legendary lists</h2></div>
       <div class="features">
-        <div class="fcard"><a href="/top-episodes/"><div class="ic">📺</div><h3>Top Rated Episodes</h3>
-          <p>Not scenes but whole episodes: the highest fan-scored single episodes ever, scanned live.</p></a></div>
+        <div class="fcard"><a href="/top-episodes/"><div class="ic">📺</div><h3>Legendary Episodes</h3>
+          <p>Not scenes but whole episodes: the single episodes fans call perfect, from first minute to last.</p></a></div>
         <div class="fcard"><a href="/openings/"><div class="ic">🎵</div><h3>Legendary Openings</h3>
           <p>The opening songs that defined their series — the ninety seconds nobody skips.</p></a></div>
         <div class="fcard"><a href="/characters/"><div class="ic">⭐</div><h3>Top Characters</h3>
@@ -867,7 +869,7 @@ def scenes_collection(slug, title, entries, other_slug, other_title, intro, cros
       <p>{cross_text}</p>
       <p>Disagree with the list? That is the correct response — every fan's ten is different. The
       <a href="/top/">all-time top chart</a> shows what the fanbase rates highest overall, and the
-      <a href="/top-episodes/">top rated episodes</a> page ranks whole episodes by score, live.</p>
+      <a href="/top-episodes/">legendary episodes</a> page collects the single episodes fans call perfect.</p>
     </section>
   </div>
 </main>"""
@@ -894,36 +896,99 @@ def scenes_pages():
         'the legend — the stands and sacrifices that made these goodbyes matter.')
 
 
-def top_episodes_page():
-    ld = crumb_ld("Top Rated Episodes", "/top-episodes/")
+# Legendary episodes — AniMint editorial picks, in the spirit of the scenes
+# lists. AniList (the site's data source since 4 Dec 2026) publishes no
+# per-episode fan scores, so this page is honestly editorial: no numbers
+# dressed up as fan data, just the episodes fans keep naming as perfect,
+# with the episode number/title (facts) and why each one lands.
+EPISODES = [
+    {"ep": "Episode 19, “Hinokami”", "anime": "Demon Slayer: Kimetsu no Yaiba", "id": 38000, "cat": "The Breakthrough",
+     "text": "The episode that turned a popular series into a phenomenon. A remembered family ritual becomes a "
+             "burning sword form in the same minute a sister's blood ignites — and the final sequence, scored and "
+             "animated like a film, is still the franchise's calling card years later."},
+    {"ep": "Episode 54 (Season 3, Episode 17), “Hero”", "anime": "Attack on Titan", "id": 38524, "cat": "The Sacrifice",
+     "text": "Two impossible stands interlock: a commander leading a suicide charge he has honestly priced, and a "
+             "boy crawling out of the smoke of his own defeat to finish a fight nobody else could. Fans still "
+             "argue about which half is greater; the episode refuses to choose."},
+    {"ep": "Episode 131, “Anger × and × Light”", "anime": "Hunter x Hunter (2011)", "id": 11061, "cat": "The Transformation",
+     "text": "A child's grief curdles into the most frightening power-up in shounen history — one that costs him "
+             "everything the power was for. The animation drops its colour and its mercy at the same time. It is "
+             "the Chimera Ant arc's darkest hour, and its most unforgettable."},
+    {"ep": "Episode 23, “Open the Steins Gate”", "anime": "Steins;Gate", "id": 9253, "cat": "The Payoff",
+     "text": "Twenty-two episodes of timelines, failures and one man remembering every loop alone — all of it "
+             "cashed in a single episode where the plan, the confession and the phone call finally line up. Time-"
+             "travel stories live or die on their payoff; this is the one they are all measured against."},
+    {"ep": "Episode 64, “Journey's End”", "anime": "Fullmetal Alchemist: Brotherhood", "id": 5114, "cat": "The Finale",
+     "text": "A finale that chooses a quiet exchange over a final explosion: the hero gives up the power that "
+             "defined him to pay for what matters more, and the series ends by trusting you to feel the size of "
+             "it. The gold standard for sticking a landing."},
+    {"ep": "Episode 22, “Spring Wind”", "anime": "Your Lie in April", "id": 23273, "cat": "The Letter",
+     "text": "The performance the whole series built toward — and then a letter, read after everything, that "
+             "reframes every episode before it. Fans plan rewatches around steeling themselves for this one. The "
+             "show warned you fairly; it will not help."},
+    {"ep": "Episode 18, “The Ends of the Earth”", "anime": "Clannad: After Story", "id": 4181, "cat": "The Reconciliation",
+     "text": "A train trip, a field of flowers, and a little girl repeating what her grandmother told her about "
+             "the father who was never there. The scene at its centre turned Clannad from a sad show into the "
+             "standard every tearjerker since is measured against."},
+    {"ep": "Episode 25 (R2 Finale), “Re;”", "anime": "Code Geass: Lelouch of the Rebellion R2", "id": 2904, "cat": "The Requiem",
+     "text": "The plan completes, the mask is understood a moment too late, and a sister's hands shake. Whatever "
+             "you think its anti-hero deserved, the final movement is engineered to make you feel all of it at "
+             "once — a villain's exit staged as a martyr's, with both readings true."},
+    {"ep": "Episode 24 (Season 2 Finale), “Home”", "anime": "Vinland Saga (Season 2)", "id": 49387, "cat": "The Harder Courage",
+     "text": "After a life of revenge and a second life of atonement, the hero stands unarmed before a hundred "
+             "armed men and refuses the only language he used to speak. No punch, no power-up — the bravest "
+             "finale on this list is the one with no fighting in it."},
+    {"ep": "Episode 26, “The Real Folk Blues (Part 2)”", "anime": "Cowboy Bebop", "id": 1, "cat": "The Goodbye",
+     "text": "A bounty hunter walks up the stairs of his past one last time, and the show that defined cool "
+             "ends on a star going out. 'You're gonna carry that weight' — twenty-five years later, the whole "
+             "medium is still carrying this finale."},
+]
+
+
+def legendary_episodes_page():
+    ld = crumb_ld("Legendary Episodes", "/top-episodes/")
+    items = itemlist_ld("Legendary Anime Episodes",
+                        [(f"{e['ep']} — {e['anime']}", f"/anime/?id={e['id']}") for e in EPISODES])
+    entries = ""
+    for e in EPISODES:
+        entries += f"""<article class="scene">
+      <div class="scene-poster" data-poster-for="{e['id']}"></div>
+      <div class="scene-body">
+        <h3>{esc(e['ep'])}</h3>
+        <div class="scene-meta"><span class="tag on">{esc(e['cat'])}</span>
+          <span class="muted small"><a href="/anime/?id={e['id']}">{esc(e['anime'])}</a></span></div>
+        <p>{esc(e['text'])}</p>
+        <p style="margin:0"><a href="/anime/?id={e['id']}">Open the {esc(e['anime'])} title page →</a></p>
+      </div>
+    </article>\n"""
     body = f"""
-<main data-page="top-episodes">
+<main>
   <div class="wrap">
     <section class="block">
-      <h1>Top Rated Anime Episodes</h1>
-      <p class="muted" style="max-width:46em">Whole series get ranked everywhere — but fans score individual
-      episodes too. AniMint scans the episode lists of the top series on MyAnimeList and surfaces the
-      highest-scored episodes of all time: the finales, the turning points, the episodes a whole fandom
-      rated near-perfect.</p>
-      <p class="muted small">Episode scores are from MyAnimeList users, via the Jikan API. For series longer
-      than 100 episodes, the first and last blocks of episodes are scanned. Filler and recap episodes are
-      tagged where the data marks them.</p>
-      <p class="muted small" id="episodes-status" role="status">Warming up the scanner…</p>
-      <div id="episodes-list"></div>
+      <h1>Legendary Anime Episodes</h1>
+      <p class="muted" style="max-width:46em">Whole series get ranked everywhere — but every fan also carries a
+      shortlist of single episodes they would call perfect: the finales, the turning points, the twenty-four
+      minutes a whole fandom still talks about. These are AniMint's editorial picks — chosen by us, argued
+      about by everyone. No scores, no scanner: just the episodes, where to find them, and why they land.</p>
+      <p class="muted small">An honesty note: this list used to be a live scan of per-episode fan scores.
+      AniMint's data now comes from AniList, which does not publish episode scores — so rather than invent
+      numbers, the page is now a curated list, labelled as what it is.</p>
+      <div class="scene-list">
+{entries}      </div>
     </section>
     {adslot("page-bottom")}
     <section class="block article">
       <h2>Why single episodes spike</h2>
-      <p>A series score is an average of everything; an episode score is a spike of feeling. The episodes at the
-      top of this chart are almost never the quiet ones — they are the payoff episodes: the fight the season
-      promised, the confession ten episodes earned, the finale that stuck the landing. If a spike catches your
-      eye, its series is on the <a href="/top/">all-time chart</a> — and its biggest single scene is probably
-      in our <a href="/scenes/">legendary scenes</a> lists.</p>
+      <p>A series score is an average of everything; a legendary episode is a spike of feeling. The episodes on
+      this list are almost never the quiet ones — they are the payoff episodes: the fight the season promised,
+      the confession ten episodes earned, the finale that stuck the landing. If one catches your eye, its
+      series is on the <a href="/top/">all-time chart</a> — and its biggest single scene is probably in our
+      <a href="/scenes/">legendary scenes</a> lists.</p>
     </section>
   </div>
 </main>"""
-    PAGES.append(page("/top-episodes/", "/top/", "Top Rated Anime Episodes of All Time — Fan Scores | AniMint",
-                      "The highest-rated anime episodes ever: AniMint scans the top series' episode lists on MyAnimeList and ranks the best single episodes by fan score, live.", body, ld))
+    PAGES.append(page("/top-episodes/", "/top/", "Legendary Anime Episodes — The Ones Fans Call Perfect | AniMint",
+                      "AniMint's legendary episodes: the single anime episodes fans call perfect — the finales, turning points and payoffs a whole fandom still talks about. Editorial picks.", body, [ld, items]))
 
 
 def openings_page():
@@ -960,8 +1025,8 @@ def openings_page():
       <p>Openings get the glory, but plenty of endings are just as beloved — and the scenes between them matter
       most of all. Continue with the <a href="/scenes/">legendary scenes</a> collections: the
       <a href="/scenes/heroic/">most heroic</a> and <a href="/scenes/emotional/">most emotional</a> moments in
-      the medium, or see which whole episodes fans score highest on the
-      <a href="/top-episodes/">top rated episodes</a> page.</p>
+      the medium, or see the whole episodes fans call perfect on the
+      <a href="/top-episodes/">legendary episodes</a> page.</p>
     </section>
   </div>
 </main>"""
@@ -971,21 +1036,21 @@ def openings_page():
 
 GENRES = [
     (1, "action", "Action", "Fights with consequences, heroes with everything on the line.",
-     "Action is anime's loudest genre — hand-to-hand duels, military campaigns, superpowered showdowns. The best action anime pairs spectacle with stakes: a fight matters because of what the characters stand to lose. This chart ranks action anime by fan score, live from MyAnimeList."),
+     "Action is anime's loudest genre — hand-to-hand duels, military campaigns, superpowered showdowns. The best action anime pairs spectacle with stakes: a fight matters because of what the characters stand to lose. This chart ranks action anime by fan score, live from AniList."),
     (2, "adventure", "Adventure", "Journeys, quests and worlds bigger than the map.",
-     "Adventure anime is about the road: a crew, a goal on the horizon, and a world that keeps getting stranger. Long-running adventure series are the backbone of anime fandom. This chart ranks adventure anime by fan score, live from MyAnimeList."),
+     "Adventure anime is about the road: a crew, a goal on the horizon, and a world that keeps getting stranger. Long-running adventure series are the backbone of anime fandom. This chart ranks adventure anime by fan score, live from AniList."),
     (4, "comedy", "Comedy", "School chaos, deadpan aliens and jokes per minute.",
      "Comedy anime ranges from gentle schoolyard slice-of-life humour to full absurdism. It is the genre fans reach for after a heavy day — and the hardest to dub well, which is why subbed comedy has such a devoted following. Ranked by fan score, live."),
     (8, "drama", "Drama", "Stories that stay with you long after the credits.",
-     "Drama anime deals in grief, ambition, family and second chances. These are the shows that make 'anime made me cry' lists year after year. This chart ranks drama anime by fan score, live from MyAnimeList."),
+     "Drama anime deals in grief, ambition, family and second chances. These are the shows that make 'anime made me cry' lists year after year. This chart ranks drama anime by fan score, live from AniList."),
     (10, "fantasy", "Fantasy", "Magic systems, ancient worlds and slow-burn quests.",
-     "Fantasy anime builds whole worlds — magic with rules, histories with weight. From cozy travelling mages to dark dungeon crawls, it is the genre of the moment. Ranked by fan score, live from MyAnimeList."),
+     "Fantasy anime builds whole worlds — magic with rules, histories with weight. From cozy travelling mages to dark dungeon crawls, it is the genre of the moment. Ranked by fan score, live from AniList."),
     (22, "romance", "Romance", "Slow burns, first loves and earned confessions.",
      "Romance anime does the slow burn better than any medium: seasons of glances before a single confession. Whether schoolyard or adult workplace, these are the highest-rated love stories in anime, ranked live by fan score."),
     (24, "sci-fi", "Sci-Fi", "Time travel, mecha and questions about what makes us human.",
-     "Sci-fi anime asks the big questions — time loops, artificial minds, humanity among the stars — and dresses them in mecha and neon. This chart ranks sci-fi anime by fan score, live from MyAnimeList."),
+     "Sci-fi anime asks the big questions — time loops, artificial minds, humanity among the stars — and dresses them in mecha and neon. This chart ranks sci-fi anime by fan score, live from AniList."),
     (36, "slice-of-life", "Slice of Life", "Quiet days, warm friendships, zero world-ending stakes.",
-     "Slice of life is anime at its gentlest: club activities, part-time jobs, small towns and smaller worries. Fans call it 'healing anime' for a reason. Ranked by fan score, live from MyAnimeList."),
+     "Slice of life is anime at its gentlest: club activities, part-time jobs, small towns and smaller worries. Fans call it 'healing anime' for a reason. Ranked by fan score, live from AniList."),
 ]
 
 
@@ -999,7 +1064,7 @@ def genre_pages():
             ],
         }
         body = f"""
-<main data-page="genre" data-genre-id="{gid}">
+<main data-page="genre" data-genre-name="{name}">
   <div class="wrap">
     <section class="block">
       <h1>Best {name} Anime</h1>
@@ -1017,7 +1082,7 @@ def genre_pages():
   </div>
 </main>"""
         PAGES.append(page(f"/genre/{slug}/", "", f"Best {name} Anime — Top Rated {name} Series & Movies | AniMint",
-                          f"The best {name.lower()} anime ranked by fan score: top-rated series and movies with episode counts and full title pages. Live MyAnimeList data on AniMint.", body, ld))
+                          f"The best {name.lower()} anime ranked by fan score: top-rated series and movies with episode counts and full title pages. Live AniList data on AniMint.", body, ld))
 
 
 def faq_ld(pairs):
@@ -1050,7 +1115,7 @@ def guides_index():
         <div class="fcard"><a href="/guides/anime-movies-vs-series/"><h3>Anime Movies vs Series — Where to Start</h3>
           <p>One perfect evening or a twelve-episode commitment? The honest maths of both, the canon trap, and a starter path that works.</p></a></div>
         <div class="fcard"><a href="/guides/understanding-ratings-scores/"><h3>Understanding Ratings &amp; Scores</h3>
-          <p>What a MyAnimeList score really means, why 7 is average, how rank differs from popularity, and what PG-13 and R-17+ actually allow.</p></a></div>
+          <p>What an AniList score really means, why 7 is average, how a score differs from popularity, and what age ratings actually allow.</p></a></div>
       </div>
     </section>
     <section class="block">
@@ -1061,8 +1126,8 @@ def guides_index():
       <div class="guide-grid">
         <div class="fcard"><a href="/scenes/"><h3>Legendary Scenes</h3>
           <p>The most heroic moments and the most emotional moments in anime — twenty scenes, written up spoiler-light.</p></a></div>
-        <div class="fcard"><a href="/top-episodes/"><h3>Top Rated Episodes</h3>
-          <p>The highest-scored individual episodes ever, scanned live from the episode lists of the top series.</p></a></div>
+        <div class="fcard"><a href="/top-episodes/"><h3>Legendary Episodes</h3>
+          <p>The single episodes fans call perfect — finales, turning points and payoffs, picked by our editors.</p></a></div>
         <div class="fcard"><a href="/openings/"><h3>Legendary Openings</h3>
           <p>Twelve opening themes that defined their series — song, artist and the story behind each one.</p></a></div>
       </div>
@@ -1136,9 +1201,9 @@ def guide_watch_order():
         ("What is filler, and can I skip it?",
          "Filler is anime-original material made while the manga was still being written — episodes that do not adapt the source. Long-running shows can be 20–40% filler. Skipping pure filler arcs is safe for the main story, though some fans love the breathing room it gives the cast."),
         ("How does AniMint build a watch order?",
-         "Every AniMint title page reads the franchise's relation data from MyAnimeList — prequels, sequels, side stories and spin-offs — and lines the main story up in order, with you-are-here marked, so you always know what comes before and after the title you are looking at."),
+         "Every AniMint title page reads the franchise's relation data from AniList — prequels, sequels, side stories and spin-offs — and lines the main story up in order, with you-are-here marked, so you always know what comes before and after the title you are looking at."),
         ("Do movies count in the watch order?",
-         "Sometimes. Some films are side stories you can watch any time; others (especially recent ones) are canon sequels that continue the TV story. AniMint's chains show movies in the main line when MyAnimeList lists them as prequel or sequel, and as side stories otherwise."),
+         "Sometimes. Some films are side stories you can watch any time; others (especially recent ones) are canon sequels that continue the TV story. AniMint's chains show movies in the main line when AniList lists them as prequel or sequel, and as side stories otherwise."),
     ]
     body = f"""
 <main>
@@ -1162,7 +1227,7 @@ def guide_watch_order():
       a commitment each entry really is before you start.</p>
       <h2>How AniMint's watch-order chains work</h2>
       <p>Open any title on AniMint and, when the franchise has related entries, you will find a <strong>Watch order</strong>
-      section built from MyAnimeList's relation data: prequels above, the title you are viewing marked in the middle,
+      section built from AniList's relation data: prequels above, the title you are viewing marked in the middle,
       sequels below, and side stories, spin-offs and alternate versions listed after the main line. Follow the chain
       from the top and you are watching the franchise the way it was released — no spreadsheets, no forum archaeology.</p>
       <h2>A practical rule of thumb</h2>
@@ -1178,7 +1243,7 @@ def guide_watch_order():
   </div>
 </main>"""
     PAGES.append(page("/guides/watch-order-explained/", "/guides/", "Watch Orders, Explained — Release Order, Story Order & Filler | AniMint",
-                      "How anime watch orders work: release order vs story order, what filler is, and how AniMint builds franchise watch-order chains from MyAnimeList data.", body, faq_ld(faqs)))
+                      "How anime watch orders work: release order vs story order, what filler is, and how AniMint builds franchise watch-order chains from AniList data.", body, faq_ld(faqs)))
 
 
 def guide_new():
@@ -1297,42 +1362,42 @@ def guide_movies_vs_series():
 
 def guide_ratings_scores():
     faqs = [
-        ("What is a good MyAnimeList score?",
-         "Roughly: 8.5 and up is elite, 8.0–8.4 is strong, 7.5–7.9 is solid, 7.0–7.4 is decent with caveats, and below 7 is niche or flawed. Because the people scoring a show are mostly fans who chose to watch it, scores skew generous — on MyAnimeList a 7 is closer to 'average' than to 'bad'."),
+        ("What is a good AniList score?",
+         "AniList scores run from 0 to 100; AniMint shows them divided by 10, so read them like this: 8.5 and up is elite, 8.0–8.4 is strong, 7.5–7.9 is solid, 7.0–7.4 is decent with caveats, and below 7 is niche or flawed. Because the people scoring a show are mostly fans who chose to watch it, scores skew generous — a 7 is closer to 'average' than to 'bad'."),
         ("Why do sequels score higher than first seasons?",
          "Audience filtering. Viewers who disliked season one rarely watch — or score — season two, so later seasons are rated almost entirely by surviving fans. A sequel's higher score does not necessarily mean it is better; compare first seasons against first seasons for a fair fight."),
-        ("What is the difference between rank and popularity?",
-         "Rank is ordered by score: how highly raters scored it. Popularity is ordered by members: how many people list the show at all. A title can sit near the top of popularity and far down the score rank — watched by everyone, argued about by everyone. The two numbers answer different questions."),
-        ("What do content ratings like PG-13 and R-17+ mean?",
-         "They describe content, not quality. G is all ages, PG suggests parental guidance, PG-13 targets teens, R-17+ means violence or profanity suited to older teens and adults, and Rx is explicit adult material. AniMint shows each title's rating on its page so you can judge for yourself and your household."),
+        ("What is the difference between score and popularity?",
+         "Score is how highly the people who rated a show rated it. Popularity is how many AniList users track the show at all — its cultural footprint. A title can sit near the top of popularity with a middling score: watched by everyone, argued about by everyone. The two numbers answer different questions."),
+        ("How does AniMint handle adult titles?",
+         "AniList flags titles with adult (18+) content. AniMint keeps flagged titles out of every chart, search result and finder result, and if you land on one's title page directly, its facts carry an 'Adults (18+)' audience note so you can judge for yourself and your household. The flag describes content, never quality."),
         ("Can I trust the score of a brand-new show?",
-         "Carefully. Early scores rest on few voters — check the 'scored by' count where you can — and they swing as episodes land and hype settles. For airing shows, treat the score as a weather report, not a verdict; AniMint's seasonal chart re-ranks live as the numbers move."),
+         "Carefully. Early scores rest on few voters, and they swing as episodes land and hype settles. Use the tracker count as a sample-size clue: a score backed by a few hundred trackers is a rumour, one backed by a few hundred thousand is a census. For airing shows, treat the score as a weather report, not a verdict; AniMint's seasonal chart re-ranks live as the numbers move."),
     ]
     body = f"""
 <main>
   <div class="wrap article">
     <section class="block">
       <h1>Understanding Ratings &amp; Scores</h1>
-      <p>Every anime page on the internet waves a number at you — 8.71, rank #42, popularity #6 — and treats it as
-      self-explanatory. It is not. Scores are genuinely useful once you know how they are built, where they bend,
-      and which of the four different numbers on a page is actually answering your question.</p>
-      <h2>How the MyAnimeList score is built</h2>
-      <p>The score is a weighted average of the 1–10 ratings given by members who watched the show, weighted so that
-      votes from active, established accounts count more than drive-by votes. Two consequences follow. First, the
-      score measures the opinion of people who chose this show — a self-selected fan audience, not the general public.
-      Second, sample size matters: a score built on 2,000 ratings is a rumour; one built on 200,000 is a census.</p>
+      <p>Every anime page on the internet waves a number at you — 8.71, 45,000 trackers, 3,200 favourites — and
+      treats it as self-explanatory. It is not. Scores are genuinely useful once you know how they are built, where
+      they bend, and which of the different numbers on a page is actually answering your question.</p>
+      <h2>How the AniList score is built</h2>
+      <p>AniList users score shows on a 0–100 scale (many use a 10-point scale that AniList converts), and the
+      number AniMint shows is the average of those scores, divided by 10 — so an AniList 87 appears here as 8.7.
+      Two consequences follow. First, the score measures the opinion of people who chose this show — a self-selected
+      fan audience, not the general public. Second, sample size matters: a score backed by a few hundred trackers
+      is a rumour; one backed by a few hundred thousand is a census.</p>
       <h2>Why everything scores between 6.5 and 8.5</h2>
       <p>Because fans rate what they finished, and people rarely finish shows they hate, the practical scale is
       compressed. Read the number like this: <strong>8.5+</strong> elite · <strong>8.0–8.4</strong> strong ·
       <strong>7.5–7.9</strong> solid · <strong>7.0–7.4</strong> decent, with caveats · <strong>below 7</strong> —
       loved by a niche or genuinely flawed. A 7.2 is not a failing grade; it is the middle of the pack wearing a
       scary costume. This is also why AniMint's <a href="/finder/">finder</a> treats 8+ as its “elite” filter.</p>
-      <h2>Four numbers, four questions</h2>
+      <h2>Three numbers, three questions</h2>
       <ul>
         <li><strong>Score</strong> — “How good did its watchers think it was?”</li>
-        <li><strong>Rank</strong> — “Where does that score sit against every other show?” (rank #50 with an 8.6 can outscore rank #1 from a decade ago — scores inflate over time).</li>
-        <li><strong>Popularity</strong> — “How many people have it on their list at all?” Cultural footprint, not quality.</li>
-        <li><strong>Members / favourites</strong> — “How big, and how devoted, is the fandom?” Favourites are the stronger devotion signal: listing is free, favouriting is rationed.</li>
+        <li><strong>Popularity (trackers)</strong> — “How many AniList users have it on their list at all?” Cultural footprint, not quality.</li>
+        <li><strong>Favourites</strong> — “How devoted is the fandom?” Tracking a show is one click; calling it a personal favourite is a statement. Favourites are the stronger devotion signal.</li>
       </ul>
       <p>Read score and popularity together and a title's story emerges: high score + low popularity is the definition
       of a <a href="/gems/">hidden gem</a>; high popularity + middling score is a phenomenon everyone watched and
@@ -1343,17 +1408,18 @@ def guide_ratings_scores():
         <li><strong>Genre bias</strong> — some genres (long adventures, mecha) have devoted scorer bases; gentle slice-of-life is chronically under-scored relative to how loved it is.</li>
         <li><strong>Recency swing</strong> — a new hit's score peaks on premiere hype and settles over the season; classics have survived a decade of re-scoring. Comparing a three-week-old 8.9 with a fifteen-year-old 8.9 is not comparing like with like.</li>
       </ul>
-      <h2>Content ratings are a different thing entirely</h2>
-      <p>The letter rating on a title page — G, PG, PG-13, R-17+, Rx — describes content suitability, never quality.
-      R-17+ covers a huge range from gritty war stories to crude comedies; PG covers both toddlers' fare and gentle
-      masterpieces. AniMint prints the rating in every title's facts so the choice stays yours.</p>
+      <h2>Content flags are a different thing entirely</h2>
+      <p>Separately from scores, AniList flags titles whose content is aimed at adults (18+). The flag describes
+      content suitability, never quality — it covers a huge range from gritty war stories to crude comedies.
+      AniMint keeps flagged titles out of its charts and search results, and marks the flag in a title's facts
+      when you land on its page directly, so the choice stays yours.</p>
       <h2>Common questions</h2>
       {faq_html(faqs)}
     </section>
   </div>
 </main>"""
     PAGES.append(page("/guides/understanding-ratings-scores/", "/guides/", "Understanding Anime Ratings & Scores — AniMint",
-                      "What a MyAnimeList score really means, why 7 is average, how rank differs from popularity, and what content ratings like PG-13 and R-17+ actually allow. AniMint guide.", body, faq_ld(faqs)))
+                      "What an AniList score really means, why 7 is average, how score differs from popularity, and how adult-content flags work. AniMint guide.", body, faq_ld(faqs)))
 
 
 def about_page():
@@ -1368,16 +1434,18 @@ def about_page():
       orders, a recommendation finder and a just-for-fun quiz. It also charts the top manga, profiles the most-loved
       characters with their voice actors and appearances, keeps a seasonal archive back to 1980, and digs up
       hidden-gem anime that scored highly with almost nobody watching. It also keeps the legendary-scenes lists
-      fans argue about — the most heroic and most emotional moments in the medium — a live chart of the
-      highest-rated single episodes ever, and a hall of fame for the greatest opening songs.</p>
+      fans argue about — the most heroic and most emotional moments in the medium — a hall-of-fame list of
+      legendary single episodes, and a hall of fame for the greatest opening songs.</p>
       <h2>Where the data comes from</h2>
       <p>All show data — titles, scores, episode counts, schedules, artwork and relations — is loaded live in your
-      browser from MyAnimeList through the free <a href="https://jikan.moe" target="_blank" rel="noopener">Jikan API</a>.
-      AniMint stores no anime database of its own, which is why the charts are always current. Because Jikan is a free
-      community service, a section may occasionally ask you to retry — that is the honest trade for data that is never stale.</p>
+      browser from <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a> through its free API.
+      AniMint stores no anime database of its own, which is why the charts are always current. Because AniList is a free
+      service, a section may occasionally ask you to retry — that is the honest trade for data that is never stale.
+      (AniMint launched on the Jikan/MyAnimeList API; it moved to AniList in December 2026 because the old API
+      is unreachable from parts of the world, including Pakistan.)</p>
       <h2>The legal line</h2>
       <p>AniMint does not host, stream, or link to pirated episodes or downloads — full stop. Title pages show the
-      official streaming services listed by MyAnimeList, and for completely free legal watching we point you to
+      official streaming services listed by AniList, and for completely free legal watching we point you to
       <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Dreamland</a>, a sister site of public-domain
       and Creative Commons titles.</p>
       <h2>Part of a small fleet</h2>
@@ -1387,7 +1455,7 @@ def about_page():
   </div>
 </main>"""
     PAGES.append(page("/about/", "", "About AniMint — The Free Anime Fan Hub",
-                      "About AniMint: a free fan-made anime hub for seasonal charts, airing schedules, countdowns, watch orders and recommendations, with live MyAnimeList data.", body))
+                      "About AniMint: a free fan-made anime hub for seasonal charts, airing schedules, countdowns, watch orders and recommendations, with live AniList data.", body))
 
 
 def privacy_page():
@@ -1399,14 +1467,14 @@ def privacy_page():
       <p><strong>The short version:</strong> AniMint has no accounts and collects no personal data. We cannot see what
       you search for or watch.</p>
       <h2>What happens in your browser</h2>
-      <p>Anime data is fetched directly from the Jikan API (api.jikan.moe) by your browser. To keep the site fast and
+      <p>Anime data is fetched directly from the AniList API (graphql.anilist.co) by your browser. To keep the site fast and
       stay within that free API's limits, results are cached briefly in your browser's session storage and cleared when
       you close the tab. Nothing about your browsing on AniMint is sent to us — there is no AniMint server receiving it.</p>
       <h2>Advertising</h2>
       <p>AniMint is supported by advertising served by Adsterra. Ad networks may use cookies to measure and personalise
       ads, governed by their own privacy policies. Ad slots on AniMint are clearly labelled “Advertisement”.</p>
       <h2>External links</h2>
-      <p>Title pages link to MyAnimeList and to official streaming services; those sites have their own privacy policies.</p>
+      <p>Title pages link to AniList and to official streaming services; those sites have their own privacy policies.</p>
       <h2>Changes</h2>
       <p>If this policy changes, the new version will be published on this page. Last updated: 4 December 2026.</p>
     </section>
@@ -1462,7 +1530,7 @@ def static_files():
 def main():
     home(); season_page(); top_page(); schedule_page(); finder_page(); quiz_page()
     search_page(); anime_page(); manga_page(); manga_title_page(); characters_page()
-    character_page(); archive_page(); gems_page(); scenes_pages(); top_episodes_page()
+    character_page(); archive_page(); gems_page(); scenes_pages(); legendary_episodes_page()
     openings_page(); genre_pages(); guides_index()
     guide_seasons(); guide_watch_order(); guide_new(); guide_movies_vs_series()
     guide_ratings_scores(); about_page(); privacy_page()
