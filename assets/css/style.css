@@ -185,6 +185,21 @@ details.faq{background:var(--card);border:1px solid var(--line);border-radius:12
 details.faq summary{font-weight:700;cursor:pointer}
 details.faq p{color:var(--muted);margin:.6em 0 0}
 
+/* scenes + openings (static editorial lists with API poster fill) */
+.scene{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.scene-poster{width:92px;flex:none}
+.scene-poster img{width:92px;height:129px;object-fit:cover;border-radius:10px;background:var(--bg2)}
+.scene-body{flex:1;min-width:0}
+.scene-body h3{margin-bottom:4px}
+.scene-body p{color:var(--muted);font-size:.96rem}
+.scene-body p:last-child{margin-bottom:0}
+.scene-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.tag.warn{background:rgba(255,23,68,.14);border-color:var(--red);color:#ff8296}
+
+/* top episodes */
+.ep-rank{font-weight:800;color:var(--violet);font-size:1.05rem;min-width:42px;flex:none}
+
 /* ads */
 .ad-slot{margin:22px auto;text-align:center;max-width:970px}
 .ad-label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
@@ -203,6 +218,10 @@ footer.site{border-top:1px solid var(--line);margin-top:44px;padding:28px 0 36px
 @media (max-width:640px){
   .hero h1{font-size:1.9rem}
   h1{font-size:1.6rem}
+  .scene{gap:12px;padding:13px}
+  .scene-poster,.scene-poster img{width:64px}
+  .scene-poster img{height:90px}
+  .ep-rank{min-width:32px;font-size:.92rem}
   .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
   .cd .num{font-size:.95rem}
   .detail-hero img.poster{width:160px;height:224px}

@@ -250,6 +250,19 @@
     });
   });
 
+  /* ---------- shared: poster fill for static editorial pages ----------
+     Scenes and openings entries are static HTML (SEO + no-JS safe); any
+     [data-poster-for="<mal_id>"] slot gets its API poster filled in here,
+     through the same queue + cache as everything else. A failed fetch just
+     leaves the slot empty — the writing carries the page on its own. */
+  document.querySelectorAll("[data-poster-for]").forEach(function (slot) {
+    var id = slot.getAttribute("data-poster-for");
+    if (!id) return;
+    jikan("/anime/" + id).then(function (j) {
+      if (j && j.data) slot.appendChild(img(posterOf(j.data), titleOf(j.data) + " poster"));
+    }).catch(function () {});
+  });
+
   var main = document.querySelector("main[data-page]");
   if (!main) return;
   var page = main.getAttribute("data-page");
@@ -974,6 +987,88 @@
     }
     document.getElementById("gems-go").addEventListener("click", loadGems);
     loadGems();
+  }
+
+  /* ================= TOP EPISODES =================
+     Scan the episode lists of the top series and surface the highest-scored
+     single episodes. Queue-friendly by design: the top chart (1 request) plus
+     one episode-list request per series — two for series over 100 episodes
+     (first + last block) — all cached for 30 min. Rows render progressively
+     as each series lands, re-sorted every time. */
+  if (page === "top-episodes") {
+    var epBox = document.getElementById("episodes-list");
+    var epStatus = document.getElementById("episodes-status");
+    var found = [], scanned = 0, scanTotal = 0;
+    skeleton(epBox, 8);
+
+    function renderEp(finished) {
+      epBox.innerHTML = "";
+      if (!found.length) {
+        epBox.appendChild(h("div", "state", finished
+          ? "No scored episodes came back this time — the database may be busy. Reload to scan again."
+          : "Scanning the top series' episode lists…"));
+        return;
+      }
+      found.slice(0, 30).forEach(function (e, i) {
+        var row = h("div", "sched-row");
+        row.appendChild(h("span", "ep-rank", "#" + (i + 1)));
+        row.appendChild(img(e.poster, e.anime + " poster"));
+        var info = h("div", "info");
+        var t = h("div", "t", e.title);
+        t.style.fontWeight = "700";
+        info.appendChild(t);
+        var meta = h("div", "meta muted small");
+        var link = h("a", null, e.anime);
+        link.href = "/anime/?id=" + e.animeId;
+        meta.appendChild(link);
+        meta.appendChild(document.createTextNode(" · Episode " + e.ep));
+        if (e.filler) meta.appendChild(document.createTextNode(" · filler"));
+        if (e.recap) meta.appendChild(document.createTextNode(" · recap"));
+        info.appendChild(meta);
+        row.appendChild(info);
+        var cd = h("div", "cd");
+        cd.appendChild(h("div", "num", "★ " + e.score.toFixed(2)));
+        cd.appendChild(h("div", "lbl", "fan score"));
+        row.appendChild(cd);
+        epBox.appendChild(row);
+      });
+    }
+    function scanDone() {
+      scanned++;
+      var finished = scanned >= scanTotal;
+      renderEp(finished);
+      if (epStatus) epStatus.textContent = finished
+        ? "Scan complete — " + found.length + " scored episodes found across " + scanTotal +
+          " top series. Scores from MyAnimeList users via the Jikan API."
+        : "Scanning… " + scanned + " of " + scanTotal + " top series checked so far.";
+    }
+    function scanSeries(a) {
+      var pages = [1];
+      var lastPage = a.episodes ? Math.ceil(a.episodes / 100) : 1;
+      if (lastPage > 1) pages.push(lastPage);
+      Promise.all(pages.map(function (p) {
+        return jikan("/anime/" + a.mal_id + "/episodes?page=" + p);
+      })).then(function (results) {
+        results.forEach(function (r) {
+          (r.data || []).forEach(function (ep) {
+            if (ep.score) found.push({
+              score: ep.score, title: ep.title || ("Episode " + ep.mal_id), ep: ep.mal_id,
+              anime: titleOf(a), animeId: a.mal_id, poster: posterOf(a),
+              members: a.members || 0, filler: !!ep.filler, recap: !!ep.recap
+            });
+          });
+        });
+        found.sort(function (x, y) { return (y.score - x.score) || (y.members - x.members); });
+      }).catch(function () {}).then(scanDone);
+    }
+    jikan("/top/anime?sfw=true&limit=25&type=tv").then(function (j) {
+      var series = (j.data || []).filter(function (a) {
+        return a.episodes == null || a.episodes >= 6;
+      }).slice(0, 16);
+      scanTotal = series.length;
+      if (!scanTotal) { renderEp(true); if (epStatus) epStatus.textContent = ""; return; }
+      series.forEach(scanSeries);
+    }).catch(function () { errorState(epBox, function () { location.reload(); }); if (epStatus) epStatus.textContent = ""; });
   }
 
   /* ================= QUIZ ================= */

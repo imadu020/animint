@@ -16,6 +16,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 NAV = [
     ("/season/", "Season Chart"),
     ("/top/", "Top Anime"),
+    ("/scenes/", "Scenes"),
     ("/manga/", "Manga"),
     ("/characters/", "Characters"),
     ("/schedule/", "Schedule"),
@@ -44,7 +45,8 @@ def esc(s):
 def head(title, desc, path, ld=None, extra=""):
     ld_html = ""
     if ld:
-        ld_html = '<script type="application/ld+json">\n' + json.dumps(ld, indent=1) + "\n</script>\n"
+        blocks = ld if isinstance(ld, list) else [ld]
+        ld_html = "".join('<script type="application/ld+json">\n' + json.dumps(b, indent=1) + "\n</script>\n" for b in blocks)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -109,6 +111,9 @@ def footer():
     <div class="foot-links">
       <a href="/about/">About AniMint</a>
       <a href="/privacy/">Privacy</a>
+      <a href="/scenes/">Legendary Scenes</a>
+      <a href="/top-episodes/">Top Episodes</a>
+      <a href="/openings/">Legendary Openings</a>
       <a href="/manga/">Manga</a>
       <a href="/characters/">Characters</a>
       <a href="/archive/">Season Archive</a>
@@ -199,6 +204,12 @@ def home():
           <p>The highest-rated manga ever — full title pages with chapters, authors, characters and reading orders.</p></a></div>
         <div class="fcard"><a href="/gems/"><div class="ic">💎</div><h3>Hidden Gems</h3>
           <p>Scored 8+ by the fans who found them, watched by almost nobody. Your next favourite is hiding here.</p></a></div>
+        <div class="fcard"><a href="/scenes/"><div class="ic">⚔️</div><h3>Legendary Scenes</h3>
+          <p>The most heroic stands and the most emotional goodbyes in anime history — the moments fans still argue about.</p></a></div>
+        <div class="fcard"><a href="/top-episodes/"><div class="ic">📺</div><h3>Top Rated Episodes</h3>
+          <p>The highest fan-scored single episodes ever, scanned live from the top series on MyAnimeList.</p></a></div>
+        <div class="fcard"><a href="/openings/"><div class="ic">🎵</div><h3>Legendary Openings</h3>
+          <p>The opening songs that defined their series — the themes a whole generation can sing from the first bar.</p></a></div>
       </div>
     </section>
 
@@ -559,6 +570,405 @@ def gems_page():
                       "Hidden gem anime on AniMint: series and movies scored 8+ by fans but watched by few — dug up live from MyAnimeList. Find the classic you missed.", body, crumb_ld("Hidden Gem Anime", "/gems/")))
 
 
+def crumb3_ld(mid_name, mid_path, name, path):
+    return {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "AniMint", "item": BASE + "/"},
+            {"@type": "ListItem", "position": 2, "name": mid_name, "item": BASE + mid_path},
+            {"@type": "ListItem", "position": 3, "name": name, "item": BASE + path},
+        ],
+    }
+
+
+def itemlist_ld(name, entries):
+    """entries: list of (label, internal path) — an ItemList of AniMint pages."""
+    return {
+        "@context": "https://schema.org", "@type": "ItemList", "name": name,
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": label, "url": BASE + path}
+            for i, (label, path) in enumerate(entries)
+        ],
+    }
+
+
+# Legendary scenes — original AniMint editorial. Spoiler-light by design: each
+# entry sets the moment up and says why it lands, without narrating twists or
+# endings; entries that still touch late-story ground carry spoiler=True and
+# get a visible warning tag. Episode numbers/titles included only where they
+# are well established.
+SCENES_HEROIC = [
+    {"moment": "The Legend Stands Up", "anime": "Dragon Ball Z", "id": 813,
+     "ep": "Episode 95, “Transformed at Last”", "cat": "Transformation", "spoiler": False,
+     "text": "Frieza has done everything designed to break him — destroyed his best friend in front of him and "
+             "promised the same for his son. What rises out of the crater is not a new technique but a legend the "
+             "whole series kept calling impossible, and the scream that comes with it rewired what a transformation "
+             "scene could be. Every golden power-up since lives in its shadow."},
+    {"moment": "The Hero of the Leaf Arrives", "anime": "Naruto: Shippuden", "id": 1735,
+     "ep": "Episode 163, “Explosion! Sage Mode”", "cat": "The Arrival", "spoiler": False,
+     "text": "Konoha is a crater, its defenders beaten, its hope pinned on one name. Then the smoke clears on a "
+             "summoning formation and Naruto is standing in it — sage cloak, scroll, and a calm the village has "
+             "never seen from him. It is the moment the show's loudest underdog becomes its undeniable hero, and "
+             "the crowd's silence says it before anyone cheers."},
+    {"moment": "United States of Smash", "anime": "My Hero Academia (Season 3)", "id": 36456,
+     "ep": "Season 3, Episode 49, “One For All”", "cat": "Last Stand", "spoiler": False,
+     "text": "Running on fumes and borrowed time, All Might pours everything left of his power — and the hopes of "
+             "everyone watching, hero and civilian alike — into one final punch. It plays as a victory and lands "
+             "as a farewell: the Symbol of Peace spending the last of himself in public, still smiling, because "
+             "that is what the symbol is for."},
+    {"moment": "The Punch Heard Round the World", "anime": "One Piece", "id": 21,
+     "ep": "Episode 396, “The Exploding Fist! Destroy the Auction”", "cat": "Defiance", "spoiler": False,
+     "text": "Everyone in One Piece's world knows the rule: lay a hand on a Celestial Dragon and an Admiral comes "
+             "for you. Luffy knows it too — and when one of them shoots his friend anyway, the punch lands before "
+             "anyone can finish explaining the consequences. It is the purest statement of who Luffy is: some "
+             "lines, once crossed, end the conversation."},
+    {"moment": "Hinokami", "anime": "Demon Slayer: Kimetsu no Yaiba", "id": 38000,
+     "ep": "Episode 19, “Hinokami”", "cat": "Breakthrough", "spoiler": False,
+     "text": "Outmatched and out of breath, Tanjiro remembers his father's dance — a breathing pattern performed "
+             "as a ritual, never as combat — and pours his whole memory of home into one burning arc while his "
+             "sister's blood ignites beside him. This is the episode that turned Demon Slayer from popular into "
+             "a phenomenon, and its final minute is still the franchise's calling card."},
+    {"moment": "Rage, My Soldiers", "anime": "Attack on Titan (Season 3, Part 2)", "id": 38524,
+     "ep": "Season 3, Episodes 16–17, “Perfect Game” / “Hero”", "cat": "Sacrifice", "spoiler": True,
+     "text": "Pinned down, out of options, and honest about it: Erwin tells his recruits exactly what the charge "
+             "he is asking of them will cost, lays his own guilt on the table beside theirs — and then rides at "
+             "the front of it. The heroism is not that he hides the price. It is that he names it, and goes first."},
+    {"moment": "The Final Transmutation", "anime": "Fullmetal Alchemist: Brotherhood", "id": 5114,
+     "ep": "Episode 64, “Journey's End” (the finale)", "cat": "The Price Paid", "spoiler": True,
+     "text": "At the end of everything, Edward Elric is offered the thing he has chased since childhood — and "
+             "gives up the power that defined him to pay for what matters more. No explosion, no power-up: the "
+             "most heroic act in Brotherhood is a boy quietly closing the door on being special, and a series "
+             "trusting you to feel the size of it."},
+    {"moment": "The Poor Man's Rose", "anime": "Hunter x Hunter (2011)", "id": 11061,
+     "ep": "Episode 126, “Zero × and × Rose”", "cat": "Sacrifice", "spoiler": True,
+     "text": "A hundred-year-old man walks into a fight he cannot win with fists, having already decided what his "
+             "last move will be. Netero's heroism is terrifying rather than warm — gratitude, malice and "
+             "humanity's darkest answer folded into one final gesture. It is the Chimera Ant arc's bleakest "
+             "moment, and somehow its most human one too."},
+    {"moment": "All the Lights in the Sky", "anime": "Tengen Toppa Gurren Lagann", "id": 2001,
+     "ep": "Episode 27, “All the Lights in the Sky Are Stars” (the finale)", "cat": "Final Stand", "spoiler": True,
+     "text": "A boy who started the series digging holes in the dark ends it duelling the enemy of all spiral "
+             "life at a scale where galaxies are ammunition. Gurren Lagann's finale is heroic escalation "
+             "perfected — every impossible size-up earned by the grief and stubbornness underneath it. The drill "
+             "goes through the heavens, yes, but the show makes it earn the tears first."},
+    {"moment": "I Have No Enemies", "anime": "Vinland Saga (Season 2)", "id": 49387,
+     "ep": "Season 2, Episode 24, “Home” (the finale)", "cat": "The Harder Courage", "spoiler": True,
+     "text": "After a life of revenge and a second life of atonement, Thorfinn stands unarmed before a hundred "
+             "armed men and refuses the only language he used to speak. No punch, no power-up — a man choosing "
+             "to take blows rather than deal them, and meaning every word of it. The bravest scene on this list "
+             "is the one with no fighting in it."},
+]
+
+SCENES_EMOTIONAL = [
+    {"moment": "The Field of Flowers", "anime": "Clannad: After Story", "id": 4181,
+     "ep": "Episode 18, “The Ends of the Earth”", "cat": "Family", "spoiler": True,
+     "text": "A father who has been absent in every way that matters takes his little girl on a train trip, and "
+             "in a field of flowers she finally asks about the toy he never bought her — and repeats what her "
+             "grandmother told her about him. It is the scene that turned Clannad from a sad show into the "
+             "standard every tearjerker since is measured against."},
+    {"moment": "The Letter", "anime": "Your Lie in April", "id": 23273,
+     "ep": "Episode 22, “Spring Wind” (the finale)", "cat": "The Letter", "spoiler": True,
+     "text": "The whole series builds toward a performance, but its most devastating scene is quieter: a letter, "
+             "read after everything, that reframes every episode before it. Fans plan rewatches around steeling "
+             "themselves for it. Bring tissues — the show warned you fairly, and it will not help."},
+    {"moment": "The Bridge", "anime": "A Silent Voice", "id": 28851,
+     "ep": "The film (2016)", "cat": "Forgiveness", "spoiler": False,
+     "text": "Two people who hurt each other in childhood meet again as teenagers carrying the damage in opposite "
+             "directions. The film's emotional peak is not a confession but a conversation — halting, honest, "
+             "years overdue — and the moment a boy who taught himself to look at the floor finally hears what "
+             "everyone has been trying to say to him."},
+    {"moment": "We Found You", "anime": "Anohana: The Flower We Saw That Day", "id": 9989,
+     "ep": "Episode 11 (the finale)", "cat": "Goodbye", "spoiler": True,
+     "text": "Six friends, one summer, and a wish nobody could say out loud for ten years. The finale gathers "
+             "the whole group in the place their childhood ended and lets them finally do the one thing grief "
+             "had made impossible — say it together, out loud, to her face. The last game of hide-and-seek in "
+             "anime history; nobody has ever finished it dry-eyed."},
+    {"moment": "A Terrible Day for Rain", "anime": "Fullmetal Alchemist: Brotherhood", "id": 5114,
+     "ep": "The funeral, early in the series (after Episode 10)", "cat": "Grief", "spoiler": False,
+     "text": "A little girl at her father's funeral keeps asking why everyone is putting dirt on him, because he "
+             "has work to do, and besides, napping makes him grumpy. Beside her, the toughest officer in the "
+             "military stands in the rain insisting that it is raining. Brotherhood spends sixty more episodes "
+             "earning its hope; this early scene is where it sets the price."},
+    {"moment": "Thank You", "anime": "Naruto: Shippuden", "id": 1735,
+     "ep": "Episode 249, “Thank You”", "cat": "Parents", "spoiler": True,
+     "text": "Sealed inside him since the night he was born, the truth about his parents finally reaches Naruto — "
+             "not as a history lesson but as a meeting, with a time limit. What his mother asks of him is "
+             "heartbreakingly ordinary. Sixteen years of loneliness answered in a single conversation: this is "
+             "the emotional core the whole long series was quietly built around."},
+    {"moment": "I Want to Live", "anime": "One Piece", "id": 21,
+     "ep": "Episode 278, “Say You Want to Live! We Are Friends!!”", "cat": "The Declaration", "spoiler": False,
+     "text": "Robin has spent the whole story believing her existence is a burden the world would be better "
+             "without — and says so, ready to be taken away. The answer she gets, shouted across a chasm with a "
+             "burning flag behind it, is the thesis of One Piece in four words. Twenty years on, fans still cite "
+             "this scene first when asked why the series matters."},
+    {"moment": "Fifty Years of Letters", "anime": "Violet Evergarden", "id": 33352,
+     "ep": "Episode 10, “A Loved One Will Always Watch Over You”", "cat": "Letters Across Time", "spoiler": False,
+     "text": "A little girl resents the strange, doll-like woman her mother has hired to write letters — fifty "
+             "of them, one for every birthday to come. The episode saves its arithmetic for the final minutes, "
+             "and when it lands, it lands on everyone at once. Routinely voted the single most tear-jerking "
+             "episode of any anime, full stop."},
+    {"moment": "The Requiem", "anime": "Code Geass: Lelouch of the Rebellion R2", "id": 2904,
+     "ep": "R2, Episode 25, “Re;” (the finale)", "cat": "The Requiem", "spoiler": True,
+     "text": "Whatever you think Lelouch deserved, the final movement of Code Geass is engineered to make you "
+             "feel all of it at once: the plan completed, the mask understood a moment too late, and a sister's "
+             "hands shaking. It remains the ending fans argue about with wet eyes — a villain's exit staged as "
+             "a martyr's, and somehow both readings are true."},
+    {"moment": "The Funeral", "anime": "Frieren: Beyond Journey's End", "id": 52991,
+     "ep": "Episode 1, “The Journey's End”", "cat": "Time", "spoiler": False,
+     "text": "Fifty years after the adventure ended, an elf who experienced the whole quest as one pleasant "
+             "decade attends her old friend's funeral and is ambushed by a simple fact: she never actually knew "
+             "him. The tears that surprise her in the rain open the entire series — a legendary emotional moment "
+             "hiding in plain sight in a first episode."},
+]
+
+# Legendary openings — song titles and artists are facts; no lyrics, no audio.
+OPENINGS = [
+    {"song": "Tank!", "artist": "The Seatbelts", "anime": "Cowboy Bebop", "id": 1, "year": 1998,
+     "text": "“3, 2, 1 — let's jam.” A big-band explosion that announced anime could be cool in a completely new "
+             "accent. Thirty years of openings later, this is still the gold standard for a theme as a mission "
+             "statement: before a single line of dialogue, you know exactly what show you are in."},
+    {"song": "A Cruel Angel's Thesis", "artist": "Yoko Takahashi", "anime": "Neon Genesis Evangelion", "id": 30, "year": 1995,
+     "text": "Euphoric J-pop wrapped around a series about depression and the end of the world — the contrast is "
+             "the point. It became one of the most sung karaoke songs in Japanese history, and its bright "
+             "confidence against the show's darkness is now inseparable from Evangelion itself."},
+    {"song": "Cha-La Head-Cha-La", "artist": "Hironobu Kageyama", "anime": "Dragon Ball Z", "id": 813, "year": 1989,
+     "text": "The sound of a generation's Saturday mornings across three continents. Kageyama's full-throttle "
+             "delivery is the energy of shounen itself, bottled — and for millions of fans outside Japan, this "
+             "was quite literally the first anime song they ever learned by heart."},
+    {"song": "We Are!", "artist": "Hiroshi Kitadani", "anime": "One Piece", "id": 21, "year": 1999,
+     "text": "A pirate roll-call so inseparable from the voyage that the series keeps re-recording it for new "
+             "eras of the story. Hearing the first bars is boarding the ship: the crew, the dream and the open "
+             "sea, all promised before the episode even starts."},
+    {"song": "Guren no Yumiya", "artist": "Linked Horizon", "anime": "Attack on Titan", "id": 16498, "year": 2013,
+     "text": "German chanting, war drums, and a nation standing up inside ninety seconds. This is the opening "
+             "that turned a premiere into an event — fans learned the salute in a week — and it set the template "
+             "for the modern era of openings as stadium anthems."},
+    {"song": "The World", "artist": "Nightmare", "anime": "Death Note", "id": 1535, "year": 2006,
+     "text": "Gothic metal for a gothic cat-and-mouse game. The rare opening that sounds like the villain's theme "
+             "and the hero's at the same time — which, for a series built on that exact blur, could not be more "
+             "fitting."},
+    {"song": "Again", "artist": "YUI", "anime": "Fullmetal Alchemist: Brotherhood", "id": 5114, "year": 2009,
+     "text": "Wistful pop-rock laid over the Elric brothers' whole tragedy in miniature. Brotherhood cycled "
+             "through several beloved openings, but fans treat this first one's chorus like a family "
+             "photograph — the sound of two brothers walking away from a burning house, toward the story."},
+    {"song": "Haruka Kanata", "artist": "Asian Kung-Fu Generation", "anime": "Naruto", "id": 20, "year": 2002,
+     "text": "The second Naruto opening, and the one that defined the original show's sound: scrappy, yearning "
+             "garage rock for a kid running at the horizon. It taught a worldwide audience that the ninety "
+             "seconds before the episode were part of the ritual, never an interruption."},
+    {"song": "Silhouette", "artist": "KANA-BOON", "anime": "Naruto: Shippuden", "id": 1735, "year": 2014,
+     "text": "Shippuden's sixteenth opening, and its most beloved: the cast rendered as silhouettes, growing from "
+             "children to adults across the song's run. The whole series' coming-of-age in ninety seconds — "
+             "fans who skip every other opening let this one play."},
+    {"song": "Sorairo Days", "artist": "Shoko Nakagawa", "anime": "Tengen Toppa Gurren Lagann", "id": 2001, "year": 2007,
+     "text": "Sky-blue optimism as a battle cry. The opening quietly evolves as the story's scale explodes — new "
+             "shots, new horizons — rewarding everyone who never skipped it, right up to a finale the song had "
+             "been promising from the first episode."},
+    {"song": "Gurenge", "artist": "LiSA", "anime": "Demon Slayer: Kimetsu no Yaiba", "id": 38000, "year": 2019,
+     "text": "A rock anthem that escaped anime entirely, topping Japanese year-end charts and award-show stages. "
+             "LiSA's belt over Tanjiro's silhouette is the sound of the franchise's explosion — the moment an "
+             "opening song became a mainstream hit in its own right."},
+    {"song": "Idol", "artist": "YOASOBI", "anime": "Oshi no Ko", "id": 150672, "year": 2023,
+     "text": "A glittering pop song with real darkness baked into the arrangement — the perfect mask for a series "
+             "about the idol industry. It shattered streaming records worldwide within weeks and proved the "
+             "opening-as-phenomenon era is alive and well."},
+]
+
+
+def scene_entry_html(e):
+    spoil = '<span class="tag warn">Light spoilers</span>' if e["spoiler"] else ""
+    return f"""<article class="scene">
+      <div class="scene-poster" data-poster-for="{e['id']}"></div>
+      <div class="scene-body">
+        <h3>{esc(e['moment'])}</h3>
+        <div class="scene-meta"><span class="tag on">{esc(e['cat'])}</span>{spoil}
+          <span class="muted small"><a href="/anime/?id={e['id']}">{esc(e['anime'])}</a> · {esc(e['ep'])}</span></div>
+        <p>{esc(e['text'])}</p>
+        <p style="margin:0"><a href="/anime/?id={e['id']}">Open the {esc(e['anime'])} title page →</a></p>
+      </div>
+    </article>"""
+
+
+def scenes_hub():
+    heroic_names = "".join(f"<li><strong>{esc(e['moment'])}</strong> — {esc(e['anime'])}</li>" for e in SCENES_HEROIC)
+    emotional_names = "".join(f"<li><strong>{esc(e['moment'])}</strong> — {esc(e['anime'])}</li>" for e in SCENES_EMOTIONAL)
+    ld_items = itemlist_ld("Legendary Anime Scenes", [
+        ("Most Heroic Moments", "/scenes/heroic/"),
+        ("Most Emotional Moments", "/scenes/emotional/"),
+        ("Top Rated Episodes", "/top-episodes/"),
+        ("Legendary Openings", "/openings/"),
+    ])
+    ld_crumb = crumb_ld("Legendary Scenes", "/scenes/")
+    body = f"""
+<main>
+  <div class="wrap">
+    <section class="block">
+      <h1>Legendary Anime Scenes</h1>
+      <p class="muted" style="max-width:46em">Every fan carries a shortlist of scenes they would show a sceptic to
+      explain why anime matters. This is ours — twenty moments across four decades, written up spoiler-light:
+      what the moment is, where to find it, and why it still lands. Two collections to start; the argument in the
+      comments of your heart is part of the fun.</p>
+      <div class="guide-grid">
+        <div class="fcard"><a href="/scenes/heroic/"><div class="ic">⚔️</div><h3>Most Heroic Moments</h3>
+          <p>Last stands, impossible arrivals and sacrifices that redefined their series — ten scenes where a
+          character becomes a legend.</p></a></div>
+        <div class="fcard"><a href="/scenes/emotional/"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
+          <p>Goodbyes, letters and funerals that emptied tissue boxes worldwide — ten scenes fans still cannot
+          watch with dry eyes.</p></a></div>
+      </div>
+    </section>
+    {adslot("page-top")}
+    <section class="block article">
+      <h2>Most Heroic Moments — the ten</h2>
+      <ul>{heroic_names}</ul>
+      <p><a href="/scenes/heroic/">Read the heroic collection →</a></p>
+      <h2>Most Emotional Moments — the ten</h2>
+      <ul>{emotional_names}</ul>
+      <p><a href="/scenes/emotional/">Read the emotional collection →</a></p>
+    </section>
+    <section class="block">
+      <div class="section-head"><h2>More legendary lists</h2></div>
+      <div class="features">
+        <div class="fcard"><a href="/top-episodes/"><div class="ic">📺</div><h3>Top Rated Episodes</h3>
+          <p>Not scenes but whole episodes: the highest fan-scored single episodes ever, scanned live.</p></a></div>
+        <div class="fcard"><a href="/openings/"><div class="ic">🎵</div><h3>Legendary Openings</h3>
+          <p>The opening songs that defined their series — the ninety seconds nobody skips.</p></a></div>
+        <div class="fcard"><a href="/characters/"><div class="ic">⭐</div><h3>Top Characters</h3>
+          <p>The people inside the moments: the most favourited characters of all time, ranked by fans.</p></a></div>
+      </div>
+    </section>
+    {adslot("page-bottom")}
+  </div>
+</main>"""
+    PAGES.append(page("/scenes/", "/scenes/", "Legendary Anime Scenes — Most Heroic & Most Emotional Moments | AniMint",
+                      "AniMint's legendary scenes: the most heroic moments and the most emotional moments in anime history, written up spoiler-light with the episodes to find them in.", body, [ld_crumb, ld_items]))
+
+
+def scenes_collection(slug, title, entries, other_slug, other_title, intro, cross_text):
+    items = itemlist_ld(title, [(f"{e['moment']} — {e['anime']}", f"/anime/?id={e['id']}") for e in entries])
+    crumb = crumb3_ld("Legendary Scenes", "/scenes/", title, f"/scenes/{slug}/")
+    entries_html = "\n".join(scene_entry_html(e) for e in entries)
+    body = f"""
+<main>
+  <div class="wrap">
+    <section class="block">
+      <p class="muted small"><a href="/scenes/">← All legendary scenes</a></p>
+      <h1>{esc(title)}</h1>
+      <p class="muted" style="max-width:46em">{intro}</p>
+      <p class="muted small">Written spoiler-light: each entry sets the moment up and says why it lands, without
+      narrating twists. Entries that still touch late-story ground carry a <span class="tag warn">Light spoilers</span> tag —
+      skip those until you have seen the series.</p>
+      <div class="scene-list">
+{entries_html}
+      </div>
+    </section>
+    {adslot("page-bottom")}
+    <section class="block article">
+      <h2>Keep going</h2>
+      <p>{cross_text}</p>
+      <p>Disagree with the list? That is the correct response — every fan's ten is different. The
+      <a href="/top/">all-time top chart</a> shows what the fanbase rates highest overall, and the
+      <a href="/top-episodes/">top rated episodes</a> page ranks whole episodes by score, live.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page(f"/scenes/{slug}/", "/scenes/", f"{title} in Anime — Legendary Scenes | AniMint",
+                      f"AniMint's {title.lower()} in anime: ten legendary scenes with the anime, the episode, and why each moment still lands — written spoiler-light.", body, [crumb, items]))
+
+
+def scenes_pages():
+    scenes_hub()
+    scenes_collection(
+        "heroic", "Most Heroic Moments", SCENES_HEROIC, "emotional", "Most Emotional Moments",
+        "Ten scenes where a character becomes a legend: the impossible arrival, the defiant punch, the last stand "
+        "everyone saw coming and nobody was ready for. Shounen giants, seinen sacrifices and one hero whose "
+        "greatest act of courage involves no fighting at all.",
+        'Heroism is only half the story — the other half is what it costs. Continue with the '
+        '<a href="/scenes/emotional/">Most Emotional Moments</a>, where several of these same series return '
+        'to collect the bill.')
+    scenes_collection(
+        "emotional", "Most Emotional Moments", SCENES_EMOTIONAL, "heroic", "Most Heroic Moments",
+        "Ten scenes that emptied tissue boxes across four decades: goodbyes said too late, letters read after "
+        "everything, and one funeral hiding in a first episode. These are the moments fans mean when they say "
+        "anime made them feel something no other medium has.",
+        'Dried your eyes? The <a href="/scenes/heroic/">Most Heroic Moments</a> collection is the other half of '
+        'the legend — the stands and sacrifices that made these goodbyes matter.')
+
+
+def top_episodes_page():
+    ld = crumb_ld("Top Rated Episodes", "/top-episodes/")
+    body = f"""
+<main data-page="top-episodes">
+  <div class="wrap">
+    <section class="block">
+      <h1>Top Rated Anime Episodes</h1>
+      <p class="muted" style="max-width:46em">Whole series get ranked everywhere — but fans score individual
+      episodes too. AniMint scans the episode lists of the top series on MyAnimeList and surfaces the
+      highest-scored episodes of all time: the finales, the turning points, the episodes a whole fandom
+      rated near-perfect.</p>
+      <p class="muted small">Episode scores are from MyAnimeList users, via the Jikan API. For series longer
+      than 100 episodes, the first and last blocks of episodes are scanned. Filler and recap episodes are
+      tagged where the data marks them.</p>
+      <p class="muted small" id="episodes-status" role="status">Warming up the scanner…</p>
+      <div id="episodes-list"></div>
+    </section>
+    {adslot("page-bottom")}
+    <section class="block article">
+      <h2>Why single episodes spike</h2>
+      <p>A series score is an average of everything; an episode score is a spike of feeling. The episodes at the
+      top of this chart are almost never the quiet ones — they are the payoff episodes: the fight the season
+      promised, the confession ten episodes earned, the finale that stuck the landing. If a spike catches your
+      eye, its series is on the <a href="/top/">all-time chart</a> — and its biggest single scene is probably
+      in our <a href="/scenes/">legendary scenes</a> lists.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/top-episodes/", "/top/", "Top Rated Anime Episodes of All Time — Fan Scores | AniMint",
+                      "The highest-rated anime episodes ever: AniMint scans the top series' episode lists on MyAnimeList and ranks the best single episodes by fan score, live.", body, ld))
+
+
+def openings_page():
+    items = itemlist_ld("Legendary Anime Openings",
+                        [(f"{o['song']} — {o['anime']}", f"/anime/?id={o['id']}") for o in OPENINGS])
+    crumb = crumb_ld("Legendary Openings", "/openings/")
+    entries = ""
+    for o in OPENINGS:
+        entries += f"""<article class="scene">
+      <div class="scene-poster" data-poster-for="{o['id']}"></div>
+      <div class="scene-body">
+        <h3>“{esc(o['song'])}” — {esc(o['artist'])}</h3>
+        <div class="scene-meta"><span class="tag on">{o['year']}</span>
+          <span class="muted small">Opening theme of <a href="/anime/?id={o['id']}">{esc(o['anime'])}</a></span></div>
+        <p>{esc(o['text'])}</p>
+        <p style="margin:0"><a href="/anime/?id={o['id']}">Open the {esc(o['anime'])} title page →</a></p>
+      </div>
+    </article>\n"""
+    body = f"""
+<main>
+  <div class="wrap">
+    <section class="block">
+      <h1>Legendary Anime Openings</h1>
+      <p class="muted" style="max-width:46em">Ninety seconds, once a week, for years — the opening theme is the
+      part of an anime fans hear more than any scene in it. These twelve defined their series: the songs a whole
+      generation can sing from the first bar. Song titles and artists only — the music itself lives with its
+      creators and your streaming service of choice.</p>
+      <div class="scene-list">
+{entries}      </div>
+    </section>
+    {adslot("page-bottom")}
+    <section class="block article">
+      <h2>The other ninety seconds</h2>
+      <p>Openings get the glory, but plenty of endings are just as beloved — and the scenes between them matter
+      most of all. Continue with the <a href="/scenes/">legendary scenes</a> collections: the
+      <a href="/scenes/heroic/">most heroic</a> and <a href="/scenes/emotional/">most emotional</a> moments in
+      the medium, or see which whole episodes fans score highest on the
+      <a href="/top-episodes/">top rated episodes</a> page.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/openings/", "/scenes/", "Legendary Anime Openings — The Songs That Defined Their Series | AniMint",
+                      "The legendary anime opening songs: Tank!, Gurenge, A Cruel Angel's Thesis and more — the artists behind them and why each theme defined its series. AniMint.", body, [crumb, items]))
+
+
 GENRES = [
     (1, "action", "Action", "Fights with consequences, heroes with everything on the line.",
      "Action is anime's loudest genre — hand-to-hand duels, military campaigns, superpowered showdowns. The best action anime pairs spectacle with stakes: a fight matters because of what the characters stand to lose. This chart ranks action anime by fan score, live from MyAnimeList."),
@@ -641,6 +1051,20 @@ def guides_index():
           <p>One perfect evening or a twelve-episode commitment? The honest maths of both, the canon trap, and a starter path that works.</p></a></div>
         <div class="fcard"><a href="/guides/understanding-ratings-scores/"><h3>Understanding Ratings &amp; Scores</h3>
           <p>What a MyAnimeList score really means, why 7 is average, how rank differs from popularity, and what PG-13 and R-17+ actually allow.</p></a></div>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Lists &amp; legends</h2>
+      <p class="muted" style="max-width:46em">Not guides, exactly — the hall-of-fame lists fans come back to:
+      the scenes that defined heroism and heartbreak, the single episodes rated above all others, and the opening
+      songs nobody skips.</p>
+      <div class="guide-grid">
+        <div class="fcard"><a href="/scenes/"><h3>Legendary Scenes</h3>
+          <p>The most heroic moments and the most emotional moments in anime — twenty scenes, written up spoiler-light.</p></a></div>
+        <div class="fcard"><a href="/top-episodes/"><h3>Top Rated Episodes</h3>
+          <p>The highest-scored individual episodes ever, scanned live from the episode lists of the top series.</p></a></div>
+        <div class="fcard"><a href="/openings/"><h3>Legendary Openings</h3>
+          <p>Twelve opening themes that defined their series — song, artist and the story behind each one.</p></a></div>
       </div>
     </section>
     <section class="block">
@@ -943,7 +1367,9 @@ def about_page():
       the seasonal chart, the weekly airing schedule with episode countdowns, all-time top charts, franchise watch
       orders, a recommendation finder and a just-for-fun quiz. It also charts the top manga, profiles the most-loved
       characters with their voice actors and appearances, keeps a seasonal archive back to 1980, and digs up
-      hidden-gem anime that scored highly with almost nobody watching.</p>
+      hidden-gem anime that scored highly with almost nobody watching. It also keeps the legendary-scenes lists
+      fans argue about — the most heroic and most emotional moments in the medium — a live chart of the
+      highest-rated single episodes ever, and a hall of fame for the greatest opening songs.</p>
       <h2>Where the data comes from</h2>
       <p>All show data — titles, scores, episode counts, schedules, artwork and relations — is loaded live in your
       browser from MyAnimeList through the free <a href="https://jikan.moe" target="_blank" rel="noopener">Jikan API</a>.
@@ -1021,6 +1447,7 @@ def static_files():
     with open(os.path.join(ROOT, "_headers"), "w", encoding="utf-8") as f:
         f.write("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n\n/assets/*\n  Cache-Control: public, max-age=86400\n")
     urls = ["/", "/season/", "/top/", "/schedule/", "/finder/", "/quiz/", "/search/", "/anime/",
+            "/scenes/", "/scenes/heroic/", "/scenes/emotional/", "/top-episodes/", "/openings/",
             "/manga/", "/manga/title/", "/characters/", "/character/", "/archive/", "/gems/",
             "/guides/", "/guides/anime-seasons-explained/", "/guides/watch-order-explained/", "/guides/new-to-anime/",
             "/guides/anime-movies-vs-series/", "/guides/understanding-ratings-scores/",
@@ -1035,7 +1462,8 @@ def static_files():
 def main():
     home(); season_page(); top_page(); schedule_page(); finder_page(); quiz_page()
     search_page(); anime_page(); manga_page(); manga_title_page(); characters_page()
-    character_page(); archive_page(); gems_page(); genre_pages(); guides_index()
+    character_page(); archive_page(); gems_page(); scenes_pages(); top_episodes_page()
+    openings_page(); genre_pages(); guides_index()
     guide_seasons(); guide_watch_order(); guide_new(); guide_movies_vs_series()
     guide_ratings_scores(); about_page(); privacy_page()
     not_found()
