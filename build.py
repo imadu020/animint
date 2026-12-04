@@ -12,6 +12,7 @@ BASE = "https://animint.pages.dev"
 NAME = "AniMint"
 COLOR = "#BF00FF"
 LASTMOD = "2026-12-04"
+INDEXNOW_KEY = "e7a7d55e677216c5f05a5e1b66520ec0"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 NAV = [
@@ -1513,6 +1514,8 @@ def static_files():
         f.write(favicon)
     with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+    with open(os.path.join(ROOT, INDEXNOW_KEY + ".txt"), "w", encoding="utf-8") as f:
+        f.write(INDEXNOW_KEY)
     with open(os.path.join(ROOT, "_headers"), "w", encoding="utf-8") as f:
         f.write("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n\n/assets/*\n  Cache-Control: public, max-age=86400\n")
     urls = ["/", "/season/", "/top/", "/schedule/", "/finder/", "/quiz/", "/search/", "/anime/",
