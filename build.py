@@ -64,22 +64,26 @@ def head(title, desc, path, ld=None, extra=""):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="{BASE}/og-image.png">
+<meta property="og:image" content="{BASE}/og-image.png?v=20261204">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="{BASE}/og-image.png">
+<meta name="twitter:image" content="{BASE}/og-image.png?v=20261204">
 <meta name="theme-color" content="{COLOR}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261204">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261204">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261204">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261204">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261204">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261204">
 {ld_html}{extra}</head>
 """
 
@@ -90,7 +94,7 @@ def header(current):
     return f"""<body>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="/"><span class="logo-mark">{LOGO_SVG}</span>Ani<em>Mint</em></a>
+    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.png?v=20261204" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes" width="96" height="96"></span>Ani<em>Mint</em></a>
     <nav class="main-nav" aria-label="Main">{links}</nav>
   </div>
 </header>
@@ -175,6 +179,8 @@ def home():
       AniMint pulls live data from AniList so you stop scrolling and start watching.</p>
       {search_form()}
       <p class="muted small">Live data via the AniList API. AniMint never hosts episodes — title pages link to official streaming.</p>
+      <img class="hero-art" src="/assets/img/hero.jpg?v=20261204" width="1600" height="900"
+        alt="Original AniMint key visual: anime friends on a night rooftop above a violet neon city, watching glowing countdown clocks for the next episode">
     </div>
 
     <section class="block">
@@ -812,10 +818,10 @@ def scenes_hub():
       what the moment is, where to find it, and why it still lands. Two collections to start; the argument in the
       comments of your heart is part of the fun.</p>
       <div class="guide-grid">
-        <div class="fcard"><a href="/scenes/heroic/"><div class="ic">⚔️</div><h3>Most Heroic Moments</h3>
+        <div class="fcard"><a href="/scenes/heroic/"><img class="card-art" src="/assets/img/genre-action.jpg?v=20261204" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a heroic sword clash, made for AniMint"><div class="ic">⚔️</div><h3>Most Heroic Moments</h3>
           <p>Last stands, impossible arrivals and sacrifices that redefined their series — ten scenes where a
           character becomes a legend.</p></a></div>
-        <div class="fcard"><a href="/scenes/emotional/"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
+        <div class="fcard"><a href="/scenes/emotional/"><img class="card-art" src="/assets/img/genre-drama.jpg?v=20261204" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a rainy station farewell, made for AniMint"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
           <p>Goodbyes, letters and funerals that emptied tissue boxes worldwide — ten scenes fans still cannot
           watch with dry eyes.</p></a></div>
       </div>
@@ -1071,6 +1077,8 @@ def genre_pages():
     <section class="block">
       <h1>Best {name} Anime</h1>
       <p class="muted" style="max-width:46em">{esc(tagline)}</p>
+      <img class="genre-art" src="/assets/img/genre-{slug}.jpg?v=20261204" width="1600" height="700" loading="lazy"
+        alt="Original {name} anime-style illustration, made for AniMint">
       <div id="genre-grid"></div>
     </section>
     {adslot("page-bottom")}
@@ -1137,7 +1145,7 @@ def guides_index():
     <section class="block">
       <h2>Browse by genre</h2>
       <div class="guide-grid">
-        {''.join(f'<div class="fcard"><a href="/genre/{s}/"><h3>Best {n} Anime</h3><p>{esc(t)}</p></a></div>' for _, s, n, t, _ in GENRES)}
+        {''.join(f'<div class="fcard"><a href="/genre/{s}/"><img class="card-art" src="/assets/img/genre-{s}.jpg?v=20261204" width="1600" height="700" loading="lazy" alt="Original {n} anime-style illustration, made for AniMint"><h3>Best {n} Anime</h3><p>{esc(t)}</p></a></div>' for _, s, n, t, _ in GENRES)}
       </div>
     </section>
   </div>
@@ -1493,6 +1501,7 @@ def not_found():
 <main>
   <div class="wrap">
     <section class="block" style="text-align:center;padding:70px 0">
+      <img class="mascot-404" src="/assets/img/mascot.png?v=20261204" width="512" height="512" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes">
       <h1>Lost in another world?</h1>
       <p class="muted">This page got isekai'd. Let's get you back.</p>
       <p><a class="btn" href="/">Go to the homepage</a></p>
@@ -1506,8 +1515,10 @@ def not_found():
 
 def static_files():
     favicon = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect width="64" height="64" rx="14" fill="{COLOR}"/>
-<path d="M32 8l3.9 11.8L48 21l-9.2 8.2 2.8 12.3L32 34.6l-9.6 6.9 2.8-12.3L16 21l12.1-1.2L32 8z" fill="#fff"/>
+<rect width="64" height="64" rx="14" fill="#1B0B33"/>
+<path d="M32 10c7 8 10 13 10 20a10 10 0 1 1-20 0c0-7 3-12 10-20z" fill="{COLOR}"/>
+<path d="M44 6c1 5-1 9-5 11 0-5 2-9 5-11z" fill="#3DFF9C"/>
+<path d="M14 12l1.4 3.6L19 17l-3.6 1.4L14 22l-1.4-3.6L9 17l3.6-1.4L14 12z" fill="#fff"/>
 </svg>
 '''
     with open(os.path.join(ROOT, "favicon.svg"), "w", encoding="utf-8") as f:
