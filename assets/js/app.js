@@ -63,11 +63,20 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function img(src, alt, cls) {
+  function img(src, alt, cls, eager) {
     var n = h("img", cls || "");
-    n.loading = "lazy"; n.alt = alt || ""; n.src = src || "";
+    n.loading = eager ? "eager" : "lazy";
+    if (eager) n.setAttribute("fetchpriority", "high");
+    n.decoding = "async";
+    n.alt = alt || ""; n.src = src || "";
     n.addEventListener("error", function () { n.style.visibility = "hidden"; });
     return n;
+  }
+  function compactNum(n) {
+    if (n == null) return "";
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+    return String(n);
   }
   function skeleton(container, n) {
     container.innerHTML = "";
@@ -78,6 +87,7 @@
   function errorState(container, retry) {
     container.innerHTML = "";
     var box = h("div", "state");
+    box.setAttribute("role", "alert");
     box.appendChild(h("p", null, "The anime database is busy right now — it is a free service and sometimes needs a breath."));
     var b = h("button", "btn", "Try again");
     b.addEventListener("click", retry);
@@ -122,6 +132,65 @@
     list.forEach(function (a, i) { g.appendChild(card(a, ranked ? i + 1 : 0)); });
     container.appendChild(g);
   }
+  function mangaCard(m, rank) {
+    var c = h("article", "acard");
+    var link = h("a");
+    link.href = "/manga/title/?id=" + m.mal_id;
+    var p = h("div", "poster");
+    p.appendChild(img(posterOf(m), titleOf(m) + " cover"));
+    if (m.score) p.appendChild(h("span", "score", "★ " + m.score.toFixed(2)));
+    if (rank) p.appendChild(h("span", "rank", "#" + rank));
+    link.appendChild(p);
+    var body = h("div", "body");
+    body.appendChild(h("div", "t", titleOf(m)));
+    var meta = [];
+    if (m.type) meta.push(m.type);
+    if (m.chapters) meta.push(m.chapters + " ch");
+    else if (m.volumes) meta.push(m.volumes + " vol");
+    else if (m.status) meta.push(m.status === "Publishing" ? "publishing" : m.status.toLowerCase());
+    if (m.published && m.published.prop && m.published.prop.from && m.published.prop.from.year)
+      meta.push(m.published.prop.from.year);
+    body.appendChild(h("div", "meta", meta.join(" · ")));
+    var tags = h("div", "tags");
+    (m.genres || []).slice(0, 3).forEach(function (g) { tags.appendChild(h("span", "tag", g.name)); });
+    body.appendChild(tags);
+    link.appendChild(body);
+    c.appendChild(link);
+    return c;
+  }
+  function fillGridM(container, list, ranked) {
+    container.innerHTML = "";
+    if (!list || !list.length) {
+      container.appendChild(h("div", "state", "Nothing found for this selection — try widening it."));
+      return;
+    }
+    var g = h("div", "grid");
+    list.forEach(function (m, i) { g.appendChild(mangaCard(m, ranked ? i + 1 : 0)); });
+    container.appendChild(g);
+  }
+  function charImgOf(c) {
+    return (c.images && c.images.jpg && (c.images.jpg.large_image_url || c.images.jpg.image_url)) || "";
+  }
+  function charCard(c, rank) {
+    var el = h("article", "acard");
+    var link = h("a");
+    link.href = "/character/?id=" + c.mal_id;
+    link.setAttribute("aria-label", c.name + " — character page");
+    var p = h("div", "poster");
+    p.appendChild(img(charImgOf(c), c.name + " portrait"));
+    if (c.favorites) p.appendChild(h("span", "score", "♥ " + compactNum(c.favorites)));
+    if (rank) p.appendChild(h("span", "rank", "#" + rank));
+    link.appendChild(p);
+    var body = h("div", "body");
+    body.appendChild(h("div", "t", c.name));
+    var meta = [];
+    if (c.name_kanji) meta.push(c.name_kanji);
+    if (c.favorites) meta.push(c.favorites.toLocaleString() + " favourites");
+    body.appendChild(h("div", "meta", meta.join(" · ")));
+    link.appendChild(body);
+    el.appendChild(link);
+    return el;
+  }
   function loadMoreBtn(container, onClick) {
     var b = h("button", "btn ghost", "Load more");
     b.style.margin = "6px 0 14px";
@@ -149,11 +218,27 @@
   }
   function fmtCd(ms) {
     if (ms == null) return "—";
-    var s = Math.floor(ms / 1000), d = Math.floor(s / 86400);
-    var hh = Math.floor((s % 86400) / 3600), mm = Math.floor((s % 3600) / 60);
+    var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400);
+    var hh = Math.floor((s % 86400) / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
     if (d > 0) return d + "d " + hh + "h";
     if (hh > 0) return hh + "h " + mm + "m";
-    return mm + "m";
+    if (mm > 0) return mm + "m " + ss + "s";
+    return ss + "s";
+  }
+  /* One shared ticker for every [data-cd] countdown on the page: recomputes
+     from the broadcast data each second, so a visible countdown never drifts
+     and the final hour ticks live instead of jumping in 30s steps. */
+  function startCdTicker() {
+    function tick() {
+      document.querySelectorAll("[data-cd]").forEach(function (n) {
+        try {
+          var v = fmtCd(nextAiringMs(JSON.parse(n.getAttribute("data-cd"))));
+          if (n.textContent !== v) n.textContent = v;
+        } catch (e) {}
+      });
+    }
+    tick();
+    setInterval(tick, 1000);
   }
 
   /* ---------- shared: header search ---------- */
@@ -232,17 +317,13 @@
         if (c.name_kanji) who.appendChild(h("p", "muted", c.name_kanji));
         if (c.favorites) who.appendChild(h("p", null, "★ " + c.favorites.toLocaleString() + " fans on MyAnimeList call this character a favourite."));
         if (c.about) who.appendChild(h("p", "muted small", c.about.replace(/\s+/g, " ").slice(0, 260) + "…"));
-        var a = h("a", "btn ghost", "See on MyAnimeList"); a.href = c.url; a.target = "_blank"; a.rel = "noopener";
+        var a = h("a", "btn ghost", "Meet this character"); a.href = "/character/?id=" + c.mal_id;
         who.appendChild(a);
         cotdBox.appendChild(who);
       }).catch(function () { cotdBox.style.display = "none"; });
     }
     loadSeason(); loadToday(); loadTop(); loadCotd();
-    setInterval(function () {
-      document.querySelectorAll("[data-cd]").forEach(function (n) {
-        try { n.textContent = fmtCd(nextAiringMs(JSON.parse(n.getAttribute("data-cd")))); } catch (e) {}
-      });
-    }, 30000);
+    startCdTicker();
   }
 
   /* ================= SEASON ================= */
@@ -368,11 +449,7 @@
       }).catch(function () { errorState(sbox, function () { loadDay(day); }); });
     }
     loadDay(todayName);
-    setInterval(function () {
-      document.querySelectorAll("[data-cd]").forEach(function (n) {
-        try { n.textContent = fmtCd(nextAiringMs(JSON.parse(n.getAttribute("data-cd")))); } catch (e) {}
-      });
-    }, 30000);
+    startCdTicker();
   }
 
   /* ================= GENRE + SEARCH (shared list loader) ================= */
@@ -541,8 +618,10 @@
           var mains = (cj.data || []).filter(function (c) { return c.role === "Main"; }).slice(0, 10);
           if (!mains.length) mains = (cj.data || []).slice(0, 10);
           mains.forEach(function (c) {
-            var d = h("div", "char");
-            d.appendChild(img(c.character.images && c.character.images.jpg ? c.character.images.jpg.image_url : "", c.character.name));
+            var d = h("a", "char");
+            d.href = "/character/?id=" + c.character.mal_id;
+            d.setAttribute("aria-label", c.character.name + " — character page");
+            d.appendChild(img(c.character.images && c.character.images.jpg ? c.character.images.jpg.image_url : "", c.character.name + " portrait"));
             d.appendChild(h("div", "n", c.character.name));
             chRow.appendChild(d);
           });
@@ -563,6 +642,338 @@
         }).catch(function () { recTitle.style.display = "none"; });
       }).catch(function () { errorState(box, function () { location.reload(); }); });
     }
+  }
+
+  /* ================= MANGA CHART ================= */
+  if (page === "manga") {
+    var mbox = document.getElementById("manga-grid");
+    var mfilter = "", mpg = 1;
+    document.querySelectorAll("[data-manga-btn]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll("[data-manga-btn]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        mfilter = b.getAttribute("data-manga-btn");
+        mpg = 1; loadManga(true);
+      });
+    });
+    function loadManga(reset) {
+      if (reset) skeleton(mbox, 12);
+      var q = "/top/manga?limit=25&page=" + mpg + (mfilter ? "&filter=" + mfilter : "");
+      jikan(q).then(function (j) {
+        var list = j.data || [];
+        if (reset) fillGridM(mbox, list, true);
+        else {
+          var g = mbox.querySelector(".grid");
+          list.forEach(function (m, i) { g.appendChild(mangaCard(m, (mpg - 1) * 25 + i + 1)); });
+        }
+        if (j.pagination && j.pagination.has_next_page) {
+          loadMoreBtn(mbox, function (btn) { mpg++; loadManga(false); btn.remove(); });
+        }
+      }).catch(function () { if (reset) errorState(mbox, function () { loadManga(true); }); });
+    }
+    loadManga(true);
+  }
+
+  /* ================= MANGA DETAIL ================= */
+  if (page === "manga-title") {
+    var mid = new URLSearchParams(location.search).get("id");
+    var mbox2 = document.getElementById("manga-detail");
+    if (!mid || !/^\d+$/.test(mid)) {
+      mbox2.appendChild(h("div", "state", "No manga selected — pick one from the manga charts."));
+    } else {
+      skeleton(mbox2, 4);
+      jikan("/manga/" + mid + "/full").then(function (j) {
+        var m = j.data; if (!m) throw new Error("empty");
+        document.title = titleOf(m) + " — Chapters, Score, Reading Order | AniMint";
+        mbox2.innerHTML = "";
+        var hero = h("div", "detail-hero");
+        hero.appendChild(img(posterOf(m), titleOf(m) + " cover", "poster", true));
+        var info = h("div", "info");
+        info.appendChild(h("h1", null, titleOf(m)));
+        if (m.title_japanese) info.appendChild(h("p", "muted", m.title_japanese));
+        if (m.synopsis) info.appendChild(h("p", null, m.synopsis));
+        if (m.background) {
+          info.appendChild(h("h3", null, "Background"));
+          info.appendChild(h("p", "muted", m.background));
+        }
+        hero.appendChild(info);
+        mbox2.appendChild(hero);
+
+        var facts = h("div", "facts");
+        function fact(k, v) { if (v == null || v === "") return; var f = h("div", "fact"); f.appendChild(h("div", "k", k)); f.appendChild(h("div", "v", String(v))); facts.appendChild(f); }
+        fact("Score", m.score ? "★ " + m.score.toFixed(2) : null);
+        fact("Rank", m.rank ? "#" + m.rank : null);
+        fact("Popularity", m.popularity ? "#" + m.popularity : null);
+        fact("Chapters", m.chapters || (m.status === "Publishing" ? "Still publishing" : null));
+        fact("Volumes", m.volumes);
+        fact("Status", m.status);
+        fact("Type", m.type);
+        fact("Published", m.published && m.published.string ? m.published.string : null);
+        fact("Author", (m.authors || []).map(function (x) { return x.name; }).join(", ") || null);
+        fact("Serialised in", (m.serializations || []).map(function (x) { return x.name; }).join(", ") || null);
+        fact("Fans", m.members ? m.members.toLocaleString() + " on MAL" : null);
+        mbox2.appendChild(facts);
+        var gt = h("div", "tags");
+        (m.genres || []).concat(m.themes || []).concat(m.demographics || []).forEach(function (g) { gt.appendChild(h("span", "tag", g.name)); });
+        mbox2.appendChild(gt);
+
+        /* reading order from relations (manga entries only) */
+        var rels = m.relations || [];
+        function mEntries(name) {
+          var r = rels.filter(function (x) { return x.relation === name; })[0];
+          return r ? r.entry.filter(function (e) { return e.type === "manga"; }) : [];
+        }
+        var pre = mEntries("Prequel"), seq = mEntries("Sequel");
+        var others = rels.filter(function (x) { return ["Prequel", "Sequel"].indexOf(x.relation) < 0; });
+        var hasOthers = others.some(function (r) { return r.entry.some(function (e) { return e.type === "manga"; }); });
+        if (pre.length || seq.length || hasOthers) {
+          mbox2.appendChild(h("h2", null, "Reading order"));
+          mbox2.appendChild(h("p", "muted", "The main line of this manga series, built from MyAnimeList relation data. Start at the top. Side stories and spin-offs are listed after the main line."));
+          var chain = h("div", "chain");
+          function chainLink(e, rel) {
+            var lnk = h("a"); lnk.href = "/manga/title/?id=" + e.mal_id;
+            lnk.appendChild(h("span", "rel", rel));
+            lnk.appendChild(h("span", null, e.name));
+            chain.appendChild(lnk);
+          }
+          pre.slice().reverse().forEach(function (e) { chainLink(e, "Before"); });
+          var here = h("a", "here"); here.href = "/manga/title/?id=" + m.mal_id;
+          here.appendChild(h("span", "rel", "You are here"));
+          here.appendChild(h("span", null, titleOf(m)));
+          chain.appendChild(here);
+          seq.forEach(function (e) { chainLink(e, "Next"); });
+          mbox2.appendChild(chain);
+          others.forEach(function (r) {
+            r.entry.filter(function (e) { return e.type === "manga"; }).forEach(function (e) { chainLink(e, r.relation); });
+          });
+        }
+
+        /* characters */
+        var chBox = h("div"); chBox.appendChild(h("h2", null, "Main characters"));
+        var chRow = h("div", "char-row"); chBox.appendChild(chRow);
+        mbox2.appendChild(chBox);
+        jikan("/manga/" + mid + "/characters").then(function (cj) {
+          var mains = (cj.data || []).filter(function (c) { return c.role === "Main"; }).slice(0, 10);
+          if (!mains.length) mains = (cj.data || []).slice(0, 10);
+          mains.forEach(function (c) {
+            var d = h("a", "char");
+            d.href = "/character/?id=" + c.character.mal_id;
+            d.setAttribute("aria-label", c.character.name + " — character page");
+            d.appendChild(img(c.character.images && c.character.images.jpg ? c.character.images.jpg.image_url : "", c.character.name + " portrait"));
+            d.appendChild(h("div", "n", c.character.name));
+            chRow.appendChild(d);
+          });
+          if (!mains.length) chBox.style.display = "none";
+        }).catch(function () { chBox.style.display = "none"; });
+
+        /* recommendations */
+        var recTitle = h("h2", null, "Readers also recommend");
+        var recBox = h("div");
+        mbox2.appendChild(recTitle); mbox2.appendChild(recBox);
+        jikan("/manga/" + mid + "/recommendations").then(function (rj) {
+          var list = (rj.data || []).slice(0, 12).map(function (r) {
+            return { mal_id: r.entry.mal_id, title: r.entry.title, title_english: r.entry.title,
+              images: r.entry.images, score: null, genres: [] };
+          });
+          if (!list.length) { recTitle.style.display = "none"; return; }
+          fillGridM(recBox, list);
+        }).catch(function () { recTitle.style.display = "none"; });
+      }).catch(function () { errorState(mbox2, function () { location.reload(); }); });
+    }
+  }
+
+  /* ================= CHARACTERS CHART ================= */
+  if (page === "characters") {
+    var cbox = document.getElementById("characters-grid");
+    var cpg = 1;
+    function loadChars(reset) {
+      if (reset) { cpg = 1; skeleton(cbox, 12); }
+      jikan("/top/characters?limit=25&page=" + cpg).then(function (j) {
+        var list = j.data || [];
+        if (reset) {
+          cbox.innerHTML = "";
+          if (!list.length) { cbox.appendChild(h("div", "state", "No characters returned — try again in a moment.")); return; }
+          var g = h("div", "grid");
+          list.forEach(function (c, i) { g.appendChild(charCard(c, i + 1)); });
+          cbox.appendChild(g);
+        } else {
+          var g2 = cbox.querySelector(".grid");
+          list.forEach(function (c, i) { g2.appendChild(charCard(c, (cpg - 1) * 25 + i + 1)); });
+        }
+        if (j.pagination && j.pagination.has_next_page) {
+          loadMoreBtn(cbox, function (btn) { cpg++; loadChars(false); btn.remove(); });
+        }
+      }).catch(function () { if (reset) errorState(cbox, function () { loadChars(true); }); });
+    }
+    loadChars(true);
+  }
+
+  /* ================= CHARACTER DETAIL ================= */
+  if (page === "character") {
+    var cid = new URLSearchParams(location.search).get("id");
+    var cdbox = document.getElementById("character-detail");
+    if (!cid || !/^\d+$/.test(cid)) {
+      cdbox.appendChild(h("div", "state", "No character selected — pick one from the characters chart."));
+    } else {
+      skeleton(cdbox, 4);
+      jikan("/characters/" + cid + "/full").then(function (j) {
+        var c = j.data; if (!c) throw new Error("empty");
+        document.title = c.name + " — Voice Actors & Appearances | AniMint";
+        cdbox.innerHTML = "";
+        var hero = h("div", "detail-hero");
+        hero.appendChild(img(charImgOf(c), c.name + " portrait", "poster", true));
+        var info = h("div", "info");
+        info.appendChild(h("h1", null, c.name));
+        var sub = [];
+        if (c.name_kanji) sub.push(c.name_kanji);
+        if (c.nicknames && c.nicknames.length) sub.push("“" + c.nicknames.join("”, “") + "”");
+        if (sub.length) info.appendChild(h("p", "muted", sub.join(" · ")));
+        if (c.favorites) info.appendChild(h("p", null, "♥ " + c.favorites.toLocaleString() + " MyAnimeList fans call this character a favourite."));
+        if (c.about) {
+          var about = c.about.replace(/\[Written by MAL Rewrite\]/g, "").trim();
+          about.split(/\n\s*\n/).forEach(function (para) {
+            var t = para.replace(/\s*\n\s*/g, " ").trim();
+            if (t) info.appendChild(h("p", null, t));
+          });
+        }
+        hero.appendChild(info);
+        cdbox.appendChild(hero);
+
+        /* voice actors */
+        var voices = c.voices || [];
+        if (voices.length) {
+          cdbox.appendChild(h("h2", null, "Voice actors"));
+          var vRow = h("div", "char-row");
+          voices.slice(0, 12).forEach(function (v) {
+            var person = v.person || {};
+            var d = h("a", "char");
+            d.href = person.url || "#"; d.target = "_blank"; d.rel = "noopener";
+            d.setAttribute("aria-label", (person.title || person.name || "Voice actor") + " on MyAnimeList");
+            d.appendChild(img(person.images && person.images.jpg ? person.images.jpg.image_url : "", (person.title || person.name || "") + " photo"));
+            d.appendChild(h("div", "n", person.title || person.name || "Unknown"));
+            d.appendChild(h("div", "lang", v.language || ""));
+            vRow.appendChild(d);
+          });
+          cdbox.appendChild(vRow);
+        }
+
+        /* appearances */
+        function appearances(list, kind) {
+          if (!list || !list.length) return;
+          var mains = list.filter(function (x) { return x.position === "Main"; });
+          var sups = list.filter(function (x) { return x.position !== "Main"; });
+          function group(entries, label) {
+            if (!entries.length) return;
+            cdbox.appendChild(h("h3", null, label));
+            var g = h("div", "grid");
+            entries.slice(0, 18).forEach(function (x) {
+              var e = kind === "anime" ? x.anime : x.manga;
+              if (!e) return;
+              g.appendChild(kind === "anime" ? card(e) : mangaCard(e));
+            });
+            cdbox.appendChild(g);
+          }
+          cdbox.appendChild(h("h2", null, kind === "anime" ? "Anime appearances" : "Manga appearances"));
+          group(mains, "Main roles");
+          group(sups, "Supporting roles");
+        }
+        appearances(c.anime, "anime");
+        appearances(c.manga, "manga");
+        if (!(c.anime || []).length && !(c.manga || []).length && !voices.length) {
+          cdbox.appendChild(h("div", "state", "MyAnimeList has no appearances listed for this character yet."));
+        }
+      }).catch(function () { errorState(cdbox, function () { location.reload(); }); });
+    }
+  }
+
+  /* ================= SEASONAL ARCHIVE ================= */
+  if (page === "archive") {
+    var abox = document.getElementById("archive-grid");
+    var atitle = document.getElementById("archive-title");
+    var ASEASONS = ["winter", "spring", "summer", "fall"];
+    function seasonOf(date) { return { year: date.getFullYear(), season: ASEASONS[Math.floor(date.getMonth() / 3)] }; }
+    var acur = seasonOf(new Date()), apg = 1;
+    var ayearSel = document.getElementById("archive-year");
+    for (var ay = acur.year + 1; ay >= 1980; ay--) {
+      var ao = document.createElement("option"); ao.value = ay; ao.textContent = ay;
+      if (ay === acur.year) ao.selected = true;
+      ayearSel.appendChild(ao);
+    }
+    function markSeasonBtns() {
+      document.querySelectorAll("[data-season-btn]").forEach(function (x) {
+        x.setAttribute("aria-pressed", x.getAttribute("data-season-btn") === acur.season ? "true" : "false");
+      });
+    }
+    document.querySelectorAll("[data-season-btn]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        acur.season = b.getAttribute("data-season-btn");
+        markSeasonBtns(); loadArchive(true);
+      });
+    });
+    ayearSel.addEventListener("change", function () { acur.year = parseInt(ayearSel.value, 10); loadArchive(true); });
+    document.querySelectorAll("[data-archive-jump]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var back = parseInt(b.getAttribute("data-archive-jump"), 10) || 0;
+        var d = new Date(); d.setFullYear(d.getFullYear() - back);
+        acur = seasonOf(d);
+        ayearSel.value = acur.year;
+        markSeasonBtns(); loadArchive(true);
+      });
+    });
+    function loadArchive(reset) {
+      if (reset) { apg = 1; skeleton(abox, 12); }
+      atitle.textContent = "Seasonal Archive — " + acur.season[0].toUpperCase() + acur.season.slice(1) + " " + acur.year;
+      jikan("/seasons/" + acur.year + "/" + acur.season + "?sfw=true&limit=24&page=" + apg).then(function (j) {
+        var list = (j.data || []).filter(function (a) { return a.type !== "CM" && a.type !== "PV"; });
+        if (reset) fillGrid(abox, list);
+        else {
+          var g = abox.querySelector(".grid");
+          list.forEach(function (a) { g.appendChild(card(a)); });
+        }
+        if (j.pagination && j.pagination.has_next_page) {
+          loadMoreBtn(abox, function (btn) { apg++; loadArchive(false); btn.remove(); });
+        }
+      }).catch(function () { if (reset) errorState(abox, function () { loadArchive(true); }); });
+    }
+    markSeasonBtns();
+    loadArchive(true);
+  }
+
+  /* ================= HIDDEN GEMS ================= */
+  if (page === "gems") {
+    var gbox = document.getElementById("gems-results");
+    function loadGems() {
+      var genre = document.getElementById("g-genre").value;
+      skeleton(gbox, 12);
+      var collected = [], seen = {}, pg = 1;
+      function step() {
+        var q = "/anime?min_score=8&order_by=members&sort=asc&sfw=true&limit=25&page=" + pg;
+        if (genre) q += "&genres=" + genre;
+        jikan(q).then(function (j) {
+          (j.data || []).forEach(function (a) {
+            if (seen[a.mal_id]) return;
+            seen[a.mal_id] = 1;
+            if (a.score >= 8 && a.members >= 1500 && a.members <= 500000 && (a.scored_by || 0) >= 400)
+              collected.push(a);
+          });
+          var hasNext = j.pagination && j.pagination.has_next_page;
+          if (collected.length < 24 && hasNext && pg < 6) { pg++; step(); return; }
+          collected.sort(function (x, y) { return y.score - x.score; });
+          var top = collected.slice(0, 24);
+          if (!top.length) {
+            gbox.innerHTML = "";
+            gbox.appendChild(h("div", "state", "The dig came up empty this time — try another genre, or no genre at all."));
+            return;
+          }
+          fillGrid(gbox, top);
+          var note = h("p", "muted small", "Dug from " + (pg * 25) + " low-audience, high-score candidates — every gem above has a fan score of 8+ and at most half a million watchers.");
+          gbox.appendChild(note);
+        }).catch(function () { errorState(gbox, loadGems); });
+      }
+      step();
+    }
+    document.getElementById("gems-go").addEventListener("click", loadGems);
+    loadGems();
   }
 
   /* ================= QUIZ ================= */

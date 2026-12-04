@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Understanding Anime Ratings &amp; Scores — AniMint</title>
+<meta name="description" content="What a MyAnimeList score really means, why 7 is average, how rank differs from popularity, and what content ratings like PG-13 and R-17+ actually allow. AniMint guide.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://animint.pages.dev/guides/understanding-ratings-scores/">
+<meta property="og:site_name" content="AniMint">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Understanding Anime Ratings &amp; Scores — AniMint">
+<meta property="og:description" content="What a MyAnimeList score really means, why 7 is average, how rank differs from popularity, and what content ratings like PG-13 and R-17+ actually allow. AniMint guide.">
+<meta property="og:url" content="https://animint.pages.dev/guides/understanding-ratings-scores/">
+<meta property="og:image" content="https://animint.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Understanding Anime Ratings &amp; Scores — AniMint">
+<meta name="twitter:description" content="What a MyAnimeList score really means, why 7 is average, how rank differs from popularity, and what content ratings like PG-13 and R-17+ actually allow. AniMint guide.">
+<meta name="twitter:image" content="https://animint.pages.dev/og-image.png">
+<meta name="theme-color" content="#BF00FF">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.jikan.moe">
+<link rel="preconnect" href="https://cdn.myanimelist.net">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "What is a good MyAnimeList score?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Roughly: 8.5 and up is elite, 8.0\u20138.4 is strong, 7.5\u20137.9 is solid, 7.0\u20137.4 is decent with caveats, and below 7 is niche or flawed. Because the people scoring a show are mostly fans who chose to watch it, scores skew generous \u2014 on MyAnimeList a 7 is closer to 'average' than to 'bad'."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Why do sequels score higher than first seasons?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Audience filtering. Viewers who disliked season one rarely watch \u2014 or score \u2014 season two, so later seasons are rated almost entirely by surviving fans. A sequel's higher score does not necessarily mean it is better; compare first seasons against first seasons for a fair fight."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What is the difference between rank and popularity?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Rank is ordered by score: how highly raters scored it. Popularity is ordered by members: how many people list the show at all. A title can sit near the top of popularity and far down the score rank \u2014 watched by everyone, argued about by everyone. The two numbers answer different questions."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What do content ratings like PG-13 and R-17+ mean?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "They describe content, not quality. G is all ages, PG suggests parental guidance, PG-13 targets teens, R-17+ means violence or profanity suited to older teens and adults, and Rx is explicit adult material. AniMint shows each title's rating on its page so you can judge for yourself and your household."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I trust the score of a brand-new show?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Carefully. Early scores rest on few voters \u2014 check the 'scored by' count where you can \u2014 and they swing as episodes land and hype settles. For airing shows, treat the score as a weather report, not a verdict; AniMint's seasonal chart re-ranks live as the numbers move."
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="/"><span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1l2.4 7.2L22 9.3l-5.6 5 1.7 7.7L12 18l-6.1 4 1.7-7.7L2 9.3l7.6-1.1L12 1z" fill="#fff"/></svg></span>Ani<em>Mint</em></a>
+    <nav class="main-nav" aria-label="Main"><a href="/season/">Season Chart</a><a href="/top/">Top Anime</a><a href="/manga/">Manga</a><a href="/characters/">Characters</a><a href="/schedule/">Schedule</a><a href="/finder/">Finder</a><a href="/quiz/">Quiz</a><a href="/guides/" aria-current="page">Guides</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap article">
+    <section class="block">
+      <h1>Understanding Ratings &amp; Scores</h1>
+      <p>Every anime page on the internet waves a number at you — 8.71, rank #42, popularity #6 — and treats it as
+      self-explanatory. It is not. Scores are genuinely useful once you know how they are built, where they bend,
+      and which of the four different numbers on a page is actually answering your question.</p>
+      <h2>How the MyAnimeList score is built</h2>
+      <p>The score is a weighted average of the 1–10 ratings given by members who watched the show, weighted so that
+      votes from active, established accounts count more than drive-by votes. Two consequences follow. First, the
+      score measures the opinion of people who chose this show — a self-selected fan audience, not the general public.
+      Second, sample size matters: a score built on 2,000 ratings is a rumour; one built on 200,000 is a census.</p>
+      <h2>Why everything scores between 6.5 and 8.5</h2>
+      <p>Because fans rate what they finished, and people rarely finish shows they hate, the practical scale is
+      compressed. Read the number like this: <strong>8.5+</strong> elite · <strong>8.0–8.4</strong> strong ·
+      <strong>7.5–7.9</strong> solid · <strong>7.0–7.4</strong> decent, with caveats · <strong>below 7</strong> —
+      loved by a niche or genuinely flawed. A 7.2 is not a failing grade; it is the middle of the pack wearing a
+      scary costume. This is also why AniMint's <a href="/finder/">finder</a> treats 8+ as its “elite” filter.</p>
+      <h2>Four numbers, four questions</h2>
+      <ul>
+        <li><strong>Score</strong> — “How good did its watchers think it was?”</li>
+        <li><strong>Rank</strong> — “Where does that score sit against every other show?” (rank #50 with an 8.6 can outscore rank #1 from a decade ago — scores inflate over time).</li>
+        <li><strong>Popularity</strong> — “How many people have it on their list at all?” Cultural footprint, not quality.</li>
+        <li><strong>Members / favourites</strong> — “How big, and how devoted, is the fandom?” Favourites are the stronger devotion signal: listing is free, favouriting is rationed.</li>
+      </ul>
+      <p>Read score and popularity together and a title's story emerges: high score + low popularity is the definition
+      of a <a href="/gems/">hidden gem</a>; high popularity + middling score is a phenomenon everyone watched and
+      argued about; high everything is a classic.</p>
+      <h2>The three biases to correct for</h2>
+      <ul>
+        <li><strong>Sequel bias</strong> — later seasons are scored by surviving fans only, so they drift upward (see the FAQ below).</li>
+        <li><strong>Genre bias</strong> — some genres (long adventures, mecha) have devoted scorer bases; gentle slice-of-life is chronically under-scored relative to how loved it is.</li>
+        <li><strong>Recency swing</strong> — a new hit's score peaks on premiere hype and settles over the season; classics have survived a decade of re-scoring. Comparing a three-week-old 8.9 with a fifteen-year-old 8.9 is not comparing like with like.</li>
+      </ul>
+      <h2>Content ratings are a different thing entirely</h2>
+      <p>The letter rating on a title page — G, PG, PG-13, R-17+, Rx — describes content suitability, never quality.
+      R-17+ covers a huge range from gritty war stories to crude comedies; PG covers both toddlers' fare and gentle
+      masterpieces. AniMint prints the rating in every title's facts so the choice stays yours.</p>
+      <h2>Common questions</h2>
+      <details class="faq"><summary>What is a good MyAnimeList score?</summary><p>Roughly: 8.5 and up is elite, 8.0–8.4 is strong, 7.5–7.9 is solid, 7.0–7.4 is decent with caveats, and below 7 is niche or flawed. Because the people scoring a show are mostly fans who chose to watch it, scores skew generous — on MyAnimeList a 7 is closer to 'average' than to 'bad'.</p></details><details class="faq"><summary>Why do sequels score higher than first seasons?</summary><p>Audience filtering. Viewers who disliked season one rarely watch — or score — season two, so later seasons are rated almost entirely by surviving fans. A sequel's higher score does not necessarily mean it is better; compare first seasons against first seasons for a fair fight.</p></details><details class="faq"><summary>What is the difference between rank and popularity?</summary><p>Rank is ordered by score: how highly raters scored it. Popularity is ordered by members: how many people list the show at all. A title can sit near the top of popularity and far down the score rank — watched by everyone, argued about by everyone. The two numbers answer different questions.</p></details><details class="faq"><summary>What do content ratings like PG-13 and R-17+ mean?</summary><p>They describe content, not quality. G is all ages, PG suggests parental guidance, PG-13 targets teens, R-17+ means violence or profanity suited to older teens and adults, and Rx is explicit adult material. AniMint shows each title's rating on its page so you can judge for yourself and your household.</p></details><details class="faq"><summary>Can I trust the score of a brand-new show?</summary><p>Carefully. Early scores rest on few voters — check the 'scored by' count where you can — and they swing as episodes land and hype settles. For airing shows, treat the score as a weather report, not a verdict; AniMint's seasonal chart re-ranks live as the numbers move.</p></details>
+    </section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <h2>More from the same maker</h2>
+    <div class="sisters"><a class="sister-card" style="--sc:#FF6A00" href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener"><span><strong>Dreamland</strong><span class="d">Watch free legal classics and public-domain anime</span></span></a><a class="sister-card" style="--sc:#FF1744" href="https://playpocket.pages.dev" target="_blank" rel="noopener"><span><strong>Playpocket</strong><span class="d">100 free browser games, no downloads</span></span></a><a class="sister-card" style="--sc:#25FB8E" href="https://webmintpk.pages.dev" target="_blank" rel="noopener"><span><strong>WebMint</strong><span class="d">Every free tool and website in one hub</span></span></a></div>
+    <div class="foot-links">
+      <a href="/about/">About AniMint</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/manga/">Manga</a>
+      <a href="/characters/">Characters</a>
+      <a href="/archive/">Season Archive</a>
+      <a href="/guides/">Guides</a>
+      <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Watch legally on Dreamland</a>
+    </div>
+    <p class="foot-note">AniMint is a fan-made discovery hub. It does not host, stream or offer downloads of any anime.
+    Show data, scores and artwork come from MyAnimeList through the free Jikan API and belong to their respective owners.
+    For legal free watching, see Dreamland. AniMint is not affiliated with MyAnimeList or Jikan.</p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js"></script>
+<script src="/assets/js/app.js"></script>
+</body>
+</html>

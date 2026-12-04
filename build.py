@@ -10,12 +10,14 @@ import json, os
 BASE = "https://animint.pages.dev"
 NAME = "AniMint"
 COLOR = "#BF00FF"
-LASTMOD = "2026-12-03"
+LASTMOD = "2026-12-04"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 NAV = [
     ("/season/", "Season Chart"),
     ("/top/", "Top Anime"),
+    ("/manga/", "Manga"),
+    ("/characters/", "Characters"),
     ("/schedule/", "Schedule"),
     ("/finder/", "Finder"),
     ("/quiz/", "Quiz"),
@@ -26,8 +28,8 @@ SISTERS = [
     ("Dreamland", "#FF6A00", "https://dreamlandhd.pages.dev",
      "Watch free legal classics and public-domain anime"),
     ("Playpocket", "#FF1744", "https://playpocket.pages.dev",
-     "50 free browser games, no downloads"),
-    ("WebMint", "#25FB8E", "https://mytoolverse.pages.dev",
+     "100 free browser games, no downloads"),
+    ("WebMint", "#25FB8E", "https://webmintpk.pages.dev",
      "Every free tool and website in one hub"),
 ]
 
@@ -70,6 +72,7 @@ def head(title, desc, path, ld=None, extra=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://api.jikan.moe">
+<link rel="preconnect" href="https://cdn.myanimelist.net">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 {ld_html}{extra}</head>
@@ -106,6 +109,9 @@ def footer():
     <div class="foot-links">
       <a href="/about/">About AniMint</a>
       <a href="/privacy/">Privacy</a>
+      <a href="/manga/">Manga</a>
+      <a href="/characters/">Characters</a>
+      <a href="/archive/">Season Archive</a>
       <a href="/guides/">Guides</a>
       <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Watch legally on Dreamland</a>
     </div>
@@ -189,6 +195,10 @@ def home():
           <p>Long franchise? Open any title to see its story line in order — prequels, sequels, side stories.</p></a></div>
         <div class="fcard"><a href="/top/"><div class="ic">🏆</div><h3>Top Anime Charts</h3>
           <p>All-time greats, this season's hits and the most popular titles ever, ranked by fans.</p></a></div>
+        <div class="fcard"><a href="/manga/"><div class="ic">📚</div><h3>Top Manga Charts</h3>
+          <p>The highest-rated manga ever — full title pages with chapters, authors, characters and reading orders.</p></a></div>
+        <div class="fcard"><a href="/gems/"><div class="ic">💎</div><h3>Hidden Gems</h3>
+          <p>Scored 8+ by the fans who found them, watched by almost nobody. Your next favourite is hiding here.</p></a></div>
       </div>
     </section>
 
@@ -383,6 +393,172 @@ def anime_page():
                       "Full anime details on AniMint: synopsis, score, episodes, studio, main characters, franchise watch order and official streaming links, live from MyAnimeList.", body))
 
 
+def crumb_ld(name, path):
+    return {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "AniMint", "item": BASE + "/"},
+            {"@type": "ListItem", "position": 2, "name": name, "item": BASE + path},
+        ],
+    }
+
+
+def manga_page():
+    body = f"""
+<main data-page="manga">
+  <div class="wrap">
+    <section class="block">
+      <h1>Top Manga Charts</h1>
+      <p class="muted" style="max-width:46em">The manga fans rate highest — the source material behind half the anime
+      on this site, ranked live from MyAnimeList. Open any title for its full page: synopsis, chapters, volumes,
+      authors, characters and the reading order for its series.</p>
+      <div class="chiptabs" role="group" aria-label="Chart">
+        <button data-manga-btn="" aria-pressed="true">All-time top</button>
+        <button data-manga-btn="bypopularity" aria-pressed="false">Most popular</button>
+        <button data-manga-btn="favorite" aria-pressed="false">Most favourited</button>
+      </div>
+      <div id="manga-grid"></div>
+    </section>
+    {adslot("page-bottom")}
+    <section class="block article">
+      <h2>Why read the manga?</h2>
+      <p>Most anime adapts a manga — and most adaptations cover only part of the story. The manga is usually years
+      ahead, drawn by the original creator, and finished long before the anime catches up (if it ever does).
+      New to manga entirely? Our guide <a href="/guides/anime-movies-vs-series/">Movies vs Series</a> covers the
+      commitment maths for screen stories, and the same logic applies on paper: one volume is an evening,
+      a finished series is a shelf you will keep.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/manga/", "/manga/", "Top Manga of All Time — Ranked by Fans | AniMint",
+                      "The top manga charts: all-time highest rated, most popular and most favourited manga with chapters, volumes and authors. Live MyAnimeList data on AniMint.", body, crumb_ld("Top Manga", "/manga/")))
+
+
+def manga_title_page():
+    body = f"""
+<main data-page="manga-title">
+  <div class="wrap">
+    <div id="manga-detail"></div>
+    {adslot("page-bottom")}
+    <section class="block">
+      <p class="muted small">AniMint never hosts manga chapters or scans — title pages show facts, characters,
+      reading order and recommendations. Read manga through official publishers and apps, or your local library.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/manga/title/", "/manga/", "Manga Details — AniMint",
+                      "Full manga details on AniMint: synopsis, score, chapters, volumes, authors, characters, reading order and fan recommendations, live from MyAnimeList.", body))
+
+
+def characters_page():
+    body = f"""
+<main data-page="characters">
+  <div class="wrap">
+    <section class="block">
+      <h1>Top Anime Characters</h1>
+      <p class="muted" style="max-width:46em">The characters fans love most, ranked by how many MyAnimeList members
+      call them a favourite. Open any character for their full page — biography, voice actors in every language,
+      and every anime and manga they appear in.</p>
+      <div id="characters-grid"></div>
+    </section>
+    {adslot("page-bottom")}
+  </div>
+</main>"""
+    PAGES.append(page("/characters/", "/characters/", "Top Anime Characters — Most Loved by Fans | AniMint",
+                      "The most favourited anime characters of all time, ranked by MyAnimeList fans — with full character pages: voice actors, appearances and stories. On AniMint.", body, crumb_ld("Top Characters", "/characters/")))
+
+
+def character_page():
+    body = f"""
+<main data-page="character">
+  <div class="wrap">
+    <div id="character-detail"></div>
+    {adslot("page-bottom")}
+    <section class="block">
+      <p class="muted small">Character data, artwork and voice credits come from MyAnimeList via the Jikan API.
+      AniMint hosts no episodes — open any appearance to reach that title's page with official streaming links.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/character/", "/characters/", "Character Details — AniMint",
+                      "Full anime character pages on AniMint: biography, Japanese and English voice actors, every anime and manga appearance, and fan favourite counts from MyAnimeList.", body))
+
+
+def archive_page():
+    body = f"""
+<main data-page="archive">
+  <div class="wrap">
+    <section class="block">
+      <h1 id="archive-title">Seasonal Archive</h1>
+      <p class="muted" style="max-width:46em">Anime history, one season at a time. Pick any season back to 1980 and
+      see what aired, what scored, and what fans still rewatch today — or use the quick jumps to land on the season
+      from five, ten or twenty years ago.</p>
+      <div class="chiptabs" role="group" aria-label="Quick jump">
+        <button data-archive-jump="0">This season</button>
+        <button data-archive-jump="5">5 years ago</button>
+        <button data-archive-jump="10">10 years ago</button>
+        <button data-archive-jump="20">20 years ago</button>
+      </div>
+      <div class="chiptabs" role="group" aria-label="Season">
+        <button data-season-btn="winter" aria-pressed="false">❄️ Winter</button>
+        <button data-season-btn="spring" aria-pressed="false">🌸 Spring</button>
+        <button data-season-btn="summer" aria-pressed="false">☀️ Summer</button>
+        <button data-season-btn="fall" aria-pressed="false">🍂 Fall</button>
+        <select class="sel" id="archive-year" aria-label="Year" style="margin:0"></select>
+      </div>
+      <div id="archive-grid"></div>
+    </section>
+    {adslot("page-bottom")}
+    <section class="block article">
+      <h2>Digging through the archive</h2>
+      <p>Old seasons are where the classics hide: the further back you go, the more the chart is pure reputation —
+      shows that survived decades of rewatches. Scores on older titles come from fans who sought them out, so compare
+      within a season rather than across eras. For how the season system itself works, read
+      <a href="/guides/anime-seasons-explained/">Anime Seasons, Explained</a>.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/archive/", "/season/", "Seasonal Anime Archive — Every Season Since 1980 | AniMint",
+                      "Browse the seasonal anime archive on AniMint: jump to any season back to 1980 and see what aired, what scored, and what fans still rewatch today.", body, crumb_ld("Seasonal Archive", "/archive/")))
+
+
+def gems_page():
+    opts = "".join(f'<option value="{i}">{n}</option>' for i, n in FINDER_GENRES)
+    body = f"""
+<main data-page="gems">
+  <div class="wrap">
+    <section class="block">
+      <h1>Hidden Gem Anime</h1>
+      <p class="muted" style="max-width:46em">Great anime is not always famous anime. AniMint digs for titles the
+      fans who found them scored <strong>8 or higher</strong> — but that only a small crowd has ever watched.
+      Every gem below is live-dug from MyAnimeList: high score, small audience, sorted by score.</p>
+      <div class="pickbox">
+        <h3>Narrow the dig</h3>
+        <div>
+          <select class="sel" id="g-genre" aria-label="Genre">
+            <option value="">Any genre</option>{opts}
+          </select>
+          <button class="btn" id="gems-go">Dig for hidden gems</button>
+        </div>
+        <p class="muted small" style="margin:0">A “gem” here means: fan score 8+, at least a few hundred ratings behind it,
+        and a fraction of the audience of a chart-topper. Obscure, not unproven.</p>
+      </div>
+      <div id="gems-results"></div>
+    </section>
+    {adslot("page-bottom")}
+    <section class="block article">
+      <h2>Why gems stay hidden</h2>
+      <p>Some shows aired before streaming existed, some never got marketed outside Japan, and some were simply
+      unlucky enough to share a season with a giant. Their scores survived because the small audience that found
+      them loved them. If a gem hooks you, its title page lines up the watch order and the official streaming
+      links — and the <a href="/finder/">Recommendation Finder</a> can bend the same trick by genre.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/gems/", "/finder/", "Hidden Gem Anime — Great Shows Nobody Watched | AniMint",
+                      "Hidden gem anime on AniMint: series and movies scored 8+ by fans but watched by few — dug up live from MyAnimeList. Find the classic you missed.", body, crumb_ld("Hidden Gem Anime", "/gems/")))
+
+
 GENRES = [
     (1, "action", "Action", "Fights with consequences, heroes with everything on the line.",
      "Action is anime's loudest genre — hand-to-hand duels, military campaigns, superpowered showdowns. The best action anime pairs spectacle with stakes: a fight matters because of what the characters stand to lose. This chart ranks action anime by fan score, live from MyAnimeList."),
@@ -461,6 +637,10 @@ def guides_index():
           <p>Release order vs story order, what counts as filler, and how AniMint builds a franchise's watch order automatically.</p></a></div>
         <div class="fcard"><a href="/guides/new-to-anime/"><h3>New to Anime? Start Here</h3>
           <p>A starter list matched to taste — thrillers, adventures, tearjerkers and comedies that hook people in three episodes or less.</p></a></div>
+        <div class="fcard"><a href="/guides/anime-movies-vs-series/"><h3>Anime Movies vs Series — Where to Start</h3>
+          <p>One perfect evening or a twelve-episode commitment? The honest maths of both, the canon trap, and a starter path that works.</p></a></div>
+        <div class="fcard"><a href="/guides/understanding-ratings-scores/"><h3>Understanding Ratings &amp; Scores</h3>
+          <p>What a MyAnimeList score really means, why 7 is average, how rank differs from popularity, and what PG-13 and R-17+ actually allow.</p></a></div>
       </div>
     </section>
     <section class="block">
@@ -625,6 +805,133 @@ def guide_new():
                       "The best anime for beginners, matched to your taste: thrillers, adventures, dark action, emotional stories and warm comedies that hook new fans in three episodes or less.", body, faq_ld(faqs)))
 
 
+def guide_movies_vs_series():
+    faqs = [
+        ("Are anime movies usually canon?",
+         "It depends on the kind. Standalone films like Your Name are complete original stories — canon is the whole film. Franchise films split two ways: side stories you can watch any time, and canon sequels that continue the TV plot directly. AniMint title pages place canon films inside the watch-order chain and side stories after the main line, so you can see which kind you are holding."),
+        ("How long is a typical anime movie?",
+         "Most anime films run 90 to 120 minutes. Compare a single TV cour: 12 episodes at about 24 minutes is nearly five hours. One movie night is roughly five episodes of commitment — with a complete ending included."),
+        ("Do I need to watch the series before its movie?",
+         "For a standalone film, no — that is their whole appeal. For a franchise sequel film, yes: it assumes the series. Check the film's AniMint page: if earlier entries sit above it in the watch-order chain, those come first."),
+        ("What is a recap movie?",
+         "A compilation film that compresses a TV season into feature length, sometimes with a few minutes of new scenes. Recaps are fine as a refresher before a new season, but they are rarely the best first watch — the series has the room to breathe that the story was paced for."),
+        ("Which is better for a total beginner: a movie or a series?",
+         "Start with one standalone movie this week — zero commitment, a complete story, and a fair test of whether anime is for you. If it lands, follow with a finished 12-episode series in a genre you liked. That two-step path converts more sceptics than opening with a 500-episode epic ever will."),
+    ]
+    body = f"""
+<main>
+  <div class="wrap article">
+    <section class="block">
+      <h1>Anime Movies vs Series — Where to Start</h1>
+      <p>Every newcomer hits the same fork: a famous two-hour film, or a series everyone says will “change their life”
+      that runs twelve, fifty or nine hundred episodes. Both are right answers — for different evenings. Here is the
+      honest maths of each, and the starter path that actually works.</p>
+      <h2>The commitment, in numbers</h2>
+      <p>A typical anime movie is 90–120 minutes: one evening, one complete story, credits roll and it is done.
+      A single-cour series is 12 episodes — about five hours. A two-cour series is ten. A long-running giant is a
+      hobby, not a watch. Neither is “better”; they are different shapes of free time. Movies are a meal; series are
+      a garden you tend a little every week.</p>
+      <h2>When a movie wins</h2>
+      <ul>
+        <li><strong>You want a complete story tonight.</strong> Standalone films — <em>Your Name</em>, <em>A Silent Voice</em>,
+        <em>Wolf Children</em> — were built to land in one sitting, and they do.</li>
+        <li><strong>You are testing the water.</strong> Two hours is a fair trial of a whole medium.</li>
+        <li><strong>The animation budget shows.</strong> Films concentrate a series' worth of money into a tenth of the
+        runtime; the best-looking anime ever made is mostly films.</li>
+        <li><strong>You are watching with a sceptic.</strong> Nobody agrees to 200 episodes. Everybody agrees to one film.</li>
+      </ul>
+      <h2>When a series wins</h2>
+      <ul>
+        <li><strong>Character arcs need runway.</strong> The slow transformation of a hero across 26 episodes is a pleasure
+        no film can compress.</li>
+        <li><strong>The weekly ritual is the point.</strong> Following a season as it airs — countdowns, episode drops,
+        Monday-morning theories — is a social sport. AniMint's <a href="/schedule/">schedule page</a> exists for exactly this.</li>
+        <li><strong>Worlds get deeper.</strong> Long series build places you effectively live in for months.</li>
+      </ul>
+      <h2>The one trap: franchise movies</h2>
+      <p>Not every anime movie is standalone. Big series increasingly continue their story in cinemas: the film is
+      season three in everything but name, and walking in cold means two hours of beautiful confusion. The rule is
+      simple — check the title's <a href="/guides/watch-order-explained/">watch order</a> first. If the chain shows
+      earlier entries above the movie, it is a sequel; if the movie stands alone or sits in the side-story list,
+      it is safe for tonight.</p>
+      <h2>A starter path that works</h2>
+      <ol>
+        <li><strong>Week one:</strong> one standalone film in a genre you already love in live action.</li>
+        <li><strong>Week two:</strong> one finished 12-episode series — finished matters; no waiting, no cliffhanger debt.
+        The <a href="/finder/">Recommendation Finder</a> set to “Finished” and a score of 8+ is built for this step.</li>
+        <li><strong>Then:</strong> follow your taste, not the charts. Chase the studio, the director or the genre that
+        hooked you — the <a href="/gems/">hidden gems</a> page is where the interesting detours live.</li>
+      </ol>
+      <h2>Common questions</h2>
+      {faq_html(faqs)}
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/guides/anime-movies-vs-series/", "/guides/", "Anime Movies vs Series — Where Should You Start? | AniMint",
+                      "Anime movies or series first? AniMint compares commitment, story payoff and canon — plus the standalone films and short series that make the perfect first watch.", body, faq_ld(faqs)))
+
+
+def guide_ratings_scores():
+    faqs = [
+        ("What is a good MyAnimeList score?",
+         "Roughly: 8.5 and up is elite, 8.0–8.4 is strong, 7.5–7.9 is solid, 7.0–7.4 is decent with caveats, and below 7 is niche or flawed. Because the people scoring a show are mostly fans who chose to watch it, scores skew generous — on MyAnimeList a 7 is closer to 'average' than to 'bad'."),
+        ("Why do sequels score higher than first seasons?",
+         "Audience filtering. Viewers who disliked season one rarely watch — or score — season two, so later seasons are rated almost entirely by surviving fans. A sequel's higher score does not necessarily mean it is better; compare first seasons against first seasons for a fair fight."),
+        ("What is the difference between rank and popularity?",
+         "Rank is ordered by score: how highly raters scored it. Popularity is ordered by members: how many people list the show at all. A title can sit near the top of popularity and far down the score rank — watched by everyone, argued about by everyone. The two numbers answer different questions."),
+        ("What do content ratings like PG-13 and R-17+ mean?",
+         "They describe content, not quality. G is all ages, PG suggests parental guidance, PG-13 targets teens, R-17+ means violence or profanity suited to older teens and adults, and Rx is explicit adult material. AniMint shows each title's rating on its page so you can judge for yourself and your household."),
+        ("Can I trust the score of a brand-new show?",
+         "Carefully. Early scores rest on few voters — check the 'scored by' count where you can — and they swing as episodes land and hype settles. For airing shows, treat the score as a weather report, not a verdict; AniMint's seasonal chart re-ranks live as the numbers move."),
+    ]
+    body = f"""
+<main>
+  <div class="wrap article">
+    <section class="block">
+      <h1>Understanding Ratings &amp; Scores</h1>
+      <p>Every anime page on the internet waves a number at you — 8.71, rank #42, popularity #6 — and treats it as
+      self-explanatory. It is not. Scores are genuinely useful once you know how they are built, where they bend,
+      and which of the four different numbers on a page is actually answering your question.</p>
+      <h2>How the MyAnimeList score is built</h2>
+      <p>The score is a weighted average of the 1–10 ratings given by members who watched the show, weighted so that
+      votes from active, established accounts count more than drive-by votes. Two consequences follow. First, the
+      score measures the opinion of people who chose this show — a self-selected fan audience, not the general public.
+      Second, sample size matters: a score built on 2,000 ratings is a rumour; one built on 200,000 is a census.</p>
+      <h2>Why everything scores between 6.5 and 8.5</h2>
+      <p>Because fans rate what they finished, and people rarely finish shows they hate, the practical scale is
+      compressed. Read the number like this: <strong>8.5+</strong> elite · <strong>8.0–8.4</strong> strong ·
+      <strong>7.5–7.9</strong> solid · <strong>7.0–7.4</strong> decent, with caveats · <strong>below 7</strong> —
+      loved by a niche or genuinely flawed. A 7.2 is not a failing grade; it is the middle of the pack wearing a
+      scary costume. This is also why AniMint's <a href="/finder/">finder</a> treats 8+ as its “elite” filter.</p>
+      <h2>Four numbers, four questions</h2>
+      <ul>
+        <li><strong>Score</strong> — “How good did its watchers think it was?”</li>
+        <li><strong>Rank</strong> — “Where does that score sit against every other show?” (rank #50 with an 8.6 can outscore rank #1 from a decade ago — scores inflate over time).</li>
+        <li><strong>Popularity</strong> — “How many people have it on their list at all?” Cultural footprint, not quality.</li>
+        <li><strong>Members / favourites</strong> — “How big, and how devoted, is the fandom?” Favourites are the stronger devotion signal: listing is free, favouriting is rationed.</li>
+      </ul>
+      <p>Read score and popularity together and a title's story emerges: high score + low popularity is the definition
+      of a <a href="/gems/">hidden gem</a>; high popularity + middling score is a phenomenon everyone watched and
+      argued about; high everything is a classic.</p>
+      <h2>The three biases to correct for</h2>
+      <ul>
+        <li><strong>Sequel bias</strong> — later seasons are scored by surviving fans only, so they drift upward (see the FAQ below).</li>
+        <li><strong>Genre bias</strong> — some genres (long adventures, mecha) have devoted scorer bases; gentle slice-of-life is chronically under-scored relative to how loved it is.</li>
+        <li><strong>Recency swing</strong> — a new hit's score peaks on premiere hype and settles over the season; classics have survived a decade of re-scoring. Comparing a three-week-old 8.9 with a fifteen-year-old 8.9 is not comparing like with like.</li>
+      </ul>
+      <h2>Content ratings are a different thing entirely</h2>
+      <p>The letter rating on a title page — G, PG, PG-13, R-17+, Rx — describes content suitability, never quality.
+      R-17+ covers a huge range from gritty war stories to crude comedies; PG covers both toddlers' fare and gentle
+      masterpieces. AniMint prints the rating in every title's facts so the choice stays yours.</p>
+      <h2>Common questions</h2>
+      {faq_html(faqs)}
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/guides/understanding-ratings-scores/", "/guides/", "Understanding Anime Ratings & Scores — AniMint",
+                      "What a MyAnimeList score really means, why 7 is average, how rank differs from popularity, and what content ratings like PG-13 and R-17+ actually allow. AniMint guide.", body, faq_ld(faqs)))
+
+
 def about_page():
     body = f"""
 <main>
@@ -634,7 +941,9 @@ def about_page():
       <p>AniMint is a free fan hub built for one job: helping anime fans decide what to watch and keep track of the
       season — without accounts, clutter or piracy. It brings together the things fans actually look up every week:
       the seasonal chart, the weekly airing schedule with episode countdowns, all-time top charts, franchise watch
-      orders, a recommendation finder and a just-for-fun quiz.</p>
+      orders, a recommendation finder and a just-for-fun quiz. It also charts the top manga, profiles the most-loved
+      characters with their voice actors and appearances, keeps a seasonal archive back to 1980, and digs up
+      hidden-gem anime that scored highly with almost nobody watching.</p>
       <h2>Where the data comes from</h2>
       <p>All show data — titles, scores, episode counts, schedules, artwork and relations — is loaded live in your
       browser from MyAnimeList through the free <a href="https://jikan.moe" target="_blank" rel="noopener">Jikan API</a>.
@@ -673,7 +982,7 @@ def privacy_page():
       <h2>External links</h2>
       <p>Title pages link to MyAnimeList and to official streaming services; those sites have their own privacy policies.</p>
       <h2>Changes</h2>
-      <p>If this policy changes, the new version will be published on this page. Last updated: 3 December 2026.</p>
+      <p>If this policy changes, the new version will be published on this page. Last updated: 4 December 2026.</p>
     </section>
   </div>
 </main>"""
@@ -712,7 +1021,9 @@ def static_files():
     with open(os.path.join(ROOT, "_headers"), "w", encoding="utf-8") as f:
         f.write("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n\n/assets/*\n  Cache-Control: public, max-age=86400\n")
     urls = ["/", "/season/", "/top/", "/schedule/", "/finder/", "/quiz/", "/search/", "/anime/",
+            "/manga/", "/manga/title/", "/characters/", "/character/", "/archive/", "/gems/",
             "/guides/", "/guides/anime-seasons-explained/", "/guides/watch-order-explained/", "/guides/new-to-anime/",
+            "/guides/anime-movies-vs-series/", "/guides/understanding-ratings-scores/",
             "/about/", "/privacy/"] + [f"/genre/{s}/" for _, s, _, _, _ in GENRES]
     items = "".join(
         f"  <url><loc>{BASE}{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls)
@@ -723,8 +1034,10 @@ def static_files():
 
 def main():
     home(); season_page(); top_page(); schedule_page(); finder_page(); quiz_page()
-    search_page(); anime_page(); genre_pages(); guides_index()
-    guide_seasons(); guide_watch_order(); guide_new(); about_page(); privacy_page()
+    search_page(); anime_page(); manga_page(); manga_title_page(); characters_page()
+    character_page(); archive_page(); gems_page(); genre_pages(); guides_index()
+    guide_seasons(); guide_watch_order(); guide_new(); guide_movies_vs_series()
+    guide_ratings_scores(); about_page(); privacy_page()
     not_found()
     urls = static_files()
     print(f"AniMint built: {len(PAGES)} pages + 404, sitemap {len(urls)} URLs")

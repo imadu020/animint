@@ -2,9 +2,12 @@
 
 Seasonal anime charts, a weekly airing schedule with live episode countdowns, top
 anime charts, franchise watch orders, a recommendation finder and a guess-the-anime
-quiz — all powered live in the browser by the **Jikan API** (unofficial MyAnimeList
-API, free, no key). AniMint hosts no episodes and no database; title pages link to
-official streaming services, and free legal watching is pointed to Dreamland.
+quiz — plus top manga charts with full manga title pages, character charts and
+character pages (voice actors, appearances), a seasonal archive back to 1980, and a
+hidden-gems dig — all powered live in the browser by the **Jikan API** (unofficial
+MyAnimeList API, free, no key). AniMint hosts no episodes and no database; title
+pages link to official streaming services, and free legal watching is pointed to
+Dreamland.
 
 ## Build
 
