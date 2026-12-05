@@ -15,26 +15,26 @@
 <meta property="og:title" content="Top Manga of All Time — Ranked by Fans | AniMint">
 <meta property="og:description" content="The top manga charts: all-time highest rated, most popular and most favourited manga with chapters, volumes and authors. Live AniList data on AniMint.">
 <meta property="og:url" content="https://animint.pages.dev/manga/">
-<meta property="og:image" content="https://animint.pages.dev/og-image.png?v=20261204e4">
+<meta property="og:image" content="https://animint.pages.dev/og-image.png?v=20261204e5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Top Manga of All Time — Ranked by Fans | AniMint">
 <meta name="twitter:description" content="The top manga charts: all-time highest rated, most popular and most favourited manga with chapters, volumes and authors. Live AniList data on AniMint.">
-<meta name="twitter:image" content="https://animint.pages.dev/og-image.png?v=20261204e4">
+<meta name="twitter:image" content="https://animint.pages.dev/og-image.png?v=20261204e5">
 <meta name="theme-color" content="#BF00FF">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261204e4">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261204e4">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261204e4">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261204e4">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261204e4">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261204e5">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261204e5">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261204e5">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261204e5">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261204e5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=20261204e4">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261204e5">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -59,7 +59,7 @@
 <body>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.png?v=20261204e4" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes" width="96" height="96"></span>Ani<em>Mint</em></a>
+    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.png?v=20261204e5" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes" width="96" height="96"></span>Ani<em>Mint</em></a>
     <nav class="main-nav" aria-label="Main"><a href="/season/">Season Chart</a><a href="/top/">Top Anime</a><a href="/movies/">Movies</a><a href="/trending/">Trending</a><a href="/scenes/">Scenes</a><a href="/manga/" aria-current="page">Manga</a><a href="/characters/">Characters</a><a href="/schedule/">Schedule</a><a href="/finder/">Finder</a><a href="/quiz/">Quiz</a><a href="/mylist/">My List</a><a href="/guides/">Guides</a></nav>
   </div>
 </header>
@@ -70,11 +70,21 @@
       <h1>Top Manga Charts</h1>
       <p class="muted" style="max-width:46em">The manga fans rate highest — the source material behind half the anime
       on this site, ranked live from AniList. Open any title for its full page: synopsis, chapters, volumes,
-      authors, characters and the reading order for its series.</p>
+      authors, characters, the reading order for its series and official reading links. Split the chart by
+      format — manga, light novels or one-shots — or narrow it to a single genre.</p>
       <div class="chiptabs" role="group" aria-label="Chart">
         <button data-manga-btn="" aria-pressed="true">All-time top</button>
         <button data-manga-btn="bypopularity" aria-pressed="false">Most popular</button>
         <button data-manga-btn="favorite" aria-pressed="false">Most favourited</button>
+      </div>
+      <div class="chiptabs" role="group" aria-label="Format">
+        <button data-manga-format="" aria-pressed="true">All formats</button>
+        <button data-manga-format="manga" aria-pressed="false">Manga</button>
+        <button data-manga-format="novel" aria-pressed="false">Light novels</button>
+        <button data-manga-format="oneshot" aria-pressed="false">One-shots</button>
+        <select class="sel" id="manga-genre" aria-label="Genre" style="margin:0">
+          <option value="">All genres</option><option value="Action">Action</option><option value="Adventure">Adventure</option><option value="Comedy">Comedy</option><option value="Drama">Drama</option><option value="Fantasy">Fantasy</option><option value="Horror">Horror</option><option value="Mystery">Mystery</option><option value="Romance">Romance</option><option value="Sci-Fi">Sci-Fi</option><option value="Slice of Life">Slice of Life</option><option value="Sports">Sports</option><option value="Supernatural">Supernatural</option><option value="Thriller">Thriller</option><option value="Psychological">Psychological</option><option value="Avant Garde">Avant Garde</option>
+        </select>
       </div>
       <div id="manga-grid"></div>
     </section>
@@ -114,7 +124,7 @@
     For legal free watching, see Dreamland. AniMint is not affiliated with AniList.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=20261204e4"></script>
-<script src="/assets/js/app.js?v=20261204e4"></script>
+<script src="/assets/js/ads.js?v=20261204e5"></script>
+<script src="/assets/js/app.js?v=20261204e5"></script>
 </body>
 </html>

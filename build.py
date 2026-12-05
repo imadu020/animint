@@ -71,26 +71,26 @@ def head(title, desc, path, ld=None, extra=""):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="{BASE}/og-image.png?v=20261204e4">
+<meta property="og:image" content="{BASE}/og-image.png?v=20261204e5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="{BASE}/og-image.png?v=20261204e4">
+<meta name="twitter:image" content="{BASE}/og-image.png?v=20261204e5">
 <meta name="theme-color" content="{COLOR}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261204e4">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261204e4">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261204e4">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261204e4">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261204e4">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261204e5">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261204e5">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261204e5">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261204e5">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261204e5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=20261204e4">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261204e5">
 {ld_html}{extra}</head>
 """
 
@@ -101,7 +101,7 @@ def header(current):
     return f"""<body>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.png?v=20261204e4" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes" width="96" height="96"></span>Ani<em>Mint</em></a>
+    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.png?v=20261204e5" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes" width="96" height="96"></span>Ani<em>Mint</em></a>
     <nav class="main-nav" aria-label="Main">{links}</nav>
   </div>
 </header>
@@ -223,8 +223,8 @@ def footer():
     For legal free watching, see Dreamland. AniMint is not affiliated with AniList.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=20261204e4"></script>
-<script src="/assets/js/app.js?v=20261204e4"></script>
+<script src="/assets/js/ads.js?v=20261204e5"></script>
+<script src="/assets/js/app.js?v=20261204e5"></script>
 </body>
 </html>"""
 
@@ -277,7 +277,7 @@ def home():
         <a href="/gems/">💎 Hidden gems</a>
         <a href="/quiz/">🕵️ Play the quiz</a>
       </nav>
-      <img class="hero-art" src="/assets/img/hero.jpg?v=20261204e4" width="1600" height="900"
+      <img class="hero-art" src="/assets/img/hero.jpg?v=20261204e5" width="1600" height="900"
         alt="Original AniMint key visual: anime friends on a night rooftop above a violet neon city, watching glowing countdown clocks for the next episode">
     </div>
 
@@ -392,12 +392,21 @@ def top_page():
     <section class="block">
       <h1>Top Anime Charts</h1>
       <p class="muted" style="max-width:46em">Ranked by millions of AniList fans. Switch charts to see the
-      all-time greats, what's hot while it airs, the most popular titles ever, or the most anticipated upcoming shows.</p>
+      all-time greats, what's hot while it airs, the most popular titles ever, or the most anticipated upcoming shows —
+      then split any chart by format: TV series, movies, or OVA &amp; specials. Every chart pages through the
+      whole AniList catalogue, not just a fixed top 100.</p>
       <div class="chiptabs" role="group" aria-label="Chart">
         <button data-top-btn="" aria-pressed="true">All-time top</button>
         <button data-top-btn="airing" aria-pressed="false">Top airing</button>
         <button data-top-btn="bypopularity" aria-pressed="false">Most popular</button>
+        <button data-top-btn="favorites" aria-pressed="false">Most favourited</button>
         <button data-top-btn="upcoming" aria-pressed="false">Most anticipated</button>
+      </div>
+      <div class="chiptabs" role="group" aria-label="Format">
+        <button data-top-format="" aria-pressed="true">All formats</button>
+        <button data-top-format="tv" aria-pressed="false">TV series</button>
+        <button data-top-format="movie" aria-pressed="false">Movies</button>
+        <button data-top-format="ova" aria-pressed="false">OVA &amp; specials</button>
       </div>
       <div id="top-grid"></div>
     </section>
@@ -421,6 +430,7 @@ def movies_page():
       <div class="chiptabs" role="group" aria-label="Chart">
         <button data-movie-btn="" aria-pressed="true">Highest rated</button>
         <button data-movie-btn="bypopularity" aria-pressed="false">Most popular</button>
+        <button data-movie-btn="favorite" aria-pressed="false">Most favourited</button>
       </div>
       <div id="movies-grid"></div>
     </section>
@@ -533,14 +543,18 @@ def search_page():
 <main data-page="search">
   <div class="wrap">
     <section class="block">
-      <h1 id="search-title">Search anime</h1>
+      <h1 id="search-title">Search anime &amp; manga</h1>
       {search_form()}
       <div id="search-grid"></div>
     </section>
+    <section class="block">
+      <h2 id="search-manga-title">Manga results</h2>
+      <div id="search-manga-grid"></div>
+    </section>
   </div>
 </main>"""
-    PAGES.append(page("/search/", "", "Search Anime — AniMint",
-                      "Search the whole AniList anime database by title on AniMint: scores, episodes, genres and full title pages with watch orders and official streaming links.", body))
+    PAGES.append(page("/search/", "", "Search Anime & Manga — AniMint",
+                      "Search the whole AniList database by title on AniMint: anime and manga with scores, episodes, chapters, genres and full title pages with watch orders and official watch/read links.", body))
 
 
 def anime_page():
@@ -630,6 +644,7 @@ def crumb_ld(name, path):
 
 
 def manga_page():
+    gopts = "".join(f'<option value="{n}">{n}</option>' for n in FINDER_GENRES)
     body = f"""
 <main data-page="manga">
   <div class="wrap">
@@ -637,11 +652,21 @@ def manga_page():
       <h1>Top Manga Charts</h1>
       <p class="muted" style="max-width:46em">The manga fans rate highest — the source material behind half the anime
       on this site, ranked live from AniList. Open any title for its full page: synopsis, chapters, volumes,
-      authors, characters and the reading order for its series.</p>
+      authors, characters, the reading order for its series and official reading links. Split the chart by
+      format — manga, light novels or one-shots — or narrow it to a single genre.</p>
       <div class="chiptabs" role="group" aria-label="Chart">
         <button data-manga-btn="" aria-pressed="true">All-time top</button>
         <button data-manga-btn="bypopularity" aria-pressed="false">Most popular</button>
         <button data-manga-btn="favorite" aria-pressed="false">Most favourited</button>
+      </div>
+      <div class="chiptabs" role="group" aria-label="Format">
+        <button data-manga-format="" aria-pressed="true">All formats</button>
+        <button data-manga-format="manga" aria-pressed="false">Manga</button>
+        <button data-manga-format="novel" aria-pressed="false">Light novels</button>
+        <button data-manga-format="oneshot" aria-pressed="false">One-shots</button>
+        <select class="sel" id="manga-genre" aria-label="Genre" style="margin:0">
+          <option value="">All genres</option>{gopts}
+        </select>
       </div>
       <div id="manga-grid"></div>
     </section>
@@ -673,7 +698,7 @@ def manga_title_page():
   </div>
 </main>"""
     PAGES.append(page("/manga/title/", "/manga/", "Manga Details — AniMint",
-                      "Full manga details on AniMint: synopsis, score, chapters, volumes, authors, characters, reading order and fan recommendations, live from AniList.", body))
+                      "Full manga details on AniMint: synopsis, score, chapters, volumes, authors, characters, reading order, official reading links and fan recommendations, live from AniList.", body))
 
 
 def characters_page():
@@ -716,7 +741,7 @@ def archive_page():
   <div class="wrap">
     <section class="block">
       <h1 id="archive-title">Seasonal Archive</h1>
-      <p class="muted" style="max-width:46em">Anime history, one season at a time. Pick any season back to 1980 and
+      <p class="muted" style="max-width:46em">Anime history, one season at a time. Pick any season back to 1970 and
       see what aired, what scored, and what fans still rewatch today — or use the quick jumps to land on the season
       from five, ten or twenty years ago.</p>
       <div class="chiptabs" role="group" aria-label="Quick jump">
@@ -744,8 +769,8 @@ def archive_page():
     </section>
   </div>
 </main>"""
-    PAGES.append(page("/archive/", "/season/", "Seasonal Anime Archive — Every Season Since 1980 | AniMint",
-                      "Browse the seasonal anime archive on AniMint: jump to any season back to 1980 and see what aired, what scored, and what fans still rewatch today.", body, crumb_ld("Seasonal Archive", "/archive/")))
+    PAGES.append(page("/archive/", "/season/", "Seasonal Anime Archive — Every Season Since 1970 | AniMint",
+                      "Browse the seasonal anime archive on AniMint: jump to any season back to 1970 and see what aired, what scored, and what fans still rewatch today.", body, crumb_ld("Seasonal Archive", "/archive/")))
 
 
 def gems_page():
@@ -1023,10 +1048,10 @@ def scenes_hub():
       what the moment is, where to find it, and why it still lands. Two collections to start; the argument in the
       comments of your heart is part of the fun.</p>
       <div class="guide-grid">
-        <div class="fcard"><a href="/scenes/heroic/"><img class="card-art" src="/assets/img/genre-action.jpg?v=20261204e4" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a heroic sword clash, made for AniMint"><div class="ic">⚔️</div><h3>Most Heroic Moments</h3>
+        <div class="fcard"><a href="/scenes/heroic/"><img class="card-art" src="/assets/img/genre-action.jpg?v=20261204e5" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a heroic sword clash, made for AniMint"><div class="ic">⚔️</div><h3>Most Heroic Moments</h3>
           <p>Last stands, impossible arrivals and sacrifices that redefined their series — ten scenes where a
           character becomes a legend.</p></a></div>
-        <div class="fcard"><a href="/scenes/emotional/"><img class="card-art" src="/assets/img/genre-drama.jpg?v=20261204e4" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a rainy station farewell, made for AniMint"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
+        <div class="fcard"><a href="/scenes/emotional/"><img class="card-art" src="/assets/img/genre-drama.jpg?v=20261204e5" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a rainy station farewell, made for AniMint"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
           <p>Goodbyes, letters and funerals that emptied tissue boxes worldwide — ten scenes fans still cannot
           watch with dry eyes.</p></a></div>
       </div>
@@ -1266,9 +1291,35 @@ GENRES = [
      "Slice of life is anime at its gentlest: club activities, part-time jobs, small towns and smaller worries. Fans call it 'healing anime' for a reason. Ranked by fan score, live from AniList."),
 ]
 
+# The rest of AniList's genre shelf: same page shape, no dedicated art yet.
+MORE_GENRES = [
+    (0, "horror", "Horror", "Dread, curses and things that should stay buried.",
+     "Horror anime trades cheap jump scares for slow dread: cursed villages, haunted schools, monsters wearing human faces. It is a small genre with an outsized cult following. This chart ranks horror anime by fan score, live from AniList."),
+    (0, "mecha", "Mecha", "Giant robots, heavier questions.",
+     "Mecha is where anime keeps its biggest machines and some of its biggest ideas — war, evolution, what a pilot owes the cockpit. From 1979's Gundam onward, the genre keeps reinventing itself. Ranked by fan score, live from AniList."),
+    (0, "music", "Music", "Bands, idols and the long road to the stage.",
+     "Music anime follows the practice-room grind behind the performance: school bands, idol hopefuls, classical prodigies. The concerts are animated, the calluses are real. This chart ranks music anime by fan score, live from AniList."),
+    (0, "mystery", "Mystery", "Locked rooms, unreliable witnesses, one careful detective.",
+     "Mystery anime is built on the fair-play clue: everything you need is on screen before the reveal. Detectives, cold cases and small-town secrets dominate the shelf. Ranked by fan score, live from AniList."),
+    (0, "psychological", "Psychological", "Mind games where the battlefield is the self.",
+     "Psychological anime turns inward: identity, memory, obsession and the stories people tell themselves to survive. Expect unreliable narrators and endings you will argue about. Ranked by fan score, live from AniList."),
+    (0, "sports", "Sports", "Training arcs, rivalries and one last match point.",
+     "Sports anime is shonen structure in a jersey: the underdog team, the genius rival, the tournament that takes a whole season. Even fans who skip real sport get hooked. This chart ranks sports anime by fan score, live from AniList."),
+    (0, "supernatural", "Supernatural", "Ghosts, gods and bargains with fine print.",
+     "Supernatural anime puts the unexplainable inside everyday life — a spirit at the bus stop, a god running a convenience store, a curse with paperwork. Ranked by fan score, live from AniList."),
+    (0, "thriller", "Thriller", "Cat-and-mouse stories that refuse to blink.",
+     "Thriller anime runs on tension: killers with notebooks, heists inside dreams, detectives one step behind. It overlaps mystery and psychological, but the pulse is faster here. Ranked by fan score, live from AniList."),
+    (0, "mahou-shoujo", "Mahou Shoujo", "Magical girls, real costs.",
+     "Mahou shoujo — magical girl anime — runs from sunny 90s classics to modern series that ask what the transformation really costs. Frills on the surface, some of the medium's bravest writing underneath. Ranked by fan score, live from AniList."),
+]
+
+ALL_GENRES = GENRES + MORE_GENRES
+ART_GENRE_SLUGS = {s for _, s, _, _, _ in GENRES}
+
 
 def genre_pages():
-    for gid, slug, name, tagline, blurb in GENRES:
+    glinks = " · ".join(f'<a href="/genre/{s}/">{n}</a>' for _, s, n, _, _ in ALL_GENRES)
+    for gid, slug, name, tagline, blurb in ALL_GENRES:
         ld = {
             "@context": "https://schema.org", "@type": "BreadcrumbList",
             "itemListElement": [
@@ -1276,14 +1327,21 @@ def genre_pages():
                 {"@type": "ListItem", "position": 2, "name": f"Best {name} Anime", "item": f"{BASE}/genre/{slug}/"},
             ],
         }
+        art = (f'<img class="genre-art" src="/assets/img/genre-{slug}.jpg?v=20261204e5" width="1600" height="700" loading="lazy" '
+               f'alt="Original {name} anime-style illustration, made for AniMint">') if slug in ART_GENRE_SLUGS else ""
         body = f"""
 <main data-page="genre" data-genre-name="{name}">
   <div class="wrap">
     <section class="block">
       <h1>Best {name} Anime</h1>
       <p class="muted" style="max-width:46em">{esc(tagline)}</p>
-      <img class="genre-art" src="/assets/img/genre-{slug}.jpg?v=20261204e4" width="1600" height="700" loading="lazy"
-        alt="Original {name} anime-style illustration, made for AniMint">
+      {art}
+      <div class="chiptabs" role="group" aria-label="Format">
+        <button data-genre-format="" aria-pressed="true">All formats</button>
+        <button data-genre-format="tv" aria-pressed="false">TV series</button>
+        <button data-genre-format="movie" aria-pressed="false">Movies</button>
+        <button data-genre-format="ova" aria-pressed="false">OVA &amp; specials</button>
+      </div>
       <div id="genre-grid"></div>
     </section>
     {adslot("page-bottom")}
@@ -1293,6 +1351,8 @@ def genre_pages():
       <p>Want the chart to bend to your taste instead? Combine {name} with up to two more genres in the
       <a href="/finder/">Recommendation Finder</a>, or check what {name} fans are watching this week on the
       <a href="/season/">seasonal chart</a>.</p>
+      <h2>Browse other genres</h2>
+      <p>{glinks}</p>
     </section>
   </div>
 </main>"""
@@ -1350,8 +1410,9 @@ def guides_index():
     <section class="block">
       <h2>Browse by genre</h2>
       <div class="guide-grid">
-        {''.join(f'<div class="fcard"><a href="/genre/{s}/"><img class="card-art" src="/assets/img/genre-{s}.jpg?v=20261204e4" width="1600" height="700" loading="lazy" alt="Original {n} anime-style illustration, made for AniMint"><h3>Best {n} Anime</h3><p>{esc(t)}</p></a></div>' for _, s, n, t, _ in GENRES)}
+        {''.join(f'<div class="fcard"><a href="/genre/{s}/"><img class="card-art" src="/assets/img/genre-{s}.jpg?v=20261204e5" width="1600" height="700" loading="lazy" alt="Original {n} anime-style illustration, made for AniMint"><h3>Best {n} Anime</h3><p>{esc(t)}</p></a></div>' for _, s, n, t, _ in GENRES)}
       </div>
+      <p>More genres: {''.join(f'<a href="/genre/{s}/">Best {n} Anime</a> · ' for _, s, n, _, _ in MORE_GENRES)[:-3]}</p>
     </section>
   </div>
 </main>"""
@@ -1647,7 +1708,7 @@ def about_page():
       season — without accounts, clutter or piracy. It brings together the things fans actually look up every week:
       the seasonal chart, the weekly airing schedule with episode countdowns, all-time top charts, franchise watch
       orders, a recommendation finder and a just-for-fun quiz. It also charts the top manga, profiles the most-loved
-      characters with their voice actors and appearances, keeps a seasonal archive back to 1980, and digs up
+      characters with their voice actors and appearances, keeps a seasonal archive back to 1970, and digs up
       hidden-gem anime that scored highly with almost nobody watching. It now also tracks what is trending
       this week and next season's most anticipated shows, and lets you keep a personal watchlist with no
       sign-up at all — your list is stored only in your own browser. It also keeps the legendary-scenes lists
@@ -1708,7 +1769,7 @@ def not_found():
 <main>
   <div class="wrap">
     <section class="block" style="text-align:center;padding:70px 0">
-      <img class="mascot-404" src="/assets/img/mascot.png?v=20261204e4" width="512" height="512" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes">
+      <img class="mascot-404" src="/assets/img/mascot.png?v=20261204e5" width="512" height="512" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes">
       <h1>Lost in another world?</h1>
       <p class="muted">This page got isekai'd. Let's get you back.</p>
       <p><a class="btn" href="/">Go to the homepage</a></p>
@@ -1742,7 +1803,7 @@ def static_files():
             "/trending/", "/mylist/",
             "/guides/", "/guides/anime-seasons-explained/", "/guides/watch-order-explained/", "/guides/new-to-anime/",
             "/guides/anime-movies-vs-series/", "/guides/understanding-ratings-scores/",
-            "/about/", "/privacy/"] + [f"/genre/{s}/" for _, s, _, _, _ in GENRES]
+            "/about/", "/privacy/"] + [f"/genre/{s}/" for _, s, _, _, _ in ALL_GENRES]
     items = "".join(
         f"  <url><loc>{BASE}{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls)
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
