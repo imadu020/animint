@@ -32,11 +32,13 @@ NAV = [
 
 SISTERS = [
     ("Dreamland", "#FF6A00", "https://dreamlandhd.pages.dev",
-     "Watch free legal classics and public-domain anime"),
+     "Free legal movies and anime to watch and read about"),
+    ("Anime Watch-Order Wire", "#4527A0", "https://anime-watch-order-wire.pages.dev",
+     "Long anime in the right order: watch orders and filler skips"),
+    ("Dreamland Audio", "#FF6A00", "https://dreamland-audio.pages.dev",
+     "Free public-domain audiobooks with chapter players"),
     ("Playpocket", "#FF1744", "https://playpocket.pages.dev",
      "200 free browser games, no downloads"),
-    ("WebMint", "#25FB8E", "https://webmintpk.pages.dev",
-     "Every free tool and website in one hub"),
 ]
 
 LOGO_SVG = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
@@ -112,13 +114,13 @@ def adslot(slot):
 
 def footer():
     cards = "".join(
-        f'<a class="sister-card" style="--sc:{c}" href="{u}" target="_blank" rel="noopener">'
+        f'<a class="sister-card" style="--sc:{c}" href="{u}">'
         f'<span><strong>{n}</strong><span class="d">{d}</span></span></a>'
         for n, c, u, d in SISTERS)
     return f"""
 <footer class="site">
   <div class="wrap">
-    <h2>More from the same maker</h2>
+    <h2>Related sites</h2>
     <div class="sisters">{cards}</div>
     <div class="foot-links">
       <a href="/about/">About AniMint</a>
