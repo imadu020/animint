@@ -670,6 +670,14 @@ def manga_page():
       </div>
       <div id="manga-grid"></div>
     </section>
+    <section class="block">
+      <h2>✦ Dreamland Originals — a manga our own team made</h2>
+      <p class="muted" style="max-width:46em">AniMint charts everyone else's manga — but our sister site Dreamland now
+      publishes an original of its own. <b>Cindervow</b> is a dark-fantasy manga: three hundred years after the sun died,
+      a scavenger boy finds its last living ember, and the ember chooses him. Chapter 1 is free to read in full,
+      in a mobile scroll reader.</p>
+      <p><a href="https://dreamlandhd.pages.dev/originals/cindervow/"><b>Read Cindervow free on Dreamland →</b></a></p>
+    </section>
     {adslot("page-bottom")}
     <section class="block article">
       <h2>Why read the manga?</h2>
