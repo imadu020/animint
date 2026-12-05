@@ -273,3 +273,9 @@ body{background:
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 @media (max-width:640px){.hero h1{font-size:2.15rem}.banner-hero img{height:130px}}
 @media (prefers-reduced-motion:reduce){.acard,.fcard,.acard .poster img{transition:none}}
+
+.fleet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:12px}
+.fleet-group h3{color:var(--violet);font-size:.95rem;margin:0 0 6px}
+.fleet-group ul{list-style:none;margin:0;padding:0}
+.fleet-group li{margin:5px 0;font-size:.9rem;color:var(--muted)}
+.fleet-group li a{color:var(--ink)}
