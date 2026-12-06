@@ -146,6 +146,7 @@ FLEET = [
         ("ToonMint", "https://toonmint.pages.dev", "Cartoon & animation maker"),
         ("PhotoMint", "https://photomint.pages.dev", "Photo editor & ID photos"),
         ("GuestMint", "https://guestmint.pages.dev", "Record podcast guests remotely"),
+        ("ClipMint", "https://clipmint-580.pages.dev", "Shorts clipping & captions service"),
     ]),
     ("Money & Pakistan Tools", [
         ("PakCalc", "https://pakcalc.pages.dev", "Pakistan income tax calculator"),
