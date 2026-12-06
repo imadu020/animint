@@ -1,10 +1,20 @@
-/* AniMint — live anime data from the AniList API (GraphQL, free, no key).
+/* AniMint — anime data from the AniList API (GraphQL, free, no key), with a
+   baked snapshot underneath every chart.
    Migrated from Jikan/MyAnimeList on 4 Dec 2026: api.jikan.moe is
    unreachable from Pakistan (connection timeouts), while AniList answers.
    AniList asks clients to stay under ~30 requests/minute when degraded, so
    every request goes through a queue (>=1.25s apart), homepage sections are
    batched into a single GraphQL POST, and results are cached in
-   sessionStorage for 30 minutes. Data credit: AniList.
+   sessionStorage for 30 minutes.
+   SNAPSHOT (6 Dec 2026): AniList also blocks datacenter IPs and sometimes
+   rate-limits visitors, which left charts showing the "database is busy"
+   state. So fetch_data.py now bakes AniList-shaped chart payloads from
+   Kitsu (a reachable mirror of the same catalogue, carrying the AniList +
+   MAL id mappings) into /assets/data/*.json at build time. Chart pages
+   render the snapshot instantly via chartLoad() below, then refresh from
+   live AniList in the background; live data replaces the snapshot only
+   when it actually arrives, and a failed live call never blanks a page
+   that has a snapshot. Data credit: AniList (live) + Kitsu (snapshot).
    Media are keyed by their MyAnimeList id (AniList's idMal) so links and
    poster slots across the site keep one stable id space. */
 (function () {
@@ -71,6 +81,45 @@
       });
       pump();
     });
+  }
+
+  /* ---------- baked snapshot layer ----------
+     bakedJson(url) fetches one static snapshot file (same origin, so it
+     cannot be blocked by the API's IP rules) and caches the promise.
+     chartLoad({url, live, render, fail, once}) is the chart loader
+     contract: render(d, isBaked) fires with the snapshot first and again
+     with live data when AniList answers; fail() fires ONLY when neither
+     source produced data, so the honest error state survives for views
+     with no snapshot. With once:true (paginated appends) only the first
+     successful source renders, so a late refresh can't duplicate cards. */
+  var bakedCache = {};
+  function bakedJson(url) {
+    if (!url) return Promise.resolve(null);
+    if (!bakedCache[url]) {
+      bakedCache[url] = fetch(url, { headers: { "Accept": "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    return bakedCache[url];
+  }
+  function chartLoad(opts) {
+    var rendered = false, liveFailed = false, bakedFailed = !opts.url, failed = false;
+    function doRender(d, isBaked) {
+      if (opts.once && rendered) return;
+      rendered = true;
+      opts.render(d, isBaked);
+    }
+    function maybeFail() {
+      if (!failed && !rendered && liveFailed && bakedFailed) { failed = true; opts.fail(); }
+    }
+    if (opts.url) {
+      bakedJson(opts.url).then(function (d) {
+        if (d) doRender(d, true);
+        else { bakedFailed = true; maybeFail(); }
+      });
+    }
+    opts.live().then(function (d) { doRender(d, false); },
+                     function () { liveFailed = true; maybeFail(); });
   }
 
   /* ---------- GraphQL field sets ---------- */
@@ -439,57 +488,81 @@
       " chars: Page(page: 1, perPage: 25) { characters(sort: [FAVOURITES_DESC]) { " + CHAR + " } }" +
       " trendingChart: Page(page: 1, perPage: 12) { media(type: ANIME, isAdult: false, sort: [TRENDING_DESC]) { " + CARD + " } }" +
       " }";
+    /* Renders whichever sections the payload carries. The baked snapshot
+       (home.json) carries the three charts; today's airing list and the
+       character of the day exist only in the live payload, so those two
+       sections render when AniList answers and degrade on their own. */
+    function renderHome(d) {
+      /* season chart */
+      var season = ((d.seasonChart && d.seasonChart.media) || [])
+        .map(function (m) { return normMedia(m); })
+        .filter(function (a) { return a.format !== "CM" && a.format !== "PV"; }).slice(0, 18);
+      if (season.length) fillGrid(seasonBox, season);
+      /* trending now */
+      if (trendBox && d.trendingChart) fillGrid(trendBox, ((d.trendingChart && d.trendingChart.media) || []).map(function (m) { return normMedia(m); }), true);
+      /* top chart */
+      if (d.topChart) fillGrid(topBox, ((d.topChart && d.topChart.media) || []).map(function (m) { return normMedia(m); }), true);
+      /* airing today: one row per show (earliest episode), most-followed first */
+      if (d.today) {
+        var seen = {}, entries = [];
+        ((d.today && d.today.airingSchedules) || []).forEach(function (e) {
+          if (!e.media || seen[e.media.id]) return;
+          seen[e.media.id] = 1;
+          entries.push({ episode: e.episode, airingAt: e.airingAt, media: normMedia(e.media) });
+        });
+        entries = entries.filter(function (e) { return e.media.score; })
+          .sort(function (x, y) { return (y.media.members || 0) - (x.media.members || 0); }).slice(0, 6);
+        todayBox.innerHTML = "";
+        if (!entries.length) {
+          todayBox.appendChild(h("div", "state", "No scored shows on today's schedule — see the full week on the Schedule page."));
+        } else {
+          entries.forEach(function (e) { todayBox.appendChild(schedRow(e, true)); });
+        }
+      }
+      /* character of the day */
+      if (d.chars) {
+        var list = ((d.chars && d.chars.characters) || []).map(normChar);
+        if (!list.length) { cotdBox.style.display = "none"; return; }
+        cotdBox.style.display = "";
+        var now = new Date();
+        var start = new Date(now.getFullYear(), 0, 0);
+        var doy = Math.floor((now - start) / 86400000);
+        var c = list[doy % list.length];
+        cotdBox.innerHTML = "";
+        cotdBox.appendChild(img(charImgOf(c), c.name + " portrait"));
+        var who = h("div", "who");
+        who.appendChild(h("div", "count-chip", "Character of the day"));
+        who.appendChild(h("h3", null, c.name));
+        if (c.name_kanji) who.appendChild(h("p", "muted", c.name_kanji));
+        if (c.favorites) who.appendChild(h("p", null, "★ " + c.favorites.toLocaleString() + " fans on AniList call this character a favourite."));
+        if (c.about) who.appendChild(h("p", "muted small", c.about.replace(/\s+/g, " ").slice(0, 260) + "…"));
+        var a = h("a", "btn ghost", "Meet this character"); a.href = "/character/?id=" + c.mal_id;
+        who.appendChild(a);
+        cotdBox.appendChild(who);
+      }
+    }
     function loadHome() {
       skeleton(seasonBox, 12); skeleton(todayBox, 6); skeleton(topBox, 12); if (trendBox) skeleton(trendBox, 6);
       var cur = seasonOf(new Date());
       var win = jstDayWindow(null);
+      var gotBaked = false, gotLive = false;
+      bakedJson("/assets/data/home.json").then(function (d) {
+        if (d && !gotLive) { gotBaked = true; renderHome(d); }
+      });
       anilist("home:" + cur.season + ":" + cur.year + ":" + win.start, HOME_Q,
         { season: cur.season, year: cur.year, start: win.start, end: win.end }).then(function (d) {
-          /* season chart */
-          var season = ((d.seasonChart && d.seasonChart.media) || [])
-            .map(function (m) { return normMedia(m); })
-            .filter(function (a) { return a.format !== "CM" && a.format !== "PV"; }).slice(0, 18);
-          fillGrid(seasonBox, season);
-          /* trending now */
-          if (trendBox) fillGrid(trendBox, ((d.trendingChart && d.trendingChart.media) || []).map(function (m) { return normMedia(m); }), true);
-          /* top chart */
-          fillGrid(topBox, ((d.topChart && d.topChart.media) || []).map(function (m) { return normMedia(m); }), true);
-          /* airing today: one row per show (earliest episode), most-followed first */
-          var seen = {}, entries = [];
-          ((d.today && d.today.airingSchedules) || []).forEach(function (e) {
-            if (!e.media || seen[e.media.id]) return;
-            seen[e.media.id] = 1;
-            entries.push({ episode: e.episode, airingAt: e.airingAt, media: normMedia(e.media) });
-          });
-          entries = entries.filter(function (e) { return e.media.score; })
-            .sort(function (x, y) { return (y.media.members || 0) - (x.media.members || 0); }).slice(0, 6);
-          todayBox.innerHTML = "";
-          if (!entries.length) {
-            todayBox.appendChild(h("div", "state", "No scored shows on today's schedule — see the full week on the Schedule page."));
-          } else {
-            entries.forEach(function (e) { todayBox.appendChild(schedRow(e, true)); });
-          }
-          /* character of the day */
-          var list = ((d.chars && d.chars.characters) || []).map(normChar);
-          if (!list.length) { cotdBox.style.display = "none"; return; }
-          var now = new Date();
-          var start = new Date(now.getFullYear(), 0, 0);
-          var doy = Math.floor((now - start) / 86400000);
-          var c = list[doy % list.length];
-          cotdBox.innerHTML = "";
-          cotdBox.appendChild(img(charImgOf(c), c.name + " portrait"));
-          var who = h("div", "who");
-          who.appendChild(h("div", "count-chip", "Character of the day"));
-          who.appendChild(h("h3", null, c.name));
-          if (c.name_kanji) who.appendChild(h("p", "muted", c.name_kanji));
-          if (c.favorites) who.appendChild(h("p", null, "★ " + c.favorites.toLocaleString() + " fans on AniList call this character a favourite."));
-          if (c.about) who.appendChild(h("p", "muted small", c.about.replace(/\s+/g, " ").slice(0, 260) + "…"));
-          var a = h("a", "btn ghost", "Meet this character"); a.href = "/character/?id=" + c.mal_id;
-          who.appendChild(a);
-          cotdBox.appendChild(who);
+          gotLive = true; renderHome(d);
         }).catch(function () {
-          errorState(seasonBox, loadHome); errorState(todayBox, loadHome); errorState(topBox, loadHome);
-          cotdBox.style.display = "none";
+          if (!gotBaked) {
+            errorState(seasonBox, loadHome); errorState(todayBox, loadHome); errorState(topBox, loadHome);
+            cotdBox.style.display = "none";
+          } else {
+            /* snapshot carried the charts; only the live-only sections
+               degrade, and they do it quietly */
+            todayBox.innerHTML = "";
+            todayBox.appendChild(h("div", "state", "Today's airing list needs the live database — see the full week on the Schedule page."));
+            cotdBox.style.display = "none";
+          }
         });
     }
     loadHome();
@@ -524,11 +597,20 @@
     yearSel.addEventListener("change", function () { cur.year = parseInt(yearSel.value, 10); load(true); });
     var SEASON_Q = "query ($page: Int, $season: MediaSeason, $year: Int) { Page(page: $page, perPage: 24) { pageInfo { hasNextPage } " +
       "media(season: $season, seasonYear: $year, type: ANIME, isAdult: false, sort: [POPULARITY_DESC]) { " + CARD + " } } }";
+    var seasonGen = 0;
     function load(reset) {
       if (reset) { pageNo = 1; skeleton(box, 12); }
+      var gen = ++seasonGen, pgNo = pageNo;
       title.textContent = cur.season[0].toUpperCase() + cur.season.slice(1) + " " + cur.year;
-      anilist("season:" + cur.year + ":" + cur.season + ":" + pageNo, SEASON_Q,
-        { page: pageNo, season: cur.season.toUpperCase(), year: cur.year }).then(function (d) {
+      chartLoad({
+        url: "/assets/data/season-" + cur.season + "-" + cur.year + "-p" + pgNo + ".json",
+        once: !reset,
+        live: function () {
+          return anilist("season:" + cur.year + ":" + cur.season + ":" + pgNo, SEASON_Q,
+            { page: pgNo, season: cur.season.toUpperCase(), year: cur.year });
+        },
+        render: function (d) {
+          if (gen !== seasonGen) return;
           var pg = d.Page || {};
           var list = (pg.media || []).map(function (m) { return normMedia(m); })
             .filter(function (a) { return a.format !== "CM" && a.format !== "PV"; });
@@ -536,12 +618,15 @@
           else {
             var old = box.querySelector(".btn"); if (old) old.remove();
             var g = box.querySelector(".grid");
+            if (!g) { fillGrid(box, list); return; }
             list.forEach(function (a) { g.appendChild(card(a)); });
           }
           if (pg.pageInfo && pg.pageInfo.hasNextPage) {
             loadMoreBtn(box, function (btn) { pageNo++; load(false); btn.remove(); });
           }
-        }).catch(function () { if (reset) errorState(box, function () { load(true); }); });
+        },
+        fail: function () { if (gen === seasonGen && reset) errorState(box, function () { load(true); }); }
+      });
     }
     load(true);
   }
@@ -568,26 +653,38 @@
     });
     var TOP_Q = "query ($page: Int, $sort: [MediaSort], $status: [MediaStatus], $formats: [MediaFormat]) { Page(page: $page, perPage: 25) { pageInfo { hasNextPage } " +
       "media(type: ANIME, isAdult: false, sort: $sort, status_in: $status, format_in: $formats) { " + CARD + " } } }";
+    var topGen = 0;
     function loadTopPage(reset) {
-      if (reset) skeleton(tbox, 12);
+      if (reset) { skeleton(tbox, 12); }
+      var gen = ++topGen, pgNo = tpage;
       var sort = ["SCORE_DESC"], status = null;
       if (filter === "airing") { sort = ["SCORE_DESC"]; status = ["RELEASING"]; }
       else if (filter === "bypopularity") { sort = ["POPULARITY_DESC"]; }
       else if (filter === "favorites") { sort = ["FAVOURITES_DESC"]; }
       else if (filter === "upcoming") { sort = ["POPULARITY_DESC"]; status = ["NOT_YET_RELEASED"]; }
-      anilist("top:" + filter + ":" + tformat + ":" + tpage, TOP_Q,
-        { page: tpage, sort: sort, status: status, formats: formatBucket(tformat) }).then(function (d) {
-        var pg = d.Page || {};
-        var list = (pg.media || []).map(function (m) { return normMedia(m); });
-        if (reset) fillGrid(tbox, list, true);
-        else {
-          var g = tbox.querySelector(".grid");
-          list.forEach(function (a, i) { g.appendChild(card(a, (tpage - 1) * 25 + i + 1)); });
-        }
-        if (pg.pageInfo && pg.pageInfo.hasNextPage) {
-          loadMoreBtn(tbox, function (btn) { tpage++; loadTopPage(false); btn.remove(); });
-        }
-      }).catch(function () { if (reset) errorState(tbox, function () { loadTopPage(true); }); });
+      chartLoad({
+        url: "/assets/data/top-" + (filter || "rated") + "-" + (tformat || "all") + "-p" + pgNo + ".json",
+        once: !reset,
+        live: function () {
+          return anilist("top:" + filter + ":" + tformat + ":" + pgNo, TOP_Q,
+            { page: pgNo, sort: sort, status: status, formats: formatBucket(tformat) });
+        },
+        render: function (d) {
+          if (gen !== topGen) return;
+          var pg = d.Page || {};
+          var list = (pg.media || []).map(function (m) { return normMedia(m); });
+          if (reset) fillGrid(tbox, list, true);
+          else {
+            var g = tbox.querySelector(".grid");
+            if (!g) { fillGrid(tbox, list, true); return; }
+            list.forEach(function (a, i) { g.appendChild(card(a, (pgNo - 1) * 25 + i + 1)); });
+          }
+          if (pg.pageInfo && pg.pageInfo.hasNextPage) {
+            loadMoreBtn(tbox, function (btn) { tpage++; loadTopPage(false); btn.remove(); });
+          }
+        },
+        fail: function () { if (gen === topGen && reset) errorState(tbox, function () { loadTopPage(true); }); }
+      });
     }
     loadTopPage(true);
   }
@@ -606,23 +703,35 @@
     });
     var MOV_Q = "query ($page: Int, $sort: [MediaSort]) { Page(page: $page, perPage: 25) { pageInfo { hasNextPage } " +
       "media(type: ANIME, isAdult: false, format: MOVIE, sort: $sort) { " + CARD + " } } }";
+    var moviesGen = 0;
     function loadMoviePage(reset) {
       if (reset) skeleton(mbox, 12);
+      var gen = ++moviesGen, pgNo = mpage;
       var sort = ["SCORE_DESC"];
       if (mfilter === "bypopularity") sort = ["POPULARITY_DESC"];
       else if (mfilter === "favorite") sort = ["FAVOURITES_DESC"];
-      anilist("movies:" + mfilter + ":" + mpage, MOV_Q, { page: mpage, sort: sort }).then(function (d) {
-        var pg = d.Page || {};
-        var list = (pg.media || []).map(function (m) { return normMedia(m); });
-        if (reset) fillGrid(mbox, list, true);
-        else {
-          var g = mbox.querySelector(".grid");
-          list.forEach(function (a, i) { g.appendChild(card(a, (mpage - 1) * 25 + i + 1)); });
-        }
-        if (pg.pageInfo && pg.pageInfo.hasNextPage) {
-          loadMoreBtn(mbox, function (btn) { mpage++; loadMoviePage(false); btn.remove(); });
-        }
-      }).catch(function () { if (reset) errorState(mbox, function () { loadMoviePage(true); }); });
+      chartLoad({
+        url: "/assets/data/movies-" + (mfilter || "rated") + "-p" + pgNo + ".json",
+        once: !reset,
+        live: function () {
+          return anilist("movies:" + mfilter + ":" + pgNo, MOV_Q, { page: pgNo, sort: sort });
+        },
+        render: function (d) {
+          if (gen !== moviesGen) return;
+          var pg = d.Page || {};
+          var list = (pg.media || []).map(function (m) { return normMedia(m); });
+          if (reset) fillGrid(mbox, list, true);
+          else {
+            var g = mbox.querySelector(".grid");
+            if (!g) { fillGrid(mbox, list, true); return; }
+            list.forEach(function (a, i) { g.appendChild(card(a, (pgNo - 1) * 25 + i + 1)); });
+          }
+          if (pg.pageInfo && pg.pageInfo.hasNextPage) {
+            loadMoreBtn(mbox, function (btn) { mpage++; loadMoviePage(false); btn.remove(); });
+          }
+        },
+        fail: function () { if (gen === moviesGen && reset) errorState(mbox, function () { loadMoviePage(true); }); }
+      });
     }
     loadMoviePage(true);
   }
@@ -705,22 +814,35 @@
     });
     var GENRE_Q = "query ($page: Int, $genre: String, $formats: [MediaFormat]) { Page(page: $page, perPage: 24) { pageInfo { hasNextPage } " +
       "media(type: ANIME, isAdult: false, genre_in: $genre, format_in: $formats, sort: [SCORE_DESC]) { " + CARD + " } } }";
+    var genreGen = 0;
     function loadGenre(reset) {
       if (reset) { gpg = 1; skeleton(gbox, 12); }
-      anilist("genre:" + gname + ":" + gformat + ":" + gpg, GENRE_Q,
-        { page: gpg, genre: gname, formats: formatBucket(gformat) }).then(function (d) {
+      var gen = ++genreGen, pgNo = gpg;
+      var gslug = (gname || "").toLowerCase().replace(/\s+/g, "-");
+      chartLoad({
+        url: "/assets/data/genre-" + gslug + "-" + (gformat || "all") + "-p" + pgNo + ".json",
+        once: !reset,
+        live: function () {
+          return anilist("genre:" + gname + ":" + gformat + ":" + pgNo, GENRE_Q,
+            { page: pgNo, genre: gname, formats: formatBucket(gformat) });
+        },
+        render: function (d) {
+          if (gen !== genreGen) return;
           var p = d.Page || {};
           var list = (p.media || []).map(function (m) { return normMedia(m); })
             .filter(function (a) { return a.format !== "CM" && a.format !== "PV"; });
           if (reset) fillGrid(gbox, list);
           else {
             var g = gbox.querySelector(".grid");
+            if (!g) { fillGrid(gbox, list); return; }
             list.forEach(function (a) { g.appendChild(card(a)); });
           }
           if (p.pageInfo && p.pageInfo.hasNextPage) {
             loadMoreBtn(gbox, function (btn) { gpg++; loadGenre(false); btn.remove(); });
           }
-        }).catch(function () { if (reset) errorState(gbox, function () { loadGenre(true); }); });
+        },
+        fail: function () { if (gen === genreGen && reset) errorState(gbox, function () { loadGenre(true); }); }
+      });
     }
     loadGenre(true);
   }
@@ -770,19 +892,215 @@
     var trBox = document.getElementById("trend-grid");
     var anBox = document.getElementById("anticip-grid");
     skeleton(trBox, 12); if (anBox) skeleton(anBox, 6);
-    anilist("trending:now",
-      "query { Page(page: 1, perPage: 24) { media(type: ANIME, isAdult: false, sort: [TRENDING_DESC]) { " + CARD + " } } }",
-      {}).then(function (d) {
+    chartLoad({
+      url: "/assets/data/trending-now.json",
+      live: function () {
+        return anilist("trending:now",
+          "query { Page(page: 1, perPage: 24) { media(type: ANIME, isAdult: false, sort: [TRENDING_DESC]) { " + CARD + " } } }",
+          {});
+      },
+      render: function (d) {
         fillGrid(trBox, ((d.Page && d.Page.media) || []).map(function (m) { return normMedia(m); }), true);
-      }).catch(function () { errorState(trBox, function () { location.reload(); }); });
+      },
+      fail: function () { errorState(trBox, function () { location.reload(); }); }
+    });
     var SEASON_ENUM2 = ["WINTER", "SPRING", "SUMMER", "FALL"];
     var nd = new Date(); nd.setMonth(nd.getMonth() + 3);
     var nSeason = SEASON_ENUM2[Math.floor(nd.getMonth() / 3)], nYear = nd.getFullYear();
-    anilist("trending:next:" + nSeason + ":" + nYear,
-      "query ($season: MediaSeason, $year: Int) { Page(page: 1, perPage: 12) { media(season: $season, seasonYear: $year, type: ANIME, isAdult: false, status: NOT_YET_RELEASED, sort: [POPULARITY_DESC]) { " + CARD + " } } }",
-      { season: nSeason, year: nYear }).then(function (d) {
-        if (anBox) fillGrid(anBox, ((d.Page && d.Page.media) || []).map(function (m) { return normMedia(m); }), true);
-      }).catch(function () { if (anBox) errorState(anBox, function () { location.reload(); }); });
+    if (anBox) chartLoad({
+      url: "/assets/data/trending-next.json",
+      live: function () {
+        return anilist("trending:next:" + nSeason + ":" + nYear,
+          "query ($season: MediaSeason, $year: Int) { Page(page: 1, perPage: 12) { media(season: $season, seasonYear: $year, type: ANIME, isAdult: false, status: NOT_YET_RELEASED, sort: [POPULARITY_DESC]) { " + CARD + " } } }",
+          { season: nSeason, year: nYear });
+      },
+      render: function (d) {
+        fillGrid(anBox, ((d.Page && d.Page.media) || []).map(function (m) { return normMedia(m); }), true);
+      },
+      fail: function () { errorState(anBox, function () { location.reload(); }); }
+    });
+  }
+
+  /* ================= UPCOMING =================
+     Not-yet-released anime & manga with honest release timing. The baked
+     snapshot (upcoming.json, built from Kitsu) renders first; live AniList
+     data replaces it when it answers. A ticking countdown exists ONLY for
+     a title with a full announced date. Season/year announcements show
+     their window plus "exact date not announced yet" and no countdown —
+     no title is ever given a date the source didn't announce. */
+  if (page === "upcoming") {
+    var uaBox = document.getElementById("upcoming-anime");
+    var umBox = document.getElementById("upcoming-manga");
+    var updBox = document.getElementById("upcoming-updated");
+    var MONTHS_FULL = ["January", "February", "March", "April", "May", "June", "July",
+      "August", "September", "October", "November", "December"];
+    function dateEpoch(rel) { /* start of the release day in Japan */
+      return Math.floor((Date.UTC(rel.y, rel.m - 1, rel.d) - 9 * 3600 * 1000) / 1000);
+    }
+    function relOfRaw(m) {
+      var sd = m.startDate || {};
+      if (sd.year && sd.month && sd.day) return { kind: "date", y: sd.year, m: sd.month, d: sd.day };
+      if (m.season && m.seasonYear) {
+        return { kind: "window", label: m.season[0].toUpperCase() + m.season.slice(1).toLowerCase() + " " + m.seasonYear };
+      }
+      if (sd.year && sd.month) return { kind: "window", label: MONTHS_FULL[sd.month - 1] + " " + sd.year };
+      if (sd.year) return { kind: "window", label: String(sd.year) };
+      return { kind: "announced" };
+    }
+    function winKey(label) {
+      var year = 9999, idx = 13;
+      var ym = /(\d{4})/.exec(label || "");
+      if (ym) year = parseInt(ym[1], 10);
+      var low = (label || "").toLowerCase();
+      if (low.indexOf("winter") >= 0) idx = 1;
+      else if (low.indexOf("spring") >= 0) idx = 4;
+      else if (low.indexOf("summer") >= 0) idx = 7;
+      else if (low.indexOf("fall") >= 0 || low.indexOf("autumn") >= 0) idx = 10;
+      else for (var i = 0; i < 12; i++) {
+        if (low.indexOf(MONTHS_FULL[i].toLowerCase()) >= 0) { idx = i + 1; break; }
+      }
+      return [year, idx];
+    }
+    function upCmp(x, y) {
+      var rx = x._rel.kind === "date" ? 0 : x._rel.kind === "window" ? 1 : 2;
+      var ry = y._rel.kind === "date" ? 0 : y._rel.kind === "window" ? 1 : 2;
+      if (rx !== ry) return rx - ry;
+      if (rx === 0) return (x._epoch - y._epoch) || ((y.members || 0) - (x.members || 0));
+      if (rx === 1) {
+        var kx = winKey(x._rel.label), ky = winKey(y._rel.label);
+        if (kx[0] !== ky[0]) return kx[0] - ky[0];
+        if (kx[1] !== ky[1]) return kx[1] - ky[1];
+      }
+      return (y.members || 0) - (x.members || 0);
+    }
+    function fmtUp(ms) {
+      var s = Math.max(0, Math.floor(ms / 1000));
+      var d = Math.floor(s / 86400), hh = Math.floor((s % 86400) / 3600),
+          mm = Math.floor((s % 3600) / 60), ss = s % 60;
+      if (d > 0) return d + "d " + hh + "h " + mm + "m";
+      if (hh > 0) return hh + "h " + mm + "m " + ss + "s";
+      return mm + "m " + ss + "s";
+    }
+    function startUpTicker() {
+      function tick() {
+        document.querySelectorAll("[data-cd-date]").forEach(function (n) {
+          var at = parseInt(n.getAttribute("data-cd-date"), 10);
+          if (isNaN(at)) return;
+          var diff = at * 1000 - Date.now();
+          var v = diff > 0 ? fmtUp(diff) : "Out now";
+          if (n.textContent !== v) n.textContent = v;
+        });
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+    function upCard(a, manga) {
+      var c = h("article", "acard");
+      var link = h("a");
+      link.href = manga ? "/manga/title/?id=" + a.mal_id : "/anime/?id=" + a.mal_id;
+      var p = h("div", "poster");
+      p.appendChild(img(posterOf(a), titleOf(a) + " poster"));
+      if (a.score) p.appendChild(h("span", "score", "★ " + a.score.toFixed(2)));
+      link.appendChild(p);
+      var body = h("div", "body");
+      body.appendChild(h("div", "t", titleOf(a)));
+      var meta = [];
+      if (a.type) meta.push(a.type);
+      if (a.members) meta.push(compactNum(a.members) + " waiting");
+      body.appendChild(h("div", "meta", meta.join(" · ")));
+      var rel = a._rel || { kind: "announced" };
+      var relBox = h("div", "up-rel");
+      if (rel.kind === "date") {
+        var dstr = new Date(Date.UTC(rel.y, rel.m - 1, rel.d)).toLocaleDateString("en-GB",
+          { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+        relBox.appendChild(h("div", "up-date", "📅 " + dstr));
+        var cd = h("div", "up-cd");
+        if (a._epoch * 1000 > Date.now()) {
+          cd.setAttribute("data-cd-date", String(a._epoch));
+          cd.textContent = fmtUp(a._epoch * 1000 - Date.now());
+        } else cd.textContent = "Out now";
+        relBox.appendChild(cd);
+      } else if (rel.kind === "window") {
+        relBox.appendChild(h("div", "up-date", "📅 " + rel.label));
+        relBox.appendChild(h("div", "up-note", "Exact date not announced yet"));
+      } else {
+        relBox.appendChild(h("div", "up-date", "📅 Announced"));
+        relBox.appendChild(h("div", "up-note", "Exact date not announced yet"));
+      }
+      body.appendChild(relBox);
+      var tags = h("div", "tags");
+      (a.genres || []).slice(0, 3).forEach(function (g) { tags.appendChild(h("span", "tag", g.name)); });
+      body.appendChild(tags);
+      link.appendChild(body);
+      c.appendChild(link);
+      return c;
+    }
+    function prepList(list, manga) {
+      var items = (list || []).map(function (m) {
+        var n = normMedia(m, manga);
+        n._rel = m.release || relOfRaw(m);
+        n._epoch = n._rel.kind === "date" ? dateEpoch(n._rel) : null;
+        return n;
+      }).filter(function (a) { return !!a.title; });
+      items.sort(upCmp);
+      return items;
+    }
+    function renderUpcoming(data) {
+      function fill(box, list, manga) {
+        if (!box) return;
+        box.innerHTML = "";
+        if (!list.length) {
+          box.appendChild(h("div", "state", "No upcoming titles in the data right now — check back soon."));
+          return;
+        }
+        var g = h("div", "grid");
+        list.forEach(function (a) { g.appendChild(upCard(a, manga)); });
+        box.appendChild(g);
+      }
+      fill(uaBox, prepList(data.anime, false), false);
+      fill(umBox, prepList(data.manga, true), true);
+      if (updBox) {
+        updBox.textContent = data.generated
+          ? "Snapshot built " + data.generated + " from Kitsu's catalogue; this list also refreshes live from AniList when it answers. Countdowns appear only where an exact release date has been announced."
+          : "Live from AniList. Countdowns appear only where an exact release date has been announced.";
+      }
+      startUpTicker();
+    }
+    skeleton(uaBox, 12); if (umBox) skeleton(umBox, 6);
+    var upRendered = false;
+    bakedJson("/assets/data/upcoming.json").then(function (d) {
+      if (d && (d.anime || d.manga)) { upRendered = true; renderUpcoming(d); }
+    });
+    var UP_CARD = CARD.replace("startDate { year }", "startDate { year month day }");
+    function upLive(type, pages) {
+      var all = [], pg = 1;
+      function step() {
+        return anilist("upcoming:" + type + ":" + pg,
+          "query ($page: Int, $type: MediaType) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage } " +
+          "media(type: $type, isAdult: false, status: NOT_YET_RELEASED, sort: [POPULARITY_DESC]) { " + UP_CARD + " } } }",
+          { page: pg, type: type }).then(function (d) {
+            var p = d.Page || {};
+            (p.media || []).forEach(function (m) { all.push(m); });
+            if (p.pageInfo && p.pageInfo.hasNextPage && pg < pages) { pg++; return step(); }
+            return all;
+          });
+      }
+      return step();
+    }
+    Promise.all([upLive("ANIME", 4), upLive("MANGA", 2)]).then(function (res) {
+      if (res[0].length || res[1].length) {
+        upRendered = true;
+        renderUpcoming({ anime: res[0], manga: res[1], generated: null });
+      } else if (!upRendered) {
+        errorState(uaBox, function () { location.reload(); });
+      }
+    }).catch(function () {
+      if (!upRendered) {
+        bakedJson("/assets/data/upcoming.json").then(function (d) {
+          if (!d && !upRendered) errorState(uaBox, function () { location.reload(); });
+        });
+      }
+    });
   }
 
   /* ================= MY LIST ================= */
@@ -1116,8 +1434,10 @@
     });
     var MANGA_Q = "query ($page: Int, $sort: [MediaSort], $formats: [MediaFormat], $genre: String) { Page(page: $page, perPage: 25) { pageInfo { hasNextPage } " +
       "media(type: MANGA, isAdult: false, sort: $sort, format_in: $formats, genre_in: $genre) { " + CARD + " } } }";
+    var mangaGen = 0;
     function loadManga(reset) {
       if (reset) skeleton(mbox, 12);
+      var gen = ++mangaGen, pgNo = mpg;
       var sort = ["SCORE_DESC"];
       if (mfilter === "bypopularity") sort = ["POPULARITY_DESC"];
       else if (mfilter === "favorite") sort = ["FAVOURITES_DESC"];
@@ -1125,19 +1445,31 @@
       if (mformat === "manga") formats = ["MANGA"];
       else if (mformat === "novel") formats = ["NOVEL"];
       else if (mformat === "oneshot") formats = ["ONE_SHOT"];
-      anilist("manga:" + mfilter + ":" + mformat + ":" + mgenre + ":" + mpg, MANGA_Q,
-        { page: mpg, sort: sort, formats: formats, genre: mgenre || null }).then(function (d) {
-        var pg = d.Page || {};
-        var list = (pg.media || []).map(function (m) { return normMedia(m, true); });
-        if (reset) fillGridM(mbox, list, true);
-        else {
-          var g = mbox.querySelector(".grid");
-          list.forEach(function (m, i) { g.appendChild(mangaCard(m, (mpg - 1) * 25 + i + 1)); });
-        }
-        if (pg.pageInfo && pg.pageInfo.hasNextPage) {
-          loadMoreBtn(mbox, function (btn) { mpg++; loadManga(false); btn.remove(); });
-        }
-      }).catch(function () { if (reset) errorState(mbox, function () { loadManga(true); }); });
+      var gslug = (mgenre || "").toLowerCase().replace(/\s+/g, "-");
+      chartLoad({
+        url: "/assets/data/manga-" + (mfilter || "rated") + "-" + (mformat || "all") + "-" +
+             (gslug || "all") + "-p" + pgNo + ".json",
+        once: !reset,
+        live: function () {
+          return anilist("manga:" + mfilter + ":" + mformat + ":" + mgenre + ":" + pgNo, MANGA_Q,
+            { page: pgNo, sort: sort, formats: formats, genre: mgenre || null });
+        },
+        render: function (d) {
+          if (gen !== mangaGen) return;
+          var pg = d.Page || {};
+          var list = (pg.media || []).map(function (m) { return normMedia(m, true); });
+          if (reset) fillGridM(mbox, list, true);
+          else {
+            var g = mbox.querySelector(".grid");
+            if (!g) { fillGridM(mbox, list, true); return; }
+            list.forEach(function (m, i) { g.appendChild(mangaCard(m, (pgNo - 1) * 25 + i + 1)); });
+          }
+          if (pg.pageInfo && pg.pageInfo.hasNextPage) {
+            loadMoreBtn(mbox, function (btn) { mpg++; loadManga(false); btn.remove(); });
+          }
+        },
+        fail: function () { if (gen === mangaGen && reset) errorState(mbox, function () { loadManga(true); }); }
+      });
     }
     loadManga(true);
   }
@@ -1389,23 +1721,37 @@
     });
     var ARCHIVE_Q = "query ($page: Int, $season: MediaSeason, $year: Int) { Page(page: $page, perPage: 24) { pageInfo { hasNextPage } " +
       "media(season: $season, seasonYear: $year, type: ANIME, isAdult: false, sort: [POPULARITY_DESC]) { " + CARD + " } } }";
+    var archiveGen = 0;
     function loadArchive(reset) {
       if (reset) { apg = 1; skeleton(abox, 12); }
+      var gen = ++archiveGen, pgNo = apg;
       atitle.textContent = "Seasonal Archive — " + acur.season[0].toUpperCase() + acur.season.slice(1) + " " + acur.year;
-      anilist("archive:" + acur.year + ":" + acur.season + ":" + apg, ARCHIVE_Q,
-        { page: apg, season: acur.season.toUpperCase(), year: acur.year }).then(function (d) {
+      chartLoad({
+        /* the archive's default view IS the current season, so it shares
+           the season chart's snapshot files */
+        url: "/assets/data/season-" + acur.season + "-" + acur.year + "-p" + pgNo + ".json",
+        once: !reset,
+        live: function () {
+          return anilist("archive:" + acur.year + ":" + acur.season + ":" + pgNo, ARCHIVE_Q,
+            { page: pgNo, season: acur.season.toUpperCase(), year: acur.year });
+        },
+        render: function (d) {
+          if (gen !== archiveGen) return;
           var pg = d.Page || {};
           var list = (pg.media || []).map(function (m) { return normMedia(m); })
             .filter(function (a) { return a.format !== "CM" && a.format !== "PV"; });
           if (reset) fillGrid(abox, list);
           else {
             var g = abox.querySelector(".grid");
+            if (!g) { fillGrid(abox, list); return; }
             list.forEach(function (a) { g.appendChild(card(a)); });
           }
           if (pg.pageInfo && pg.pageInfo.hasNextPage) {
             loadMoreBtn(abox, function (btn) { apg++; loadArchive(false); btn.remove(); });
           }
-        }).catch(function () { if (reset) errorState(abox, function () { loadArchive(true); }); });
+        },
+        fail: function () { if (gen === archiveGen && reset) errorState(abox, function () { loadArchive(true); }); }
+      });
     }
     markSeasonBtns();
     loadArchive(true);
@@ -1422,9 +1768,38 @@
     var gbox = document.getElementById("gems-results");
     var GEMS_Q = "query ($page: Int, $genre: String) { Page(page: $page, perPage: 25) { pageInfo { hasNextPage } " +
       "media(type: ANIME, isAdult: false, averageScore_greater: 79, genre_in: $genre, sort: [POPULARITY]) { " + CARD + " } } }";
+    function processGems(list, note) {
+      var seen = {}, collected = [];
+      (list || []).forEach(function (a) {
+        if (!a || seen[a.anilist_id]) return;
+        seen[a.anilist_id] = 1;
+        if (a.score >= 8 && a.members >= 1500 && a.members <= 500000) collected.push(a);
+      });
+      collected.sort(function (x, y) { return y.score - x.score; });
+      var top = collected.slice(0, 24);
+      if (!top.length) {
+        gbox.innerHTML = "";
+        gbox.appendChild(h("div", "state", "The dig came up empty this time — try another genre, or no genre at all."));
+        return;
+      }
+      fillGrid(gbox, top);
+      gbox.appendChild(h("p", "muted small", note));
+    }
     function loadGems() {
       var genre = document.getElementById("g-genre").value;
       skeleton(gbox, 12);
+      var rendered = false;
+      /* the no-genre dig has a baked pool; genre digs stay live-only */
+      if (!genre) {
+        bakedJson("/assets/data/gems-pool.json").then(function (d) {
+          var raw = (d && d.Page && d.Page.media) || [];
+          if (raw.length && !rendered) {
+            rendered = true;
+            processGems(raw.map(function (m) { return normMedia(m); }),
+              "Dug from the site's build-time snapshot of the catalogue (Kitsu data) — every gem above has a fan score of 8+ and a small but proven audience.");
+          }
+        });
+      }
       var collected = [], seen = {}, pg = 1;
       function step() {
         anilist("gems:" + genre + ":" + pg, GEMS_Q, { page: pg, genre: genre || null }).then(function (d) {
@@ -1436,17 +1811,11 @@
           });
           var hasNext = p.pageInfo && p.pageInfo.hasNextPage;
           if (collected.length < 24 && hasNext && pg < 6) { pg++; step(); return; }
-          collected.sort(function (x, y) { return y.score - x.score; });
-          var top = collected.slice(0, 24);
-          if (!top.length) {
-            gbox.innerHTML = "";
-            gbox.appendChild(h("div", "state", "The dig came up empty this time — try another genre, or no genre at all."));
-            return;
-          }
-          fillGrid(gbox, top);
-          var note = h("p", "muted small", "Dug from " + (pg * 25) + " low-audience, high-score candidates on AniList — every gem above has a fan score of 8+ and at most half a million trackers.");
-          gbox.appendChild(note);
-        }).catch(function () { errorState(gbox, loadGems); });
+          if (!collected.length && rendered) return; /* snapshot already served */
+          rendered = true;
+          processGems(collected,
+            "Dug from " + (pg * 25) + " low-audience, high-score candidates on AniList — every gem above has a fan score of 8+ and at most half a million trackers.");
+        }).catch(function () { if (!rendered) errorState(gbox, loadGems); });
       }
       step();
     }
@@ -1466,12 +1835,21 @@
       return a;
     }
     function loadPool() {
-      return anilist("quiz:pool",
-        "query { Page(page: 1, perPage: 25) { media(type: ANIME, isAdult: false, sort: [SCORE_DESC]) { " + CARD + " } } }",
-        {}).then(function (d) {
-          pool = ((d.Page && d.Page.media) || []).map(function (m) { return normMedia(m); })
+      /* the baked top chart doubles as the quiz pool when AniList is busy */
+      return bakedJson("/assets/data/top-rated-all-p1.json").then(function (d) {
+        var raw = (d && d.Page && d.Page.media) || [];
+        if (raw.length >= 6) {
+          pool = raw.map(function (m) { return normMedia(m); })
             .filter(function (a) { return a.score && posterOf(a); });
-        });
+          return;
+        }
+        return anilist("quiz:pool",
+          "query { Page(page: 1, perPage: 25) { media(type: ANIME, isAdult: false, sort: [SCORE_DESC]) { " + CARD + " } } }",
+          {}).then(function (d2) {
+            pool = ((d2.Page && d2.Page.media) || []).map(function (m) { return normMedia(m); })
+              .filter(function (a) { return a.score && posterOf(a); });
+          });
+      });
     }
     function renderRound() {
       stage.innerHTML = "";
