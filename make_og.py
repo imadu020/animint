@@ -9,17 +9,15 @@ VIOLET = (191, 0, 255)
 WHITE = (244, 242, 250)
 MUTED = (167, 163, 184)
 
-# violet star mark in a rounded square
+# AniMint logo mark in a rounded square: violet tile, bold white "A", mint crossbar
 box = (90, 215, 290, 415)
 d.rounded_rectangle(box, radius=42, fill=VIOLET)
-cx, cy, r = 190, 315, 74
-import math
-pts = []
-for i in range(10):
-    ang = -math.pi / 2 + i * math.pi / 5
-    rad = r if i % 2 == 0 else r * 0.48
-    pts.append((cx + rad * math.cos(ang), cy + rad * math.sin(ang)))
-d.polygon(pts, fill=(255, 255, 255))
+MINT = (61, 255, 156)
+s = 200 / 64  # mark viewBox 64 -> 200px tile
+def P(x, y):
+    return (90 + x * s, 215 + y * s)
+d.polygon([P(32, 11), P(52, 53), P(42, 53), P(32, 30.5), P(22, 53), P(12, 53)], fill=(255, 255, 255))
+d.rounded_rectangle([P(24, 41), P(40, 46.5)], radius=3, fill=MINT)
 
 def font(size, bold=True):
     path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
