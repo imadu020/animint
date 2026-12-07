@@ -264,6 +264,74 @@
   function posterOf(a) {
     return (a.images && a.images.jpg && (a.images.jpg.large_image_url || a.images.jpg.image_url)) || "";
   }
+
+  /* ================= WATCHLIST + EPISODE TRACKER (Wave F) =================
+     Device-only personal tracking that sits beside My List. Everything is
+     read from what a card or title page has ALREADY rendered (the baked
+     snapshot / live payload normalised into `a`): the stored id is the
+     title's own rendered id (the id in its /anime/?id= link), the stored
+     total is that render's own episode count. No new API calls, no baked
+     file reads, and a title whose render states no episode count is
+     stored with total:null and NEVER gets an invented total or progress
+     bar anywhere. The gems finder, the finder and the quiz render their
+     own cards and stay untouched — they get no buttons. */
+  var WL_KEY = "am:watchlist:v1";
+  var WL_NO_BTN = { gems: 1, finder: 1, quiz: 1 };
+  function wlLoad() {
+    try {
+      var v = JSON.parse(localStorage.getItem(WL_KEY) || "[]");
+      if (!Array.isArray(v)) return [];
+      return v.filter(function (e) { return e && e.id != null && e.title; });
+    } catch (e) { return []; }
+  }
+  function wlStore(list) { try { localStorage.setItem(WL_KEY, JSON.stringify(list)); } catch (e) {} }
+  function wlIndex(list, id) {
+    for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) return i;
+    return -1;
+  }
+  function wlIsSaved(id) { return wlIndex(wlLoad(), id) >= 0; }
+  function wlToggle(entry) {
+    var list = wlLoad(), i = wlIndex(list, entry.id);
+    if (i >= 0) { list.splice(i, 1); wlStore(list); return false; }
+    list.push({ id: entry.id, title: entry.title, url: entry.url, img: entry.img || "",
+                total: (typeof entry.total === "number" && entry.total > 0) ? entry.total : null,
+                watched: 0 });
+    wlStore(list);
+    return true;
+  }
+  function wlSetWatched(id, n) {
+    var list = wlLoad(), i = wlIndex(list, id);
+    if (i < 0) return;
+    n = Math.floor(Number(n));
+    if (isNaN(n) || n < 0) n = 0;
+    list[i].watched = n;
+    wlStore(list);
+  }
+  function wlPaintOne(b) {
+    var on = wlIsSaved(b.getAttribute("data-wl-btn"));
+    b.textContent = on ? "🔖 In Watchlist — tap to remove" : "🔖 Save to Watchlist";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.classList.toggle("on", on);
+  }
+  function wlPaint() {
+    document.querySelectorAll("[data-wl-btn]").forEach(wlPaintOne);
+  }
+  function wlButton(entry) {
+    var b = h("button", "wl-btn", "");
+    b.type = "button";
+    b.setAttribute("data-wl-btn", String(entry.id));
+    b.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      wlToggle(entry);
+      wlPaint();
+    });
+    wlPaintOne(b);
+    return b;
+  }
+  function wlEntryOf(a) {
+    return { id: a.mal_id, title: titleOf(a), url: "/anime/?id=" + a.mal_id,
+             img: posterOf(a), total: a.episodes };
+  }
   function card(a, rank) {
     var c = h("article", "acard");
     var link = h("a");
@@ -286,6 +354,7 @@
     body.appendChild(tags);
     link.appendChild(body);
     c.appendChild(link);
+    if (!WL_NO_BTN[page] && a.mal_id != null) c.appendChild(wlButton(wlEntryOf(a)));
     return c;
   }
   function fillGrid(container, list, ranked) {
@@ -1132,6 +1201,80 @@
     }
   }
 
+  /* ================= WATCHLIST (Wave F) =================
+     Renders ONLY from the local store — no API calls and no baked-file
+     fetches, so it works even where the live database is unreachable.
+     The total + progress bar exist solely for entries whose own card /
+     title-page render stated an episode count when they were saved
+     (total != null); every other entry shows a bare "watched: N"
+     counter with no total text and no progress element in the DOM. */
+  if (page === "watchlist") {
+    var wBox = document.getElementById("watchlist-list");
+    var wClear = document.getElementById("watchlist-clear");
+    if (wClear) wClear.addEventListener("click", function () {
+      try { localStorage.removeItem(WL_KEY); } catch (e) {}
+      renderWatchlist();
+    });
+    function renderWatchlist() {
+      var list = wlLoad();
+      wBox.innerHTML = "";
+      if (!list.length) {
+        wBox.appendChild(h("div", "state", "Your watchlist is empty. Tap “🔖 Save to Watchlist” on any anime card or title page and it will wait for you here — on this device only."));
+        return;
+      }
+      list.forEach(function (e) { wBox.appendChild(wlRow(e)); });
+    }
+    function wlRow(e) {
+      var row = h("div", "wl-row");
+      row.setAttribute("data-wl-row", String(e.id));
+      if (e.img) {
+        var il = h("a"); il.href = e.url;
+        il.appendChild(img(e.img, e.title + " poster", "wl-thumb"));
+        row.appendChild(il);
+      }
+      var mid = h("div", "wl-mid");
+      var tl = h("a", "wl-title", e.title); tl.href = e.url; mid.appendChild(tl);
+      var track = h("div", "wl-track");
+      track.appendChild(h("span", "wl-lab", "Episodes watched"));
+      var dec = h("button", "wl-step", "−"); dec.type = "button";
+      dec.setAttribute("data-wl-dec", ""); dec.setAttribute("aria-label", "One fewer episode watched of " + e.title);
+      var inp = h("input", "wl-num"); inp.type = "number"; inp.min = "0"; inp.step = "1";
+      inp.value = String(e.watched || 0);
+      inp.setAttribute("data-wl-input", ""); inp.setAttribute("aria-label", "Episodes of " + e.title + " you have watched");
+      var inc = h("button", "wl-step", "+"); inc.type = "button";
+      inc.setAttribute("data-wl-inc", ""); inc.setAttribute("aria-label", "One more episode watched of " + e.title);
+      track.appendChild(dec); track.appendChild(inp); track.appendChild(inc);
+      var fill = null;
+      if (e.total != null) {
+        track.appendChild(h("span", "wl-total", "of " + e.total + " episodes"));
+        var bar = h("div", "wl-bar");
+        fill = h("div", "wl-fill"); fill.setAttribute("data-wl-fill", "");
+        fill.style.width = Math.min(100, ((e.watched || 0) / e.total) * 100) + "%";
+        bar.appendChild(fill);
+        mid.appendChild(track); mid.appendChild(bar);
+      } else {
+        mid.appendChild(track);
+      }
+      row.appendChild(mid);
+      var rm = h("button", "btn ghost wl-rm", "Remove"); rm.type = "button";
+      rm.setAttribute("data-wl-remove", "");
+      rm.addEventListener("click", function () { wlToggle(e); renderWatchlist(); wlPaint(); });
+      row.appendChild(rm);
+      function sync(n) {
+        wlSetWatched(e.id, n);
+        var cur = wlLoad(), i = wlIndex(cur, e.id);
+        var w = i >= 0 ? (cur[i].watched || 0) : 0;
+        inp.value = String(w);
+        if (fill) fill.style.width = Math.min(100, (w / e.total) * 100) + "%";
+      }
+      dec.addEventListener("click", function () { sync((parseInt(inp.value, 10) || 0) - 1); });
+      inc.addEventListener("click", function () { sync((parseInt(inp.value, 10) || 0) + 1); });
+      inp.addEventListener("change", function () { sync(parseInt(inp.value, 10) || 0); });
+      return row;
+    }
+    renderWatchlist();
+  }
+
   /* ================= FINDER ================= */
   if (page === "finder") {
     var chosen = {};
@@ -1322,6 +1465,11 @@
           var myWrap = h("p"); myWrap.style.margin = "10px 0"; myWrap.appendChild(myBtn);
           var myNote = h("a", "muted small", "Open My List →"); myNote.href = "/mylist/"; myWrap.appendChild(document.createTextNode("  ")); myWrap.appendChild(myNote);
           info.appendChild(myWrap);
+          var wlWrap = h("p"); wlWrap.style.margin = "10px 0";
+          wlWrap.appendChild(wlButton(wlEntryOf(a)));
+          var wlNote = h("a", "muted small", "Open Watchlist →"); wlNote.href = "/watchlist/";
+          wlWrap.appendChild(document.createTextNode("  ")); wlWrap.appendChild(wlNote);
+          info.appendChild(wlWrap);
         })();
         if (a.trailer) {
           var trWrap = h("p"); trWrap.style.margin = "6px 0";

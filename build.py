@@ -32,6 +32,7 @@ NAV = [
     ("/finder/", "Finder"),
     ("/quiz/", "Quiz"),
     ("/mylist/", "My List"),
+    ("/watchlist/", "Watchlist"),
     ("/guides/", "Guides"),
 ]
 
@@ -679,6 +680,34 @@ def mylist_page():
 </main>"""
     PAGES.append(page("/mylist/", "/mylist/", "My Anime List — Track What to Watch, No Sign-Up | AniMint",
                       "Your personal AniMint watchlist with no account: save anime from any title page, stored only in your browser, with scores and episode counts. Free forever.", body, crumb_ld("My List", "/mylist/")))
+
+
+def watchlist_page():
+    body = f"""
+<main data-page="watchlist">
+  <div class="wrap">
+    <section class="block">
+      <h1>My Watchlist &amp; Episode Tracker — No Sign-Up</h1>
+      <p class="muted" style="max-width:46em">Save any anime with the <strong>🔖 Save to Watchlist</strong> button on its
+      card or title page, then count the episodes you have watched with the tracker below. Your watchlist and
+      progress are stored <strong>only in this browser, on this device</strong> — no account, nothing sent
+      anywhere, and they do not follow you to another device or browser. Clear the watchlist any time.</p>
+      <div style="margin:10px 0"><button class="btn ghost" id="watchlist-clear">Clear my watchlist</button></div>
+      <div id="watchlist-list"></div>
+    </section>
+    {adslot("page-bottom")}
+    <section class="block article">
+      <h2>How the episode totals stay honest</h2>
+      <p>A progress bar only appears when the title's own card or title page stated an episode count at the
+      moment you saved it — that is the count the tracker shows. A title whose page states no total (for
+      example a show still airing with no announced count) gets a plain “episodes watched” counter and
+      nothing else: AniMint never guesses or invents a total. The count itself is yours to keep — tap
+      <strong>+</strong> after each episode, or type the number directly.</p>
+    </section>
+  </div>
+</main>"""
+    PAGES.append(page("/watchlist/", "/watchlist/", "My Watchlist & Episode Tracker — No Sign-Up | AniMint",
+                      "Your personal AniMint watchlist and episode tracker: save anime from any card or title page and count episodes watched, stored only in your browser. Totals shown only where the title's page states them. Free forever.", body, crumb_ld("Watchlist", "/watchlist/")))
 
 
 def crumb_ld(name, path):
@@ -1856,7 +1885,7 @@ def static_files():
     urls = ["/", "/season/", "/top/", "/movies/", "/schedule/", "/finder/", "/quiz/", "/search/", "/anime/",
             "/scenes/", "/scenes/heroic/", "/scenes/emotional/", "/top-episodes/", "/openings/",
             "/manga/", "/manga/title/", "/characters/", "/character/", "/archive/", "/gems/",
-            "/trending/", "/upcoming/", "/mylist/",
+            "/trending/", "/upcoming/", "/mylist/", "/watchlist/",
             "/guides/", "/guides/anime-seasons-explained/", "/guides/watch-order-explained/", "/guides/new-to-anime/",
             "/guides/anime-movies-vs-series/", "/guides/understanding-ratings-scores/",
             "/about/", "/privacy/"] + [f"/genre/{s}/" for _, s, _, _, _ in ALL_GENRES]
@@ -1870,7 +1899,7 @@ def static_files():
 def main():
     home(); season_page(); top_page(); movies_page(); schedule_page(); finder_page(); quiz_page()
     search_page(); anime_page(); manga_page(); manga_title_page(); characters_page()
-    character_page(); archive_page(); gems_page(); trending_page(); upcoming_page(); mylist_page()
+    character_page(); archive_page(); gems_page(); trending_page(); upcoming_page(); mylist_page(); watchlist_page()
     scenes_pages(); legendary_episodes_page()
     openings_page(); genre_pages(); guides_index()
     guide_seasons(); guide_watch_order(); guide_new(); guide_movies_vs_series()
