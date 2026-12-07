@@ -98,7 +98,7 @@ def head(title, desc, path, ld=None, extra=""):
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=20261208d1">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261208d2">
 {ld_html}{extra}</head>
 """
 

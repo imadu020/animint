@@ -402,3 +402,20 @@ footer.site{background:linear-gradient(180deg,var(--brand-deep),#17002B);border-
   .stats{gap:var(--s3)}
   section.block{padding:44px 0 18px}
 }
+
+/* ===== DESIGN ELEVATION PASS 2 (Dec 2026): selection state, radius-token
+   alignment for components Pass 1 left on 8px/12px values, chip type floor,
+   40px touch targets on nav/tabs/chips, fuller reduced-motion coverage.
+   Identity #BF00FF unchanged. ===== */
+::selection{background:var(--violet);color:#fff}
+.acard .score,.acard .rank,.count-chip,.wl-thumb,.wl-num,.sched-row img{border-radius:var(--r-s)}
+.fact,details.faq,.chain a,.char,.cotd img,.quiz-poster img{border-radius:var(--r-m)}
+.tag{font-size:.78rem}
+.main-nav a{min-height:40px;display:inline-flex;align-items:center}
+.daytabs button,.chiptabs button{min-height:40px}
+.chip{min-height:40px;display:inline-flex;align-items:center}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .skel div{animation:none}
+  .wl-fill{transition:none}
+}
