@@ -309,3 +309,96 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .wl-bar{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:8px}
 .wl-fill{height:100%;background:var(--violet);border-radius:99px;transition:width .2s ease}
 .wl-rm{align-self:center}
+
+/* ===== DESIGN ELEVATION (7 Dec, fleet kit) — #BF00FF becomes a field =====
+   Identity hex unchanged: --violet/--brand stay #BF00FF. Dark-site adaptation:
+   tints are the brand mixed into the near-black ground; the deep field is the
+   same hue at night. */
+:root{
+  --brand:#BF00FF;
+  --brand-deep:#2B0045;
+  --brand-ink:#E3A6FF;
+  --tint-1:color-mix(in srgb, var(--brand) 7%, var(--bg));
+  --tint-2:color-mix(in srgb, var(--brand) 15%, var(--bg));
+  --line:color-mix(in srgb, var(--brand) 22%, var(--bg));
+  --sh-1:0 1px 2px rgba(43,0,69,.35), 0 10px 30px -12px rgba(191,0,255,.28);
+  --sh-2:0 2px 4px rgba(43,0,69,.4), 0 24px 48px -16px rgba(191,0,255,.45);
+  --r-s:10px; --r-m:14px; --r-l:20px; --r-pill:999px;
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:64px;
+}
+body{font-size:17px;line-height:1.6}
+.wrap{max-width:1200px;padding:0 24px}
+h1{font-size:clamp(2rem,3.4vw,2.4rem);letter-spacing:-.02em;line-height:1.12}
+h2{font-size:clamp(1.7rem,3.2vw,2.4rem);letter-spacing:-.02em;line-height:1.15}
+h3{font-size:1.2rem;font-weight:700}
+
+/* eyebrow system — identical above every section head */
+.eyebrow{display:block;font-size:12px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.14em;color:var(--brand-ink);margin-bottom:10px}
+.section-head{flex-wrap:wrap}
+.section-head .eyebrow{flex-basis:100%;margin-bottom:2px}
+.section-head h2{border-left:none;padding-left:0}
+
+/* hero — Pattern A: deep violet field + product panel (original key visual) */
+.hero{position:relative;padding:clamp(56px,9vw,88px) 0 72px;margin-bottom:8px;
+  background:linear-gradient(168deg,var(--brand-deep) 0%,#1B0033 55%,var(--bg) 130%);
+  box-shadow:0 0 0 100vmax #1B0033;box-shadow:0 0 0 100vmax var(--brand-deep);
+  clip-path:inset(0 -100vmax -2px)}
+.hero h1{font-size:clamp(2.5rem,5.2vw,3.9rem);line-height:1.05;letter-spacing:-.025em;max-width:15em}
+.hero p.lede{font-size:1.2rem;line-height:1.55}
+.hero .kicker{background:none;border:none;border-radius:0;padding:0;box-shadow:none;
+  font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--brand-ink)}
+.hero-art{border-radius:var(--r-l);border:1px solid var(--violet-dark);
+  box-shadow:var(--sh-2);margin-top:28px}
+.hero .searchbar input{background:var(--bg2)}
+.stats{display:flex;gap:var(--s5);flex-wrap:wrap;margin-top:var(--s4)}
+.stat .num{display:block;font-size:2.1rem;font-weight:800;line-height:1.05;letter-spacing:-.02em;color:#fff}
+.stat .lbl{display:block;font-size:13px;color:var(--muted);margin-top:4px;max-width:15em}
+.hero .src{margin-top:var(--s3);font-size:.9rem;color:var(--muted)}
+.hero .src strong{color:var(--ink)}
+
+/* section rhythm + banding */
+section.block{padding:clamp(40px,6vw,64px) 0 24px}
+section.block.tint{background:var(--tint-1);box-shadow:0 0 0 100vmax var(--tint-1);
+  clip-path:inset(0 -100vmax)}
+main:not([data-page="home"]) section.block:first-of-type{
+  background:var(--tint-1);box-shadow:0 0 0 100vmax var(--tint-1);
+  clip-path:inset(0 -100vmax);padding-top:clamp(36px,5vw,52px)}
+
+/* closing band — deep field bookend */
+.closing{background:linear-gradient(168deg,var(--brand-deep),#1B0033);
+  box-shadow:0 0 0 100vmax #1B0033;box-shadow:0 0 0 100vmax var(--brand-deep);
+  clip-path:inset(0 -100vmax);padding:clamp(56px,9vw,88px) 0;text-align:left}
+.closing h2{color:#fff;max-width:18em}
+.closing p{color:#D9C6F2;max-width:44em}
+.closing .fine{font-size:.9rem;color:var(--muted);margin-top:var(--s3)}
+.closing .btn{background:#fff;color:var(--brand-deep);box-shadow:var(--sh-1)}
+.closing .btn:hover{background:var(--tint-2);color:#fff}
+.closing .btn.ghost2{background:transparent;color:#fff;border:1.5px solid var(--brand-ink)}
+
+/* components — one grammar */
+.btn{background:var(--brand);border-radius:var(--r-m);padding:13px 26px;
+  box-shadow:var(--sh-1);transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+.btn:hover{background:var(--violet-dark);transform:translateY(-1px);box-shadow:var(--sh-2)}
+.btn.ghost{background:var(--card2);box-shadow:none}
+.btn.ghost:hover{background:var(--tint-2);transform:translateY(-1px)}
+.acard{border-radius:var(--r-m);box-shadow:var(--sh-1)}
+.acard:hover{box-shadow:var(--sh-2)}
+.fcard{border-radius:var(--r-m);box-shadow:var(--sh-1);padding:24px;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.fcard:hover{box-shadow:var(--sh-2)}
+.fcard .ic{font-size:0;width:48px;height:48px;border-radius:var(--r-s);
+  background:var(--tint-2);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.fcard .ic svg{width:24px;height:24px;stroke:var(--brand-ink);fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{background:var(--tint-2);border-color:var(--line);color:var(--brand-ink)}
+.cotd{border-radius:var(--r-l);box-shadow:var(--sh-1)}
+.pickbox,.quizbox,.state,.fact,.sched-row,.scene{box-shadow:var(--sh-1)}
+.searchbar input{border-radius:var(--r-m)}
+.quickbar a{transition:background .18s ease,box-shadow .18s ease}
+footer.site{background:linear-gradient(180deg,var(--brand-deep),#17002B);border-top:none}
+@media (max-width:640px){
+  .hero h1{font-size:2.5rem}
+  .stats{gap:var(--s3)}
+  section.block{padding:44px 0 18px}
+}

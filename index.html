@@ -35,8 +35,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=20261208l1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261208d1">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -70,72 +70,78 @@
       <form class="searchbar" data-search role="search"><input type="search" name="q" placeholder="Search any anime — try “Frieren”…" aria-label="Search anime" autocomplete="off"><button class="btn" type="submit">Search</button></form>
       <p class="muted small">Live data via the AniList API. AniMint never hosts episodes — title pages link to official streaming.</p>
       <nav class="quickbar" aria-label="Quick jumps">
-        <a href="/trending/">🔥 Trending now</a>
-        <a href="/schedule/">⏱️ Episode countdowns</a>
-        <a href="/mylist/">🔖 My List</a>
-        <a href="/gems/">💎 Hidden gems</a>
-        <a href="/quiz/">🕵️ Play the quiz</a>
+        <a href="/trending/">Trending now</a>
+        <a href="/schedule/">Episode countdowns</a>
+        <a href="/mylist/">My List</a>
+        <a href="/gems/">Hidden gems</a>
+        <a href="/quiz/">Play the quiz</a>
       </nav>
       <img class="hero-art" src="/assets/img/hero.jpg?v=20261208l1" width="1600" height="900"
         alt="Original AniMint key visual: anime friends on a night rooftop above a violet neon city, watching glowing countdown clocks for the next episode">
+      <div class="stats">
+        <div class="stat"><span class="num">49</span><span class="lbl">pages of charts, tools and guides</span></div>
+        <div class="stat"><span class="num">20</span><span class="lbl">legendary scenes, written up spoiler-light</span></div>
+        <div class="stat"><span class="num">8</span><span class="lbl">rounds in the guess-the-anime quiz</span></div>
+      </div>
+      <p class="src">Show data, scores and artwork from <strong>AniList</strong> · build-time catalogue snapshot from <strong>Kitsu</strong>.</p>
     </div>
 
     <section class="block">
       <div class="cotd" id="cotd"><p class="muted">Loading today's character…</p></div>
     </section>
 
-    <section class="block">
-      <div class="section-head"><h2>Airing today</h2><a class="more" href="/schedule/">Full weekly schedule →</a></div>
+    <section class="block tint">
+      <div class="section-head"><span class="eyebrow">Today</span><h2>Airing today</h2><a class="more" href="/schedule/">Full weekly schedule →</a></div>
       <p class="muted">The most-followed shows with an episode today, and a live countdown to each drop (Japan time).</p>
       <div id="airing-today"></div>
     </section>
     <div class="ad-slot" data-slot="page-top"></div>
     <section class="block">
-      <div class="section-head"><h2>This season's chart</h2><a class="more" href="/season/">Browse the whole season →</a></div>
+      <div class="section-head"><span class="eyebrow">Season chart</span><h2>This season's chart</h2><a class="more" href="/season/">Browse the whole season →</a></div>
       <div id="season-now"></div>
     </section>
 
-    <section class="block">
-      <div class="section-head"><h2>Find your next obsession</h2></div>
+    <section class="block tint">
+      <div class="section-head"><span class="eyebrow">Tools</span><h2>Find your next obsession</h2></div>
       <div class="features">
-        <div class="fcard"><a href="/finder/"><div class="ic">🎯</div><h3>Recommendation Finder</h3>
+        <div class="fcard"><a href="/finder/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Recommendation Finder</h3>
           <p>Pick genres and a mood — get the highest-rated matches instantly.</p></a></div>
-        <div class="fcard"><a href="/quiz/"><div class="ic">🕵️</div><h3>Guess the Anime Quiz</h3>
+        <div class="fcard"><a href="/quiz/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><h3>Guess the Anime Quiz</h3>
           <p>A blurred poster, four options, eight rounds. How deep is your fandom?</p></a></div>
-        <div class="fcard"><a href="/guides/watch-order-explained/"><div class="ic">🧭</div><h3>Watch Orders</h3>
+        <div class="fcard"><a href="/guides/watch-order-explained/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div><h3>Watch Orders</h3>
           <p>Long franchise? Open any title to see its story line in order — prequels, sequels, side stories.</p></a></div>
-        <div class="fcard"><a href="/top/"><div class="ic">🏆</div><h3>Top Anime Charts</h3>
+        <div class="fcard"><a href="/top/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3.5 4 3.5"/><path d="M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3.5-4 3.5"/></svg></div><h3>Top Anime Charts</h3>
           <p>All-time greats, this season's hits and the most popular titles ever, ranked by fans.</p></a></div>
-        <div class="fcard"><a href="/trending/"><div class="ic">🔥</div><h3>Trending + Next Season</h3>
+        <div class="fcard"><a href="/trending/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div><h3>Trending + Next Season</h3>
           <p>What everyone is watching this week — and the upcoming shows fans are already hyped for.</p></a></div>
-        <div class="fcard"><a href="/mylist/"><div class="ic">🔖</div><h3>My List — No Sign-Up</h3>
+        <div class="fcard"><a href="/mylist/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div><h3>My List — No Sign-Up</h3>
           <p>Save any anime to your personal list, stored only in your browser. No account, ever.</p></a></div>
-        <div class="fcard"><a href="/manga/"><div class="ic">📚</div><h3>Top Manga Charts</h3>
+        <div class="fcard"><a href="/manga/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><h3>Top Manga Charts</h3>
           <p>The highest-rated manga ever — full title pages with chapters, authors, characters and reading orders.</p></a></div>
-        <div class="fcard"><a href="/gems/"><div class="ic">💎</div><h3>Hidden Gems</h3>
+        <div class="fcard"><a href="/gems/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 18 3 22 9 12 22 2 9"/><path d="M2 9h20"/><path d="M12 22L8 9l2.5-6"/><path d="M12 22l4-13-2.5-6"/></svg></div><h3>Hidden Gems</h3>
           <p>Scored 8+ by the fans who found them, watched by almost nobody. Your next favourite is hiding here.</p></a></div>
-        <div class="fcard"><a href="/scenes/"><div class="ic">⚔️</div><h3>Legendary Scenes</h3>
+        <div class="fcard"><a href="/scenes/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><h3>Legendary Scenes</h3>
           <p>The most heroic stands and the most emotional goodbyes in anime history — the moments fans still argue about.</p></a></div>
-        <div class="fcard"><a href="/top-episodes/"><div class="ic">📺</div><h3>Legendary Episodes</h3>
+        <div class="fcard"><a href="/top-episodes/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></div><h3>Legendary Episodes</h3>
           <p>The single episodes fans call perfect — the finales and turning points a whole fandom still talks about.</p></a></div>
-        <div class="fcard"><a href="/openings/"><div class="ic">🎵</div><h3>Legendary Openings</h3>
+        <div class="fcard"><a href="/openings/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>Legendary Openings</h3>
           <p>The opening songs that defined their series — the themes a whole generation can sing from the first bar.</p></a></div>
       </div>
     </section>
 
     <section class="block">
-      <div class="section-head"><h2>🔥 Trending now</h2><a class="more" href="/trending/">Trending + next-season hype →</a></div>
+      <div class="section-head"><span class="eyebrow">This week</span><h2>Trending now</h2><a class="more" href="/trending/">Trending + next-season hype →</a></div>
       <p class="muted">What the whole AniList community is watching and talking about this week — ranked by AniList's live trending score.</p>
       <div id="trending-strip"></div>
     </section>
 
-    <section class="block">
-      <div class="section-head"><h2>Top anime of all time</h2><a class="more" href="/top/">Full chart →</a></div>
+    <section class="block tint">
+      <div class="section-head"><span class="eyebrow">All time</span><h2>Top anime of all time</h2><a class="more" href="/top/">Full chart →</a></div>
       <div id="top-strip"></div>
     </section>
 
     <section class="block">
-      <div class="section-head"><h2>🎬 Watch the classics free — on Dreamland</h2><a class="more" href="https://dreamlandhd.pages.dev/category/anime/" target="_blank" rel="noopener">All free legal anime →</a></div>
+      <div class="section-head"><span class="eyebrow">Watch free</span><h2>Watch the classics free, on Dreamland</h2><a class="more" href="https://dreamlandhd.pages.dev/category/anime/" target="_blank" rel="noopener">All free legal anime →</a></div>
       <p class="muted">AniMint tracks anime; our sister site <strong>Dreamland</strong> actually <em>hosts</em> the classics — public-domain anime
       you can stream free and legally in its own player, no sign-up: the 1917 <em>Namakura Gatana</em> (the oldest surviving anime),
       the wartime Momotaro features, and the Creative Commons feature <em>Sita Sings the Blues</em>.</p>
@@ -145,6 +151,17 @@
         <a class="btn ghost" href="https://dreamlandhd.pages.dev/titles/sita-sings-the-blues/" target="_blank" rel="noopener">Sita Sings the Blues (2008)</a>
         <a class="btn ghost" href="https://dreamlandhd.pages.dev/category/anime/" target="_blank" rel="noopener">Dreamland Anime Hub</a>
       </p>
+    </section>
+    <section class="block closing">
+      <span class="eyebrow">Start here</span>
+      <h2>Every anime season, one fresh hub.</h2>
+      <p>Open this season's chart, set your countdowns, and find the show everyone
+      will be talking about next week — before they are.</p>
+      <p>
+        <a class="btn" href="/season/">Browse this season</a>
+        <a class="btn ghost2" href="/quiz/">Play the quiz</a>
+      </p>
+      <p class="fine">AniMint never hosts episodes — every title page links out to official streaming.</p>
     </section>
     <div class="ad-slot" data-slot="page-bottom"></div>
     
