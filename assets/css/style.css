@@ -5,6 +5,7 @@
   --violet:#BF00FF; --violet-dark:#8f00c2; --violet-soft:rgba(191,0,255,.14);
   --gold:#FFC400; --green:#00C853; --red:#FF1744;
   --radius:14px;
+  --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -75,7 +76,7 @@ section.block{padding:30px 0 6px}
 
 /* anime card */
 .acard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-  overflow:hidden;display:flex;flex-direction:column;transition:transform .15s ease,border-color .15s ease}
+  overflow:hidden;display:flex;flex-direction:column;transition:transform .15s var(--ease),border-color .15s var(--ease)}
 .acard:hover{transform:translateY(-3px);border-color:var(--violet)}
 .acard a{color:inherit}
 .acard a:hover{text-decoration:none}
@@ -146,7 +147,7 @@ section.block{padding:30px 0 6px}
   padding:7px 14px;font-weight:600;cursor:pointer;font-family:inherit;font-size:.9rem}
 .chip[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
 select.sel{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;
-  padding:10px 12px;font-family:inherit;font-size:.95rem;margin:0 10px 12px 0}
+  padding:10px 12px;font-family:inherit;font-size:1rem;margin:0 10px 12px 0}
 
 /* quiz */
 .quizbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:16px 0}
@@ -261,13 +262,13 @@ body{background:
   border-radius:999px;padding:9px 16px;font-weight:700;font-size:.93rem}
 .quickbar a:hover{background:var(--violet);color:#fff;text-decoration:none;box-shadow:0 4px 18px rgba(191,0,255,.5)}
 .section-head h2{border-left:5px solid var(--violet);padding-left:12px}
-.acard{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.acard{transition:transform .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease)}
 .acard:hover{transform:translateY(-5px);border-color:var(--violet);box-shadow:0 12px 32px rgba(191,0,255,.35)}
-.acard .poster img{transition:transform .35s ease}
+.acard .poster img{transition:transform .35s var(--ease)}
 .acard:hover .poster img{transform:scale(1.06)}
 .acard .score{box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .cd .num{color:#e879ff;text-shadow:0 0 12px rgba(191,0,255,.65)}
-.fcard{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.fcard{transition:border-color .18s var(--ease),box-shadow .18s var(--ease),transform .18s var(--ease)}
 .fcard:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(191,0,255,.28)}
 .banner-hero{margin:22px 0 4px;border-radius:18px;overflow:hidden;border:1px solid var(--violet-dark);
   box-shadow:0 10px 36px rgba(191,0,255,.30)}
@@ -300,7 +301,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .wl-title{font-weight:700;color:var(--ink);font-size:1.02rem}
 .wl-track{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .wl-lab{color:var(--muted);font-size:.85rem}
-.wl-step{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
+.wl-step{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
   background:var(--card2);color:var(--ink);font-size:1.05rem;line-height:1;cursor:pointer}
 .wl-step:hover{border-color:var(--violet)}
 .wl-num{width:64px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);
@@ -378,14 +379,14 @@ main:not([data-page="home"]) section.block:first-of-type{
 
 /* components — one grammar */
 .btn{background:var(--brand);border-radius:var(--r-m);padding:13px 26px;
-  box-shadow:var(--sh-1);transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+  box-shadow:var(--sh-1);transition:background .18s var(--ease),transform .18s var(--ease),box-shadow .18s var(--ease)}
 .btn:hover{background:var(--violet-dark);transform:translateY(-1px);box-shadow:var(--sh-2)}
 .btn.ghost{background:var(--card2);box-shadow:none}
 .btn.ghost:hover{background:var(--tint-2);transform:translateY(-1px)}
 .acard{border-radius:var(--r-m);box-shadow:var(--sh-1)}
 .acard:hover{box-shadow:var(--sh-2)}
 .fcard{border-radius:var(--r-m);box-shadow:var(--sh-1);padding:24px;
-  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+  transition:border-color .18s var(--ease),box-shadow .18s var(--ease),transform .18s var(--ease)}
 .fcard:hover{box-shadow:var(--sh-2)}
 .fcard .ic{font-size:0;width:48px;height:48px;border-radius:var(--r-s);
   background:var(--tint-2);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
@@ -395,7 +396,7 @@ main:not([data-page="home"]) section.block:first-of-type{
 .cotd{border-radius:var(--r-l);box-shadow:var(--sh-1)}
 .pickbox,.quizbox,.state,.fact,.sched-row,.scene{box-shadow:var(--sh-1)}
 .searchbar input{border-radius:var(--r-m)}
-.quickbar a{transition:background .18s ease,box-shadow .18s ease}
+.quickbar a{transition:background .18s var(--ease),box-shadow .18s var(--ease)}
 footer.site{background:linear-gradient(180deg,var(--brand-deep),#17002B);border-top:none}
 @media (max-width:640px){
   .hero h1{font-size:2.5rem}
@@ -411,11 +412,42 @@ footer.site{background:linear-gradient(180deg,var(--brand-deep),#17002B);border-
 .acard .score,.acard .rank,.count-chip,.wl-thumb,.wl-num,.sched-row img{border-radius:var(--r-s)}
 .fact,details.faq,.chain a,.char,.cotd img,.quiz-poster img{border-radius:var(--r-m)}
 .tag{font-size:.78rem}
-.main-nav a{min-height:40px;display:inline-flex;align-items:center}
-.daytabs button,.chiptabs button{min-height:40px}
-.chip{min-height:40px;display:inline-flex;align-items:center}
+.main-nav a{min-height:44px;display:inline-flex;align-items:center}
+.daytabs button,.chiptabs button{min-height:44px}
+.chip{min-height:44px;display:inline-flex;align-items:center}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .skel div{animation:none}
   .wl-fill{transition:none}
+}
+
+/* ===== PHASE 2 (8 Dec): reveal motion system, snapshot/finder notes,
+   ad CLS reserves, 44px touch targets. Identity #BF00FF unchanged. ===== */
+/* [data-reveal] is visible by default (no-JS safe); only under
+   html.js-reveal (set by app.js) does the hidden start state apply. */
+html.js-reveal [data-reveal]{opacity:0;transform:translateY(14px);
+  transition:opacity .6s var(--ease),transform .6s var(--ease)}
+html.js-reveal [data-reveal].in{opacity:1;transform:none}
+.snapshot-note{background:var(--violet-soft);border:1px solid var(--violet-dark);
+  border-radius:var(--r-s);padding:10px 14px;margin:14px 0}
+.finder-why{color:var(--muted);font-size:.82rem;line-height:1.4;margin:0 12px 12px}
+/* ad CLS reserves — sized to include the "Advertisement" label */
+.ad-slot[data-slot="page-top"]{min-height:112px}
+.ad-slot[data-slot="page-bottom"]{min-height:280px}
+/* remaining 44px touch targets */
+.wl-btn{min-height:44px}
+.wl-num{min-height:44px}
+.quickbar a{min-height:44px;display:inline-flex;align-items:center}
+.stream-links a{min-height:44px;display:inline-flex;align-items:center}
+/* poster-card hover depth — hover-capable devices only, transform/shadow only */
+@media (hover:hover) and (pointer:fine){
+  .acard:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(191,0,255,.35)}
+}
+/* the 728x90 page-top unit cannot fit a phone column */
+@media (max-width:640px){
+  .ad-slot[data-slot="page-top"]{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html.js-reveal [data-reveal]{opacity:1;transform:none;transition:none}
+  .acard:hover{transform:none}
 }

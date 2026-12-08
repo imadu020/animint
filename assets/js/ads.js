@@ -32,6 +32,10 @@ window.ADS_CONFIG = {
   }
   function run() {
     document.querySelectorAll(".ad-slot[data-slot]").forEach(function (slot) {
+      if (slot.getAttribute("data-slot") === "page-top" && window.innerWidth < 641) {
+        slot.remove();
+        return;
+      }
       if (!fill(slot)) {
         setTimeout(function () { slot.remove(); }, 4500);
       }

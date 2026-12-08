@@ -71,11 +71,19 @@ MANGA_FMT = {"manga": "MANGA", "manhwa": "MANGA", "manhua": "MANGA",
 STATUS_MAP = {"current": "RELEASING", "finished": "FINISHED",
               "tba": "NOT_YET_RELEASED", "upcoming": "NOT_YET_RELEASED",
               "unreleased": "NOT_YET_RELEASED"}
-# AniList/site convention (app.js seasonOf): Jan–Mar WINTER, Apr–Jun SPRING,
-# Jul–Sep SUMMER, Oct–Dec FALL — December belongs to FALL of the same year.
-SEASON_OF_MONTH = {1: "WINTER", 2: "WINTER", 3: "WINTER", 4: "SPRING",
-                   5: "SPRING", 6: "SPRING", 7: "SUMMER", 8: "SUMMER",
-                   9: "SUMMER", 10: "FALL", 11: "FALL", 12: "FALL"}
+# AniList season convention: Dec–Feb WINTER, Mar–May SPRING, Jun–Aug
+# SUMMER, Sep–Nov FALL. (Derived from the start month in convert(); the
+# season-pool membership override in main() still wins for chart files.)
+SEASON_OF_MONTH = {1: "WINTER", 2: "WINTER", 3: "SPRING", 4: "SPRING",
+                   5: "SPRING", 6: "SUMMER", 7: "SUMMER", 8: "SUMMER",
+                   9: "FALL", 10: "FALL", 11: "FALL", 12: "WINTER"}
+# Kitsu records whose anilist/* mapping is known-bad (verified Dec 2026:
+# Kitsu maps BOTH Natsume Yuujinchou Roku and Shichi to AniList 97983, and
+# BOTH Mononoke (TV) and Mononoke: Karakasa to AniList 2246; 97983 belongs
+# to Roku and 2246 to Mononoke TV). For these Kitsu ids the AniList mapping
+# is ignored and convert() falls back to the Kitsu id, like any unmapped
+# record, instead of baking a colliding AniList id.
+BAD_ANILIST_MAPPING_KITSU_IDS = {47678, 46188}  # Natsume Shichi, Mononoke: Karakasa
 JUNK_TITLES = {"deleted", "delete", ""}
 
 stats = {"requests": 0, "files": {}}
@@ -112,7 +120,22 @@ def parse_date(s):
     return {"year": n(parts[0]), "month": n(parts[1]), "day": n(parts[2])}
 
 
-def convert(rec, included, kind):
+def required_genre_for(params, kind):
+    """AniList genre name for a fetch's filter[categories] slug, or None.
+    Genre-chart fetches must never lose their own genre to the 6-genre
+    truncation in convert()."""
+    slug = (params or {}).get("filter[categories]")
+    if not slug:
+        return None
+    if kind == "manga":
+        return {s: n for n, s in MANGA_GENRES}.get(slug)
+    for title, name in GENRE_MAP.items():
+        if title.lower().replace(" ", "-") == slug:
+            return name
+    return None
+
+
+def convert(rec, included, kind, required_genre=None):
     """Kitsu JSON:API record -> AniList-shaped raw media dict (or None to drop)."""
     a = rec.get("attributes") or {}
     title = (a.get("canonicalTitle") or "").strip()
@@ -136,7 +159,8 @@ def convert(rec, included, kind):
         if site == f"myanimelist/{kind}":
             mal_id = ext
         elif site == f"anilist/{kind}":
-            anilist_id = ext
+            if int(rec["id"]) not in BAD_ANILIST_MAPPING_KITSU_IDS:
+                anilist_id = ext
     genres, seen = [], set()
     for c in linked("categories"):
         name = GENRE_MAP.get(c.get("title") or "")
@@ -166,7 +190,7 @@ def convert(rec, included, kind):
         "averageScore": score,
         "popularity": a.get("userCount") or 0,
         "favourites": a.get("favoritesCount") or 0,
-        "genres": genres[:6],
+        "genres": _cap_genres(genres, required_genre),
         "startDate": sd,
         "title": {
             "english": titles.get("en") or None,
@@ -186,6 +210,20 @@ def convert(rec, included, kind):
     return out
 
 
+def _cap_genres(genres, required_genre):
+    """Cap the genre list at 6 without ever truncating away the genre the
+    entry was fetched for (a genre-chart entry must list its own genre)."""
+    genres = list(genres)
+    if required_genre and required_genre not in genres:
+        genres.append(required_genre)
+    if len(genres) <= 6:
+        return genres
+    if required_genre:
+        others = [g for g in genres if g != required_genre]
+        return others[:5] + [required_genre]
+    return genres[:6]
+
+
 def fetch_pool(endpoint, params, want, kind):
     """Fetch up to `want` converted records (server-sorted by params' sort),
     paging 20 at a time and fetching extra pages to cover dropped records."""
@@ -199,8 +237,9 @@ def fetch_pool(endpoint, params, want, kind):
         if not rows:
             break
         included = {(i.get("type"), i.get("id")): i for i in d.get("included") or []}
+        req_genre = required_genre_for(params, kind)
         for rec in rows:
-            conv = convert(rec, included, kind)
+            conv = convert(rec, included, kind, required_genre=req_genre)
             if conv and conv["_kitsu"]["id"] not in seen:
                 seen.add(conv["_kitsu"]["id"])
                 got.append(conv)
@@ -264,6 +303,60 @@ def next_season():
 
 
 INC = "mappings,categories"
+
+
+def build_search_index(out_dir=OUT):
+    """Build assets/data/search-index.json: the union of distinct titles
+    across every baked chart file, one record per distinct media id.
+    The record `id` is the card-link id the site uses (idMal when present,
+    else the AniList id). Reads the files just written, so it always
+    reflects the current bake. Returns the record count."""
+    records = {}
+
+    def visit(node):
+        if isinstance(node, dict):
+            title = node.get("title")
+            if isinstance(title, dict) and "id" in node and "coverImage" in node:
+                anilist_id = node.get("id")
+                mal_id = node.get("idMal")
+                card_id = mal_id if mal_id is not None else anilist_id
+                if card_id is not None and card_id not in records:
+                    cover = (node.get("coverImage") or {}).get("large") or ""
+                    records[card_id] = {
+                        "id": card_id,
+                        "anilistId": anilist_id,
+                        "malId": mal_id,
+                        "type": node.get("type"),
+                        "format": node.get("format"),
+                        "score": node.get("averageScore"),
+                        "popularity": node.get("popularity"),
+                        "cover": cover,
+                        "titles": {
+                            "romaji": title.get("romaji"),
+                            "english": title.get("english"),
+                            "native": title.get("native"),
+                        },
+                    }
+                return
+            for v in node.values():
+                visit(v)
+        elif isinstance(node, list):
+            for v in node:
+                visit(v)
+
+    for name in sorted(os.listdir(out_dir)):
+        if not name.endswith(".json") or name in ("search-index.json", "manifest.json"):
+            continue
+        with open(os.path.join(out_dir, name), encoding="utf-8") as f:
+            visit(json.load(f))
+    out = [records[k] for k in sorted(records)]
+    if out_dir == OUT:
+        write("search-index.json", out)
+    else:
+        with open(os.path.join(out_dir, "search-index.json"), "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"  search index: {len(out)} records")
+    return len(out)
 
 
 def main():
@@ -480,6 +573,8 @@ def main():
     write("upcoming.json", {"generated": TODAY.isoformat(),
                             "anime": up_anime, "manga": up_manga})
     print(f"  upcoming: {len(up_anime)} anime, {len(up_manga)} manga")
+
+    build_search_index()
 
     write("manifest.json", {"generated": TODAY.isoformat(),
                             "requests": stats["requests"],

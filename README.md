@@ -16,7 +16,10 @@ AniList-shaped chart payloads from the **Kitsu** catalogue (reachable from
 the build machine, and carrying the AniList + MyAnimeList id mappings) into
 `assets/data/*.json`, and the browser falls back to live AniList only as a
 background refresh — a failed live call never blanks a chart that has a
-snapshot. Schedules, search, details, finder and quiz run live on AniList.
+snapshot. Schedules, details, finder and quiz run live on AniList; search
+runs live first and falls back to the baked snapshot search index when
+AniList is unreachable. Seasons follow AniList's own convention — December
+counts as the following year's Winter (December 2026 is Winter 2027).
 AniMint hosts no episodes and no database;
 every anime and manga title page carries a "▶ Watch — Officially" /
 "▶ Read — Officially" section built from AniList's own external links, and free
@@ -31,8 +34,9 @@ python3 make_og.py     # regenerates og-image.png (only when the brand art chang
 ```
 
 Static output is committed alongside `build.py` (Cloudflare Pages serves the repo
-root). Live sections live in `assets/js/app.js`; the Adsterra scaffold is
-`assets/js/ads.js` (empty config until the site is registered — slots self-remove).
+root). Live sections live in `assets/js/app.js`; ads are served by
+`assets/js/ads.js` — Adsterra, wired live on 4 Dec 2026 (site 6251374);
+empty slots self-remove.
 
 Brand: electric violet `#BF00FF` on near-black. Data credit: AniList (live) +
 Kitsu (build-time snapshot).

@@ -10,12 +10,12 @@ is Kitsu.)
 Legal line: AniMint never hosts episodes — information and tools only, with
 official streaming links from the API and a link out to Dreamland for legal
 public-domain watching."""
-import json, os
+import datetime, json, os
 
 BASE = "https://animint.pages.dev"
 NAME = "AniMint"
 COLOR = "#BF00FF"
-LASTMOD = "2026-12-06"
+LASTMOD = datetime.date.today().isoformat()
 INDEXNOW_KEY = "e7a7d55e677216c5f05a5e1b66520ec0"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -44,7 +44,7 @@ SISTERS = [
     ("Dreamland Audio", "#FF6A00", "https://dreamland-audio.pages.dev",
      "Free public-domain audiobooks with chapter players"),
     ("Playpocket", "#FF1744", "https://playpocket.pages.dev",
-     "200 free browser games, no downloads"),
+     "300 free browser games, no downloads"),
 ]
 
 LOGO_SVG = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
@@ -55,11 +55,12 @@ def esc(s):
     return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
-def head(title, desc, path, ld=None, extra=""):
+def head(title, desc, path, ld=None, extra="", robots="index, follow", canonical=True):
     ld_html = ""
     if ld:
         blocks = ld if isinstance(ld, list) else [ld]
         ld_html = "".join('<script type="application/ld+json">\n' + json.dumps(b, indent=1) + "\n</script>\n" for b in blocks)
+    canonical_html = ('<link rel="canonical" href="' + BASE + path + '">\n') if canonical else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -67,38 +68,38 @@ def head(title, desc, path, ld=None, extra=""):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="{robots}">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-H071KY7DSS"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-H071KY7DSS');</script>
-<link rel="canonical" href="{BASE}{path}">
+{canonical_html}
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="{BASE}/og-image.png?v=20261208l1">
+<meta property="og:image" content="{BASE}/og-image.png?v=20261208p2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="{BASE}/og-image.png?v=20261208l1">
+<meta name="twitter:image" content="{BASE}/og-image.png?v=20261208p2">
 <meta name="theme-color" content="{COLOR}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png?v=20261208l1">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261208l1">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261208l1">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261208l1">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261208l1">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261208l1">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png?v=20261208p2">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261208p2">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261208p2">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261208p2">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261208p2">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261208p2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=20261208d2">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261208p2">
 {ld_html}{extra}</head>
 """
 
@@ -109,7 +110,7 @@ def header(current):
     return f"""<body>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.svg?v=20261208l1" alt="AniMint logo" width="96" height="96"></span>Ani<em>Mint</em></a>
+    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.svg?v=20261208p2" alt="AniMint logo" width="96" height="96"></span>Ani<em>Mint</em></a>
     <nav class="main-nav" aria-label="Main">{links}</nav>
   </div>
 </header>
@@ -172,7 +173,7 @@ FLEET = [
         ("PehchanPhoto", "https://pehchanphoto.pages.dev", "ID photo maker"),
     ]),
     ("Fun & Entertainment", [
-        ("Playpocket", "https://playpocket.pages.dev", "200 free browser games"),
+        ("Playpocket", "https://playpocket.pages.dev", "300 free browser games"),
         ("Dreamland", "https://dreamlandhd.pages.dev", "Free legal movies & anime"),
         ("Dreamland Audio", "https://dreamland-audio.pages.dev", "Free audiobooks read aloud"),
         ("AniMint", "https://animint.pages.dev", "Anime charts, seasons & manga"),
@@ -195,7 +196,7 @@ def fleet_directory():
         if items:
             groups += f'<div class="fleet-group"><h3>{esc(gname)}</h3><ul>{items}</ul></div>'
     return f"""
-    <section class="block fleetdir" id="all-our-websites">
+    <section data-reveal class="block fleetdir" id="all-our-websites">
       <h2>All our websites</h2>
       <p class="muted">Every free site we make \u2014 no sign-up anywhere.</p>
       <div class="fleet-grid">{groups}</div>
@@ -234,8 +235,8 @@ def footer():
     For legal free watching, see Dreamland. AniMint is not affiliated with AniList or Kitsu.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=20261208l1"></script>
-<script src="/assets/js/app.js?v=20261208l1"></script>
+<script src="/assets/js/ads.js?v=20261208p2"></script>
+<script src="/assets/js/app.js?v=20261208p2"></script>
 </body>
 </html>"""
 
@@ -288,7 +289,7 @@ def home():
         <a href="/gems/">Hidden gems</a>
         <a href="/quiz/">Play the quiz</a>
       </nav>
-      <img class="hero-art" src="/assets/img/hero.jpg?v=20261208l1" width="1600" height="900"
+      <img class="hero-art" src="/assets/img/hero.jpg?v=20261208p2" width="1600" height="900"
         alt="Original AniMint key visual: anime friends on a night rooftop above a violet neon city, watching glowing countdown clocks for the next episode">
       <div class="stats">
         <div class="stat"><span class="num">49</span><span class="lbl">pages of charts, tools and guides</span></div>
@@ -298,22 +299,22 @@ def home():
       <p class="src">Show data, scores and artwork from <strong>AniList</strong> · build-time catalogue snapshot from <strong>Kitsu</strong>.</p>
     </div>
 
-    <section class="block">
+    <section data-reveal class="block">
       <div class="cotd" id="cotd"><p class="muted">Loading today's character…</p></div>
     </section>
 
-    <section class="block tint">
+    <section data-reveal class="block tint">
       <div class="section-head"><span class="eyebrow">Today</span><h2>Airing today</h2><a class="more" href="/schedule/">Full weekly schedule →</a></div>
       <p class="muted">The most-followed shows with an episode today, and a live countdown to each drop (Japan time).</p>
       <div id="airing-today"></div>
     </section>
     {adslot("page-top")}
-    <section class="block">
+    <section data-reveal class="block">
       <div class="section-head"><span class="eyebrow">Season chart</span><h2>This season's chart</h2><a class="more" href="/season/">Browse the whole season →</a></div>
       <div id="season-now"></div>
     </section>
 
-    <section class="block tint">
+    <section data-reveal class="block tint">
       <div class="section-head"><span class="eyebrow">Tools</span><h2>Find your next obsession</h2></div>
       <div class="features">
         <div class="fcard"><a href="/finder/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Recommendation Finder</h3>
@@ -341,18 +342,18 @@ def home():
       </div>
     </section>
 
-    <section class="block">
+    <section data-reveal class="block">
       <div class="section-head"><span class="eyebrow">This week</span><h2>Trending now</h2><a class="more" href="/trending/">Trending + next-season hype →</a></div>
       <p class="muted">What the whole AniList community is watching and talking about this week — ranked by AniList's live trending score.</p>
       <div id="trending-strip"></div>
     </section>
 
-    <section class="block tint">
+    <section data-reveal class="block tint">
       <div class="section-head"><span class="eyebrow">All time</span><h2>Top anime of all time</h2><a class="more" href="/top/">Full chart →</a></div>
       <div id="top-strip"></div>
     </section>
 
-    <section class="block">
+    <section data-reveal class="block">
       <div class="section-head"><span class="eyebrow">Watch free</span><h2>Watch the classics free, on Dreamland</h2><a class="more" href="https://dreamlandhd.pages.dev/category/anime/" target="_blank" rel="noopener">All free legal anime →</a></div>
       <p class="muted">AniMint tracks anime; our sister site <strong>Dreamland</strong> actually <em>hosts</em> the classics — public-domain anime
       you can stream free and legally in its own player, no sign-up: the 1917 <em>Namakura Gatana</em> (the oldest surviving anime),
@@ -364,7 +365,7 @@ def home():
         <a class="btn ghost" href="https://dreamlandhd.pages.dev/category/anime/" target="_blank" rel="noopener">Dreamland Anime Hub</a>
       </p>
     </section>
-    <section class="block closing">
+    <section data-reveal class="block closing">
       <span class="eyebrow">Start here</span>
       <h2>Every anime season, one fresh hub.</h2>
       <p>Open this season's chart, set your countdowns, and find the show everyone
@@ -379,15 +380,34 @@ def home():
     {fleet_directory()}
   </div>
 </main>"""
-    PAGES.append(page("/", "/", "AniMint — Seasonal Anime Charts, Schedules, Episode Countdowns & Quiz",
-                      "AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top anime rankings, a recommendation finder and a quiz. Live AniList data.", body, ld))
+    PAGES.append(page("/", "/", "AniMint — Anime Charts, Schedules & Episode Countdowns",
+                      "AniMint is the free anime fan hub: seasonal charts, airing schedules with episode countdowns, top rankings, a recommendation finder and a quiz.", body, ld))
+
+
+def snapshot_itemlist_ld(list_name, filename):
+    """ItemList JSON-LD built from a baked snapshot's first page
+    (assets/data/<filename>): display title = english else romaji,
+    detail URL = /anime/?id=<idMal if present else AniList id>."""
+    try:
+        with open(os.path.join(ROOT, "assets", "data", filename), encoding="utf-8") as f:
+            media = json.load(f).get("Page", {}).get("media", [])
+    except (OSError, ValueError):
+        return None
+    entries = []
+    for m in media:
+        t = m.get("title") or {}
+        label = t.get("english") or t.get("romaji")
+        cid = m.get("idMal") or m.get("id")
+        if label and cid:
+            entries.append((label, f"/anime/?id={cid}"))
+    return itemlist_ld(list_name, entries) if entries else None
 
 
 def season_page():
     body = f"""
 <main data-page="season">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1 id="season-title">Seasonal Anime Chart</h1>
       <p class="muted" style="max-width:46em">Every anime airing in the selected season, straight from AniList.
       Pick a season and year to time-travel — or plan ahead with next season's announcements.</p>
@@ -401,7 +421,7 @@ def season_page():
       <div id="season-grid"></div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>How anime seasons work</h2>
       <p>Anime runs in four seasons a year — Winter (January–March), Spring (April–June), Summer (July–September) and
       Fall (October–December) — and most shows air one episode a week for about three months (one “cour”).
@@ -410,19 +430,20 @@ def season_page():
   </div>
 </main>"""
     PAGES.append(page("/season/", "/season/", "Seasonal Anime Chart — What's Airing This Season | AniMint",
-                      "Browse the full seasonal anime chart: every show airing this season with scores, episode counts and genres — plus past and future seasons. Live data on AniMint.", body))
+                      "Browse the full seasonal anime chart: every show airing this season with scores, episode counts and genres — plus past and future seasons. Live data on AniMint.", body,
+                      snapshot_itemlist_ld("Fall 2026 Seasonal Anime Chart", "season-fall-2026-p1.json")))
 
 
 def top_page():
     body = f"""
 <main data-page="top">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Top Anime Charts</h1>
       <p class="muted" style="max-width:46em">Ranked by millions of AniList fans. Switch charts to see the
       all-time greats, what's hot while it airs, the most popular titles ever, or the most anticipated upcoming shows —
-      then split any chart by format: TV series, movies, or OVA &amp; specials. Every chart pages through the
-      whole AniList catalogue, not just a fixed top 100.</p>
+      then split any chart by format: TV series, movies, or OVA &amp; specials. Every chart starts instantly
+      from a baked top-100 snapshot and pages through the full AniList catalogue when the live database answers.</p>
       <div class="chiptabs" role="group" aria-label="Chart">
         <button data-top-btn="" aria-pressed="true">All-time top</button>
         <button data-top-btn="airing" aria-pressed="false">Top airing</button>
@@ -442,14 +463,15 @@ def top_page():
   </div>
 </main>"""
     PAGES.append(page("/top/", "/top/", "Top Anime of All Time — Ranked by Fans | AniMint",
-                      "The top anime charts: all-time highest rated, top airing right now, most popular and most anticipated upcoming anime — ranked live from AniList scores on AniMint.", body))
+                      "The top anime charts: all-time highest rated, top airing, most popular and most anticipated upcoming anime — ranked from AniList scores on AniMint.", body,
+                      snapshot_itemlist_ld("Top Anime of All Time", "top-rated-all-p1.json")))
 
 
 def movies_page():
     body = f"""
 <main data-page="movies">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Top Anime Movies</h1>
       <p class="muted" style="max-width:46em">The greatest anime films ever made, ranked live from AniList fan scores —
       from Ghibli masterpieces to modern blockbusters. Switch to Most Popular for the films the most fans have actually watched.
@@ -466,7 +488,8 @@ def movies_page():
   </div>
 </main>"""
     PAGES.append(page("/movies/", "/movies/", "Top Anime Movies of All Time — Ranked by Fans | AniMint",
-                      "The top anime movies chart: the highest-rated and most popular anime films of all time, ranked live from AniList scores on AniMint — plus where the free legal classics stream.", body))
+                      "The top anime movies chart: the highest-rated and most popular anime films ever, ranked from AniList scores — plus where the free legal classics stream.", body,
+                      snapshot_itemlist_ld("Top Anime Movies", "movies-rated-p1.json")))
 
 
 def schedule_page():
@@ -475,15 +498,16 @@ def schedule_page():
     body = f"""
 <main data-page="schedule">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Weekly Airing Schedule</h1>
-      <p class="muted" style="max-width:46em">Anime airs on Japan time — this schedule follows the Japanese broadcast week,
-      and every show carries a live countdown to its next episode so you never miss a drop.</p>
+      <p class="muted" style="max-width:46em">Anime airs on Japan time, but this schedule shows times in your own
+      timezone first, with Japan time alongside — and every show carries a live countdown to its next
+      episode so you never miss a drop.</p>
       <div class="daytabs" role="group" aria-label="Day of week">{tabs}</div>
       <div id="sched-list"></div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>Reading the countdowns</h2>
       <p>Most anime episodes air weekly in Japan between about 23:00 and 02:00 Japan time. The countdown on each show
       counts to the next Japanese broadcast; official streaming services usually publish the episode with subtitles
@@ -491,8 +515,8 @@ def schedule_page():
     </section>
   </div>
 </main>"""
-    PAGES.append(page("/schedule/", "/schedule/", "Anime Airing Schedule — Weekly Calendar & Episode Countdowns | AniMint",
-                      "The weekly anime airing schedule by day with live next-episode countdowns for every show, Japan broadcast times, scores and episode counts. Never miss an episode — AniMint.", body))
+    PAGES.append(page("/schedule/", "/schedule/", "Anime Airing Schedule & Episode Countdowns | AniMint",
+                      "The weekly anime airing schedule by day, with live next-episode countdowns, Japan broadcast times, scores and episode counts. Never miss an episode.", body))
 
 
 # AniList genre names (the finder and gems filters query genre_in by name).
@@ -508,7 +532,7 @@ def finder_page():
     body = f"""
 <main data-page="finder">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>What Should You Watch?</h1>
       <p class="muted" style="max-width:46em">The recommendation finder. Choose up to three genres, narrow by format
       and length of commitment, and AniMint returns the highest-rated matches from AniList.</p>
@@ -548,14 +572,14 @@ def quiz_page():
     body = f"""
 <main data-page="quiz">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Guess the Anime Quiz</h1>
       <p class="muted" style="max-width:46em">Eight rounds. Each round hides a famous anime behind a blurred poster —
       guess from the artwork alone, or spend hints to make it clearer. The posters come from the all-time top anime chart,
       so every answer is a show worth watching.</p>
       <div class="quizbox" id="quiz-stage">
         <h3>Ready?</h3>
-        <p class="muted">Posters load live from AniList. No sign-up, no timer — just you and your fandom.</p>
+        <p class="muted">The quiz pool comes from the baked top chart snapshot. No sign-up, no timer — just you and your fandom.</p>
         <button class="btn" id="quiz-start">Start the quiz</button>
       </div>
     </section>
@@ -563,26 +587,26 @@ def quiz_page():
   </div>
 </main>"""
     PAGES.append(page("/quiz/", "/quiz/", "Guess the Anime Quiz — Blurred Poster Challenge | AniMint",
-                      "Play the guess-the-anime quiz on AniMint: identify famous anime from blurred posters, spend hints to reveal more, and score out of eight. Posters from the all-time top chart.", body))
+                      "Play the guess-the-anime quiz on AniMint: identify famous anime from blurred posters, spend hints to reveal more, and score out of eight rounds.", body))
 
 
 def search_page():
     body = f"""
 <main data-page="search">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1 id="search-title">Search anime &amp; manga</h1>
       {search_form()}
       <div id="search-grid"></div>
     </section>
-    <section class="block">
+    <section data-reveal class="block">
       <h2 id="search-manga-title">Manga results</h2>
       <div id="search-manga-grid"></div>
     </section>
   </div>
 </main>"""
     PAGES.append(page("/search/", "", "Search Anime & Manga — AniMint",
-                      "Search the whole AniList database by title on AniMint: anime and manga with scores, episodes, chapters, genres and full title pages with watch orders and official watch/read links.", body))
+                      "Search the AniList database by title on AniMint: anime and manga with scores, episodes, genres and full title pages with watch orders and official links.", body))
 
 
 def anime_page():
@@ -591,21 +615,22 @@ def anime_page():
   <div class="wrap">
     <div id="detail"></div>
     {adslot("page-bottom")}
-    <section class="block">
+    <section data-reveal class="block">
       <p class="muted small">Looking for where to watch? Title pages list official streaming links from AniList.
       For free legal classics and public-domain anime, visit <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Dreamland</a>.</p>
     </section>
   </div>
 </main>"""
     PAGES.append(page("/anime/", "", "Anime Details — AniMint",
-                      "Full anime details on AniMint: synopsis, score, episodes, studio, main characters, franchise watch order and official streaming links, live from AniList.", body))
+                      "Full anime details on AniMint: synopsis, score, episodes, studio, main characters, franchise watch order and official streaming links, live from AniList.", body,
+                      crumb3_ld("Top Anime", "/top/", "Anime Details", "/anime/")))
 
 
 def trending_page():
     body = f"""
 <main data-page="trending">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Trending Anime — What Everyone Is Watching Now</h1>
       <p class="muted" style="max-width:46em">Ranked by AniList's live trending score: the shows the whole
       community is watching, scoring and talking about this week. Trending is not the same as top-rated —
@@ -613,7 +638,7 @@ def trending_page():
       <div id="trend-grid"></div>
     </section>
     {adslot("page-top")}
-    <section class="block">
+    <section data-reveal class="block">
       <div class="section-head"><h2>Next season — most anticipated</h2></div>
       <p class="muted" style="max-width:46em">The upcoming season's most-followed titles, straight from AniList.
       This is the hype chart: the sequels everyone is waiting for and the new premieres fans have already
@@ -621,7 +646,7 @@ def trending_page():
       <div id="anticip-grid"></div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>Trending vs top rated</h2>
       <p>A classic from 2009 can sit at the top of the all-time chart forever — trending answers a different
       question: <strong>what is hot this week</strong>. A show trends when lots of fans start it, score it and
@@ -639,7 +664,7 @@ def upcoming_page():
     body = f"""
 <main data-page="upcoming">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Upcoming Anime &amp; Manga</h1>
       <p class="muted" style="max-width:46em">Everything that has been announced but not released yet —
       new seasons, films and manga launches — with <b>when</b> each one arrives. Where an exact release
@@ -651,14 +676,14 @@ def upcoming_page():
       <div id="upcoming-anime"></div>
     </section>
     {adslot("page-bottom")}
-    <section class="block">
+    <section data-reveal class="block">
       <h2>Manga</h2>
       <p class="muted" style="max-width:46em">Announced manga, light novels and one-shots that have not
       started publishing yet. Manga announcements often carry no date at all — when the publishers set
       one, it will show here.</p>
       <div id="upcoming-manga"></div>
     </section>
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>How the dates work</h2>
       <p>Release dates come from the Kitsu catalogue snapshot this site is built with, refreshed live
       from AniList when it answers. A countdown is a promise: it only appears when the source lists a
@@ -671,15 +696,15 @@ def upcoming_page():
     </section>
   </div>
 </main>"""
-    PAGES.append(page("/upcoming/", "/upcoming/", "Upcoming Anime & Manga — Release Dates & Countdowns | AniMint",
-                      "Every announced but unreleased anime and manga with its release date and a live countdown — exact dates only where officially announced, seasons and years shown honestly where not. On AniMint.", body, crumb_ld("Upcoming", "/upcoming/")))
+    PAGES.append(page("/upcoming/", "/upcoming/", "Upcoming Anime & Manga — Dates & Countdowns | AniMint",
+                      "Announced, unreleased anime and manga with release dates and live countdowns — exact dates only where officially announced, seasons shown honestly where not.", body, crumb_ld("Upcoming", "/upcoming/")))
 
 
 def mylist_page():
     body = f"""
 <main data-page="mylist">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>My Anime List — No Sign-Up</h1>
       <p class="muted" style="max-width:46em">Your personal watchlist, saved only in this browser — no account,
       no password, nothing sent anywhere. Open any anime's title page and tap <strong>＋ Add to My List</strong>
@@ -688,7 +713,7 @@ def mylist_page():
       <div id="mylist-grid"></div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>Why no account?</h2>
       <p>The big databases make you register before you can track a single show. AniMint's list is deliberately
       simpler: it is stored in your own browser (localStorage), works instantly, and AniMint never sees it.
@@ -705,7 +730,7 @@ def watchlist_page():
     body = f"""
 <main data-page="watchlist">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>My Watchlist &amp; Episode Tracker — No Sign-Up</h1>
       <p class="muted" style="max-width:46em">Save any anime with the <strong>🔖 Save to Watchlist</strong> button on its
       card or title page, then count the episodes you have watched with the tracker below. Your watchlist and
@@ -715,7 +740,7 @@ def watchlist_page():
       <div id="watchlist-list"></div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>How the episode totals stay honest</h2>
       <p>A progress bar only appears when the title's own card or title page stated an episode count at the
       moment you saved it — that is the count the tracker shows. A title whose page states no total (for
@@ -726,7 +751,7 @@ def watchlist_page():
   </div>
 </main>"""
     PAGES.append(page("/watchlist/", "/watchlist/", "My Watchlist & Episode Tracker — No Sign-Up | AniMint",
-                      "Your personal AniMint watchlist and episode tracker: save anime from any card or title page and count episodes watched, stored only in your browser. Totals shown only where the title's page states them. Free forever.", body, crumb_ld("Watchlist", "/watchlist/")))
+                      "Your AniMint watchlist and episode tracker: save anime and count episodes watched, stored only in your browser — totals only where a title page states them.", body, crumb_ld("Watchlist", "/watchlist/")))
 
 
 def crumb_ld(name, path):
@@ -744,7 +769,7 @@ def manga_page():
     body = f"""
 <main data-page="manga">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Top Manga Charts</h1>
       <p class="muted" style="max-width:46em">The manga fans rate highest — the source material behind half the anime
       on this site, ranked live from AniList. Open any title for its full page: synopsis, chapters, volumes,
@@ -766,7 +791,7 @@ def manga_page():
       </div>
       <div id="manga-grid"></div>
     </section>
-    <section class="block">
+    <section data-reveal class="block">
       <h2>✦ Dreamland Originals — a manga our own team made</h2>
       <p class="muted" style="max-width:46em">AniMint charts everyone else's manga — but our sister site Dreamland now
       publishes an original of its own. <b>Cindervow</b> is a dark-fantasy manga: three hundred years after the sun died,
@@ -775,7 +800,7 @@ def manga_page():
       <p><a href="https://dreamlandhd.pages.dev/originals/cindervow/"><b>Read Cindervow free on Dreamland →</b></a></p>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>Why read the manga?</h2>
       <p>Most anime adapts a manga — and most adaptations cover only part of the story. The manga is usually years
       ahead, drawn by the original creator, and finished long before the anime catches up (if it ever does).
@@ -795,21 +820,22 @@ def manga_title_page():
   <div class="wrap">
     <div id="manga-detail"></div>
     {adslot("page-bottom")}
-    <section class="block">
+    <section data-reveal class="block">
       <p class="muted small">AniMint never hosts manga chapters or scans — title pages show facts, characters,
       reading order and recommendations. Read manga through official publishers and apps, or your local library.</p>
     </section>
   </div>
 </main>"""
     PAGES.append(page("/manga/title/", "/manga/", "Manga Details — AniMint",
-                      "Full manga details on AniMint: synopsis, score, chapters, volumes, authors, characters, reading order, official reading links and fan recommendations, live from AniList.", body))
+                      "Full manga details on AniMint: synopsis, score, chapters, volumes, authors, characters, reading order and official reading links, live from AniList.", body,
+                      crumb3_ld("Top Manga", "/manga/", "Manga Details", "/manga/title/")))
 
 
 def characters_page():
     body = f"""
 <main data-page="characters">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Top Anime Characters</h1>
       <p class="muted" style="max-width:46em">The characters fans love most, ranked by how many AniList users
       call them a favourite. Open any character for their full page — biography, voice actors in every language,
@@ -829,21 +855,22 @@ def character_page():
   <div class="wrap">
     <div id="character-detail"></div>
     {adslot("page-bottom")}
-    <section class="block">
+    <section data-reveal class="block">
       <p class="muted small">Character data, artwork and voice credits come from AniList.
       AniMint hosts no episodes — open any appearance to reach that title's page with official streaming links.</p>
     </section>
   </div>
 </main>"""
     PAGES.append(page("/character/", "/characters/", "Character Details — AniMint",
-                      "Full anime character pages on AniMint: biography, Japanese and English voice actors, every anime and manga appearance, and fan favourite counts from AniList.", body))
+                      "Full anime character pages on AniMint: biography, Japanese and English voice actors, every anime and manga appearance, and fan favourite counts from AniList.", body,
+                      crumb3_ld("Top Characters", "/characters/", "Character Details", "/character/")))
 
 
 def archive_page():
     body = f"""
 <main data-page="archive">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1 id="archive-title">Seasonal Archive</h1>
       <p class="muted" style="max-width:46em">Anime history, one season at a time. Pick any season back to 1970 and
       see what aired, what scored, and what fans still rewatch today — or use the quick jumps to land on the season
@@ -864,7 +891,7 @@ def archive_page():
       <div id="archive-grid"></div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>Digging through the archive</h2>
       <p>Old seasons are where the classics hide: the further back you go, the more the chart is pure reputation —
       shows that survived decades of rewatches. Scores on older titles come from fans who sought them out, so compare
@@ -882,11 +909,11 @@ def gems_page():
     body = f"""
 <main data-page="gems">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Hidden Gem Anime</h1>
       <p class="muted" style="max-width:46em">Great anime is not always famous anime. AniMint digs for titles the
       fans who found them scored <strong>8 or higher</strong> — but that only a small crowd has ever watched.
-      Every gem below is live-dug from AniList: high score, small audience, sorted by score.</p>
+      Every gem below starts from AniMint's baked snapshot and refreshes live when AniList answers: high score, small audience, sorted by score.</p>
       <div class="pickbox">
         <h3>Narrow the dig</h3>
         <div>
@@ -901,7 +928,7 @@ def gems_page():
       <div id="gems-results"></div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>Why gems stay hidden</h2>
       <p>Some shows aired before streaming existed, some never got marketed outside Japan, and some were simply
       unlucky enough to share a season with a giant. Their scores survived because the small audience that found
@@ -911,7 +938,7 @@ def gems_page():
   </div>
 </main>"""
     PAGES.append(page("/gems/", "/finder/", "Hidden Gem Anime — Great Shows Nobody Watched | AniMint",
-                      "Hidden gem anime on AniMint: series and movies scored 8+ by fans but watched by few — dug up live from AniList. Find the classic you missed.", body, crumb_ld("Hidden Gem Anime", "/gems/")))
+                      "Hidden gem anime on AniMint: series and movies scored 8+ by fans but watched by few — from the baked snapshot, refreshed live. Find the classic you missed.", body, crumb_ld("Hidden Gem Anime", "/gems/")))
 
 
 def crumb3_ld(mid_name, mid_path, name, path):
@@ -1145,23 +1172,23 @@ def scenes_hub():
     body = f"""
 <main>
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Legendary Anime Scenes</h1>
       <p class="muted" style="max-width:46em">Every fan carries a shortlist of scenes they would show a sceptic to
       explain why anime matters. This is ours — twenty moments across four decades, written up spoiler-light:
       what the moment is, where to find it, and why it still lands. Two collections to start; the argument in the
       comments of your heart is part of the fun.</p>
       <div class="guide-grid">
-        <div class="fcard"><a href="/scenes/heroic/"><img class="card-art" src="/assets/img/genre-action.jpg?v=20261208l1" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a heroic sword clash, made for AniMint"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><h3>Most Heroic Moments</h3>
+        <div class="fcard"><a href="/scenes/heroic/"><img class="card-art" src="/assets/img/genre-action.jpg?v=20261208p2" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a heroic sword clash, made for AniMint"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><h3>Most Heroic Moments</h3>
           <p>Last stands, impossible arrivals and sacrifices that redefined their series — ten scenes where a
           character becomes a legend.</p></a></div>
-        <div class="fcard"><a href="/scenes/emotional/"><img class="card-art" src="/assets/img/genre-drama.jpg?v=20261208l1" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a rainy station farewell, made for AniMint"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
+        <div class="fcard"><a href="/scenes/emotional/"><img class="card-art" src="/assets/img/genre-drama.jpg?v=20261208p2" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a rainy station farewell, made for AniMint"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
           <p>Goodbyes, letters and funerals that emptied tissue boxes worldwide — ten scenes fans still cannot
           watch with dry eyes.</p></a></div>
       </div>
     </section>
     {adslot("page-top")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>Most Heroic Moments — the ten</h2>
       <ul>{heroic_names}</ul>
       <p><a href="/scenes/heroic/">Read the heroic collection →</a></p>
@@ -1169,7 +1196,7 @@ def scenes_hub():
       <ul>{emotional_names}</ul>
       <p><a href="/scenes/emotional/">Read the emotional collection →</a></p>
     </section>
-    <section class="block">
+    <section data-reveal class="block">
       <div class="section-head"><h2>More legendary lists</h2></div>
       <div class="features">
         <div class="fcard"><a href="/top-episodes/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></div><h3>Legendary Episodes</h3>
@@ -1183,7 +1210,7 @@ def scenes_hub():
     {adslot("page-bottom")}
   </div>
 </main>"""
-    PAGES.append(page("/scenes/", "/scenes/", "Legendary Anime Scenes — Most Heroic & Most Emotional Moments | AniMint",
+    PAGES.append(page("/scenes/", "/scenes/", "Legendary Anime Scenes — Heroic & Emotional | AniMint",
                       "AniMint's legendary scenes: the most heroic moments and the most emotional moments in anime history, written up spoiler-light with the episodes to find them in.", body, [ld_crumb, ld_items]))
 
 
@@ -1194,7 +1221,7 @@ def scenes_collection(slug, title, entries, other_slug, other_title, intro, cros
     body = f"""
 <main>
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <p class="muted small"><a href="/scenes/">← All legendary scenes</a></p>
       <h1>{esc(title)}</h1>
       <p class="muted" style="max-width:46em">{intro}</p>
@@ -1206,7 +1233,7 @@ def scenes_collection(slug, title, entries, other_slug, other_title, intro, cros
       </div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>Keep going</h2>
       <p>{cross_text}</p>
       <p>Disagree with the list? That is the correct response — every fan's ten is different. The
@@ -1306,7 +1333,7 @@ def legendary_episodes_page():
     body = f"""
 <main>
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Legendary Anime Episodes</h1>
       <p class="muted" style="max-width:46em">Whole series get ranked everywhere — but every fan also carries a
       shortlist of single episodes they would call perfect: the finales, the turning points, the twenty-four
@@ -1319,7 +1346,7 @@ def legendary_episodes_page():
 {entries}      </div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>Why single episodes spike</h2>
       <p>A series score is an average of everything; a legendary episode is a spike of feeling. The episodes on
       this list are almost never the quiet ones — they are the payoff episodes: the fight the season promised,
@@ -1329,8 +1356,8 @@ def legendary_episodes_page():
     </section>
   </div>
 </main>"""
-    PAGES.append(page("/top-episodes/", "/top/", "Legendary Anime Episodes — The Ones Fans Call Perfect | AniMint",
-                      "AniMint's legendary episodes: the single anime episodes fans call perfect — the finales, turning points and payoffs a whole fandom still talks about. Editorial picks.", body, [ld, items]))
+    PAGES.append(page("/top-episodes/", "/top/", "Legendary Anime Episodes Fans Call Perfect | AniMint",
+                      "AniMint's legendary episodes: the single anime episodes fans call perfect — finales, turning points and payoffs a whole fandom still talks about.", body, [ld, items]))
 
 
 def openings_page():
@@ -1352,7 +1379,7 @@ def openings_page():
     body = f"""
 <main>
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Legendary Anime Openings</h1>
       <p class="muted" style="max-width:46em">Ninety seconds, once a week, for years — the opening theme is the
       part of an anime fans hear more than any scene in it. These twelve defined their series: the songs a whole
@@ -1362,7 +1389,7 @@ def openings_page():
 {entries}      </div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>The other ninety seconds</h2>
       <p>Openings get the glory, but plenty of endings are just as beloved — and the scenes between them matter
       most of all. Continue with the <a href="/scenes/">legendary scenes</a> collections: the
@@ -1372,7 +1399,7 @@ def openings_page():
     </section>
   </div>
 </main>"""
-    PAGES.append(page("/openings/", "/scenes/", "Legendary Anime Openings — The Songs That Defined Their Series | AniMint",
+    PAGES.append(page("/openings/", "/scenes/", "Legendary Anime Openings — Iconic Theme Songs | AniMint",
                       "The legendary anime opening songs: Tank!, Gurenge, A Cruel Angel's Thesis and more — the artists behind them and why each theme defined its series. AniMint.", body, [crumb, items]))
 
 
@@ -1421,6 +1448,30 @@ ALL_GENRES = GENRES + MORE_GENRES
 ART_GENRE_SLUGS = {s for _, s, _, _, _ in GENRES}
 
 
+# One truthful appeal phrase per genre, woven into each genre page's meta
+# description so the 17 genre descriptions read distinctly (not template
+# duplicates that differ only by the genre word).
+GENRE_DESCRIPTORS = {
+    "action": "high-energy battles and heroic showdowns",
+    "adventure": "epic journeys and worlds bigger than the map",
+    "comedy": "school chaos, deadpan gags and jokes per minute",
+    "drama": "grief, ambition and stories that stay with you",
+    "fantasy": "magic systems, ancient worlds and slow-burn quests",
+    "horror": "slow dread, curses and things that stay buried",
+    "mahou-shoujo": "magical girls facing the real cost of power",
+    "mecha": "giant robots carrying even bigger questions",
+    "music": "bands, idols and the grind behind the stage",
+    "mystery": "locked rooms, fair-play clues and careful detectives",
+    "psychological": "mind games where the battlefield is the self",
+    "romance": "slow burns, first loves and earned confessions",
+    "sci-fi": "time travel, mecha and what makes us human",
+    "slice-of-life": "quiet days and warm, low-stakes friendships",
+    "sports": "training arcs, rivalries and one last match point",
+    "supernatural": "ghosts, gods and bargains with fine print",
+    "thriller": "cat-and-mouse tension that refuses to blink",
+}
+
+
 def genre_pages():
     glinks = " · ".join(f'<a href="/genre/{s}/">{n}</a>' for _, s, n, _, _ in ALL_GENRES)
     for gid, slug, name, tagline, blurb in ALL_GENRES:
@@ -1431,12 +1482,12 @@ def genre_pages():
                 {"@type": "ListItem", "position": 2, "name": f"Best {name} Anime", "item": f"{BASE}/genre/{slug}/"},
             ],
         }
-        art = (f'<img class="genre-art" src="/assets/img/genre-{slug}.jpg?v=20261208l1" width="1600" height="700" loading="lazy" '
+        art = (f'<img class="genre-art" src="/assets/img/genre-{slug}.jpg?v=20261208p2" width="1600" height="700" loading="lazy" '
                f'alt="Original {name} anime-style illustration, made for AniMint">') if slug in ART_GENRE_SLUGS else ""
         body = f"""
 <main data-page="genre" data-genre-name="{name}">
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Best {name} Anime</h1>
       <p class="muted" style="max-width:46em">{esc(tagline)}</p>
       {art}
@@ -1449,7 +1500,7 @@ def genre_pages():
       <div id="genre-grid"></div>
     </section>
     {adslot("page-bottom")}
-    <section class="block article">
+    <section data-reveal class="block article">
       <h2>About {name} anime</h2>
       <p>{esc(blurb)}</p>
       <p>Want the chart to bend to your taste instead? Combine {name} with up to two more genres in the
@@ -1460,8 +1511,8 @@ def genre_pages():
     </section>
   </div>
 </main>"""
-        PAGES.append(page(f"/genre/{slug}/", "", f"Best {name} Anime — Top Rated {name} Series & Movies | AniMint",
-                          f"The best {name.lower()} anime ranked by fan score: top-rated series and movies with episode counts and full title pages. Live AniList data on AniMint.", body, ld))
+        PAGES.append(page(f"/genre/{slug}/", "", f"Best {name} Anime — Top Rated | AniMint",
+                          f"Best {name} anime ranked by fan score — {GENRE_DESCRIPTORS[slug]}. Top series and movies with full title pages, live from AniList.", body, ld))
 
 
 def faq_ld(pairs):
@@ -1480,7 +1531,7 @@ def guides_index():
     body = f"""
 <main>
   <div class="wrap">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Anime Guides</h1>
       <p class="muted" style="max-width:46em">Plain-language guides for the questions every fan asks —
       how seasons work, how to watch long franchises in order, and where to start if you are brand new.</p>
@@ -1497,7 +1548,7 @@ def guides_index():
           <p>What an AniList score really means, why 7 is average, how a score differs from popularity, and what age ratings actually allow.</p></a></div>
       </div>
     </section>
-    <section class="block">
+    <section data-reveal class="block">
       <h2>Lists &amp; legends</h2>
       <p class="muted" style="max-width:46em">Not guides, exactly — the hall-of-fame lists fans come back to:
       the scenes that defined heroism and heartbreak, the single episodes rated above all others, and the opening
@@ -1511,16 +1562,17 @@ def guides_index():
           <p>Twelve opening themes that defined their series — song, artist and the story behind each one.</p></a></div>
       </div>
     </section>
-    <section class="block">
+    {adslot("page-bottom")}
+    <section data-reveal class="block">
       <h2>Browse by genre</h2>
       <div class="guide-grid">
-        {''.join(f'<div class="fcard"><a href="/genre/{s}/"><img class="card-art" src="/assets/img/genre-{s}.jpg?v=20261208l1" width="1600" height="700" loading="lazy" alt="Original {n} anime-style illustration, made for AniMint"><h3>Best {n} Anime</h3><p>{esc(t)}</p></a></div>' for _, s, n, t, _ in GENRES)}
+        {''.join(f'<div class="fcard"><a href="/genre/{s}/"><img class="card-art" src="/assets/img/genre-{s}.jpg?v=20261208p2" width="1600" height="700" loading="lazy" alt="Original {n} anime-style illustration, made for AniMint"><h3>Best {n} Anime</h3><p>{esc(t)}</p></a></div>' for _, s, n, t, _ in GENRES)}
       </div>
       <p>More genres: {''.join(f'<a href="/genre/{s}/">Best {n} Anime</a> · ' for _, s, n, _, _ in MORE_GENRES)[:-3]}</p>
     </section>
   </div>
 </main>"""
-    PAGES.append(page("/guides/", "/guides/", "Anime Guides — Seasons, Watch Orders & Where to Start | AniMint",
+    PAGES.append(page("/guides/", "/guides/", "Anime Guides — Seasons, Watch Orders & Starters | AniMint",
                       "AniMint's plain-language anime guides: how anime seasons work, how to watch long franchises in the right order, and the best starter anime for new fans.", body))
 
 
@@ -1538,7 +1590,7 @@ def guide_seasons():
     body = f"""
 <main>
   <div class="wrap article">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Anime Seasons, Explained</h1>
       <p>Open any anime site in January, April, July or October and you will see the same ritual: a flood of new shows,
       all starting within a few weeks of each other. That is the anime season system — the heartbeat of the whole medium —
@@ -1568,10 +1620,11 @@ def guide_seasons():
       <h2>Common questions</h2>
       {faq_html(faqs)}
     </section>
+    {adslot("page-bottom")}
   </div>
 </main>"""
-    PAGES.append(page("/guides/anime-seasons-explained/", "/guides/", "Anime Seasons, Explained — Winter, Spring, Summer, Fall & Cours | AniMint",
-                      "How anime seasons work: the four Japanese broadcast seasons, what a cour is, why shows have 12 episodes, simulcast timing, and how to follow a season without drowning.", body, faq_ld(faqs)))
+    PAGES.append(page("/guides/anime-seasons-explained/", "/guides/", "Anime Seasons, Explained — What Is a Cour? | AniMint",
+                      "How anime seasons work: the four Japanese broadcast seasons, what a cour is, why shows have 12 episodes, and how to follow a season without drowning.", body, faq_ld(faqs)))
 
 
 def guide_watch_order():
@@ -1588,7 +1641,7 @@ def guide_watch_order():
     body = f"""
 <main>
   <div class="wrap article">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Watch Orders, Explained</h1>
       <p>Some franchises are a straight line: season one, season two, done. Others sprawl across decades, prequels,
       alternate timelines and movies that may or may not count. “Just watch it in order” stops being useful advice —
@@ -1620,9 +1673,10 @@ def guide_watch_order():
       <h2>Common questions</h2>
       {faq_html(faqs)}
     </section>
+    {adslot("page-bottom")}
   </div>
 </main>"""
-    PAGES.append(page("/guides/watch-order-explained/", "/guides/", "Watch Orders, Explained — Release Order, Story Order & Filler | AniMint",
+    PAGES.append(page("/guides/watch-order-explained/", "/guides/", "Watch Orders Explained — Release vs Story Order | AniMint",
                       "How anime watch orders work: release order vs story order, what filler is, and how AniMint builds franchise watch-order chains from AniList data.", body, faq_ld(faqs)))
 
 
@@ -1638,7 +1692,7 @@ def guide_new():
     body = f"""
 <main>
   <div class="wrap article">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>New to Anime? Start Here</h1>
       <p>Thousands of series, decades of history, and every fan you ask gives you a different list. The trick is not
       finding “the best anime” — it is finding the anime that matches the stories you already love. Pick your taste
@@ -1668,10 +1722,11 @@ def guide_new():
       <h2>Common questions</h2>
       {faq_html(faqs)}
     </section>
+    {adslot("page-bottom")}
   </div>
 </main>"""
-    PAGES.append(page("/guides/new-to-anime/", "/guides/", "New to Anime? The Best Starter Anime for Every Taste | AniMint",
-                      "The best anime for beginners, matched to your taste: thrillers, adventures, dark action, emotional stories and warm comedies that hook new fans in three episodes or less.", body, faq_ld(faqs)))
+    PAGES.append(page("/guides/new-to-anime/", "/guides/", "New to Anime? Best Starter Anime by Taste | AniMint",
+                      "The best anime for beginners, matched to your taste: thrillers, adventures, dark action, emotional stories and comedies that hook new fans fast.", body, faq_ld(faqs)))
 
 
 def guide_movies_vs_series():
@@ -1690,7 +1745,7 @@ def guide_movies_vs_series():
     body = f"""
 <main>
   <div class="wrap article">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Anime Movies vs Series — Where to Start</h1>
       <p>Every newcomer hits the same fork: a famous two-hour film, or a series everyone says will “change their life”
       that runs twelve, fifty or nine hundred episodes. Both are right answers — for different evenings. Here is the
@@ -1734,10 +1789,11 @@ def guide_movies_vs_series():
       <h2>Common questions</h2>
       {faq_html(faqs)}
     </section>
+    {adslot("page-bottom")}
   </div>
 </main>"""
     PAGES.append(page("/guides/anime-movies-vs-series/", "/guides/", "Anime Movies vs Series — Where Should You Start? | AniMint",
-                      "Anime movies or series first? AniMint compares commitment, story payoff and canon — plus the standalone films and short series that make the perfect first watch.", body, faq_ld(faqs)))
+                      "Anime movies or series first? AniMint compares commitment, story payoff and canon — plus the standalone films and short series that make a perfect first watch.", body, faq_ld(faqs)))
 
 
 def guide_ratings_scores():
@@ -1756,7 +1812,7 @@ def guide_ratings_scores():
     body = f"""
 <main>
   <div class="wrap article">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Understanding Ratings &amp; Scores</h1>
       <p>Every anime page on the internet waves a number at you — 8.71, 45,000 trackers, 3,200 favourites — and
       treats it as self-explanatory. It is not. Scores are genuinely useful once you know how they are built, where
@@ -1796,6 +1852,7 @@ def guide_ratings_scores():
       <h2>Common questions</h2>
       {faq_html(faqs)}
     </section>
+    {adslot("page-bottom")}
   </div>
 </main>"""
     PAGES.append(page("/guides/understanding-ratings-scores/", "/guides/", "Understanding Anime Ratings & Scores — AniMint",
@@ -1806,7 +1863,7 @@ def about_page():
     body = f"""
 <main>
   <div class="wrap article">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>About AniMint</h1>
       <p>AniMint is a free fan hub built for one job: helping anime fans decide what to watch and keep track of the
       season — without accounts, clutter or piracy. It brings together the things fans actually look up every week:
@@ -1844,7 +1901,7 @@ def privacy_page():
     body = f"""
 <main>
   <div class="wrap article">
-    <section class="block">
+    <section data-reveal class="block">
       <h1>Privacy Policy</h1>
       <p><strong>The short version:</strong> AniMint has no accounts and collects no personal data. We cannot see what
       you search for or watch.</p>
@@ -1867,13 +1924,13 @@ def privacy_page():
 
 
 def not_found():
-    html = head("Page Not Found — AniMint", "That page wandered off. Head back to the seasonal chart.", "/404.html")
+    html = head("Page Not Found — AniMint", "That page wandered off. Head back to the seasonal chart.", "/404.html", robots="noindex, follow", canonical=False)
     html += header("")
     html += f"""
 <main>
   <div class="wrap">
-    <section class="block" style="text-align:center;padding:70px 0">
-      <img class="mascot-404" src="/assets/img/mascot.png?v=20261208l1" width="512" height="512" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes">
+    <section data-reveal class="block" style="text-align:center;padding:70px 0">
+      <img class="mascot-404" src="/assets/img/mascot.png?v=20261208p2" width="512" height="512" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes">
       <h1>Lost in another world?</h1>
       <p class="muted">This page got isekai'd. Let's get you back.</p>
       <p><a class="btn" href="/">Go to the homepage</a></p>

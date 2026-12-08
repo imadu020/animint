@@ -169,6 +169,20 @@
     if (!d || !d.year) return "";
     return (d.month ? MONTHS[d.month - 1] + " " : "") + d.year;
   }
+  /* The AniList season for a date — AniList's convention, NOT calendar
+     quarters: Dec–Feb = WINTER, Mar–May = SPRING, Jun–Aug = SUMMER,
+     Sep–Nov = FALL, and December belongs to the FOLLOWING year's Winter
+     (Dec 2026 is WINTER 2027). Every month->season derivation in this
+     file goes through here so live queries agree with AniList and with
+     the baked snapshots (fetch_data.py uses the same convention). */
+  function anilistSeasonOf(date) {
+    var m = date.getMonth(), y = date.getFullYear();
+    if (m === 11) return { season: "WINTER", year: y + 1 };
+    if (m <= 1) return { season: "WINTER", year: y };
+    if (m <= 4) return { season: "SPRING", year: y };
+    if (m <= 7) return { season: "SUMMER", year: y };
+    return { season: "FALL", year: y };
+  }
   function normMedia(m, manga) {
     if (!m) return m;
     var t = m.title || {};
@@ -265,6 +279,79 @@
     return (a.images && a.images.jpg && (a.images.jpg.large_image_url || a.images.jpg.image_url)) || "";
   }
 
+  /* ---------- detail-link title hints (Phase 2, risk R2) ----------
+     Anime/manga detail links pass a MAL-space id, and a number that is
+     one title's MAL id can be another title's AniList id (or collide
+     with a third title's MAL id), so the detail page can silently render
+     the WRONG title. Card renderers therefore remember the title they
+     displayed for each id: (a) in a sessionStorage map the detail page
+     consults, and (b) as a &t=<title> param the card link gains when it
+     is actually clicked (the DOM href itself stays the plain canonical
+     /anime/?id=N). The detail page verifies the fetched media's titles
+     against the hint before rendering — see detailQuery(). A link with
+     no hint (old/bookmarked/shared) keeps the historic behaviour. */
+  function normTitleText(s) {
+    return String(s || "").toLowerCase()
+      .replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function titlesMatchHint(titles, hint) {
+    var nh = normTitleText(hint);
+    if (!nh) return true; /* no hint: nothing to verify against */
+    if (!titles) return false;
+    var cands = [titles.romaji, titles.english, titles.native];
+    for (var i = 0; i < cands.length; i++) {
+      var nt = normTitleText(cands[i]);
+      if (!nt) continue;
+      if (nt === nh) return true;
+      var shorter = nt.length < nh.length ? nt : nh;
+      var longer = nt.length < nh.length ? nh : nt;
+      /* prefix containment covers a display title that differs only by a
+         trailing suffix (season/part markers) between data sources */
+      if (shorter.length >= 4 && longer.indexOf(shorter) === 0) return true;
+    }
+    return false;
+  }
+  var HINT_KEY = "am:titlehints";
+  function storeTitleHint(kind, id, title) {
+    if (id == null || !title) return;
+    try {
+      var map = JSON.parse(sessionStorage.getItem(HINT_KEY) || "{}");
+      if (Object.keys(map).length > 300) map = {};
+      map[kind + ":" + id] = title;
+      sessionStorage.setItem(HINT_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+  function readTitleHint(kind, id) {
+    try {
+      var map = JSON.parse(sessionStorage.getItem(HINT_KEY) || "{}");
+      return map[kind + ":" + id] || "";
+    } catch (e) { return ""; }
+  }
+  function pageTitleHint(kind, id) {
+    var t = new URLSearchParams(location.search).get("t");
+    if (t) return t;
+    return readTitleHint(kind, id);
+  }
+  /* Arms a detail link with its expected title: remembers it for the
+     detail page and adds &t= at click time (keyboard Enter included —
+     it dispatches click). Middle-click/copy-link keep the plain href
+     and fall back to the sessionStorage hint or historic behaviour. */
+  function armHint(link, kind, id, title) {
+    if (!link || !title) return;
+    storeTitleHint(kind, id, title);
+    link.setAttribute("data-title-hint", title);
+    link.addEventListener("click", function () {
+      if (link.href.indexOf("t=") < 0) link.href = link.href + "&t=" + encodeURIComponent(title);
+    });
+  }
+  /* Character links live in AniList id space (the character page queries
+     Character(id:)) — always the AniList id, never a MAL id. */
+  function charHref(c) {
+    var id = (c && (c.anilist_id != null ? c.anilist_id : (c.id != null ? c.id : c.mal_id)));
+    return "/character/?id=" + id;
+  }
+
   /* ================= WATCHLIST + EPISODE TRACKER (Wave F) =================
      Device-only personal tracking that sits beside My List. Everything is
      read from what a card or title page has ALREADY rendered (the baked
@@ -336,6 +423,7 @@
     var c = h("article", "acard");
     var link = h("a");
     link.href = "/anime/?id=" + a.mal_id;
+    armHint(link, "anime", a.mal_id, titleOf(a));
     var p = h("div", "poster");
     p.appendChild(img(posterOf(a), titleOf(a) + " poster"));
     if (a.score) p.appendChild(h("span", "score", "★ " + a.score.toFixed(2)));
@@ -348,6 +436,7 @@
     if (a.episodes) meta.push(a.episodes + " ep");
     else if (a.status === "Currently Airing") meta.push("airing now");
     if (a.year) meta.push(a.year);
+    if (a.members) meta.push(compactNum(a.members) + " fans");
     body.appendChild(h("div", "meta", meta.join(" · ")));
     var tags = h("div", "tags");
     (a.genres || []).slice(0, 3).forEach(function (g) { tags.appendChild(h("span", "tag", g.name)); });
@@ -371,6 +460,7 @@
     var c = h("article", "acard");
     var link = h("a");
     link.href = "/manga/title/?id=" + m.mal_id;
+    armHint(link, "manga", m.mal_id, titleOf(m));
     var p = h("div", "poster");
     p.appendChild(img(posterOf(m), titleOf(m) + " cover"));
     if (m.score) p.appendChild(h("span", "score", "★ " + m.score.toFixed(2)));
@@ -385,6 +475,7 @@
     else if (m.status) meta.push(m.status === "Publishing" ? "publishing" : m.status.toLowerCase());
     if (m.published && m.published.prop && m.published.prop.from && m.published.prop.from.year)
       meta.push(m.published.prop.from.year);
+    if (m.members) meta.push(compactNum(m.members) + " fans");
     body.appendChild(h("div", "meta", meta.join(" · ")));
     var tags = h("div", "tags");
     (m.genres || []).slice(0, 3).forEach(function (g) { tags.appendChild(h("span", "tag", g.name)); });
@@ -409,7 +500,7 @@
   function charCard(c, rank) {
     var el = h("article", "acard");
     var link = h("a");
-    link.href = "/character/?id=" + c.mal_id;
+    link.href = charHref(c);
     link.setAttribute("aria-label", c.name + " — character page");
     var p = h("div", "poster");
     p.appendChild(img(charImgOf(c), c.name + " portrait"));
@@ -456,6 +547,16 @@
       return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(sec * 1000));
     } catch (e) { return ""; }
   }
+  /* Visitor-local time WITH its timezone abbreviation (e.g. "23:30 GMT+5"
+     or "18:30 PKT", depending on the browser's locale data). */
+  function localTimeTz(sec) {
+    try {
+      return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short" }).format(new Date(sec * 1000));
+    } catch (e) { return localTime(sec); }
+  }
+  function localTzName() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; }
+  }
   function fmtCd(ms) {
     if (ms == null) return "—";
     var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400);
@@ -487,10 +588,13 @@
     row.appendChild(img(posterOf(a), titleOf(a) + " poster"));
     var info = h("div", "info");
     var t = h("a", null, titleOf(a)); t.href = "/anime/?id=" + a.mal_id; t.style.fontWeight = "700"; t.style.color = "inherit";
+    armHint(t, "anime", a.mal_id, titleOf(a));
     info.appendChild(t);
     var bits = [];
     bits.push("Episode " + entry.episode);
-    if (entry.airingAt) { bits.push(jstTime(entry.airingAt) + " Japan"); var lt = localTime(entry.airingAt); if (lt) bits.push(lt + " your time"); }
+    /* dual time: the visitor's own timezone is PRIMARY (with its
+       abbreviation), Japan time (JST) secondary */
+    if (entry.airingAt) { var lt = localTimeTz(entry.airingAt); if (lt) bits.push(lt + " your time"); bits.push(jstTime(entry.airingAt) + " JST"); }
     if (a.score) bits.push("★ " + a.score.toFixed(2));
     info.appendChild(h("div", "meta muted small", bits.join(" · ")));
     row.appendChild(info);
@@ -514,6 +618,73 @@
       if (q) location.href = "/search/?q=" + encodeURIComponent(q);
     });
   });
+
+  /* ---------- motion: scroll reveal (Phase 2) ----------
+     CSS contract for the style.css worker:
+       - [data-reveal] elements are VISIBLE by default (no-JS safe).
+       - JS adds the class "js-reveal" to <html> at init; only under
+         html.js-reveal may CSS start [data-reveal] hidden/translated.
+       - JS adds the class "in" to a [data-reveal] element when it enters
+         the viewport (once); html.js-reveal [data-reveal].in is the
+         revealed state CSS should transition to.
+       - Stagger: JS sets inline style.transitionDelay — from the
+         element's data-reveal-delay="<ms>" attribute when present,
+         otherwise 70ms × its index among [data-reveal] siblings
+         (capped at 8 steps).
+       - prefers-reduced-motion: no observer; every [data-reveal] gets
+         "in" immediately (CSS should also kill the transition there).
+     Elements added later (live renders) are armed via a MutationObserver
+     that only wakes when a [data-reveal] node actually appears. */
+  (function initReveal() {
+    var rootEl = document.documentElement;
+    rootEl.classList.add("js-reveal");
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+    if (reduce || !("IntersectionObserver" in window)) {
+      document.querySelectorAll("[data-reveal]").forEach(function (el) { el.classList.add("in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    function arm(el) {
+      if (el.classList.contains("in") || el.getAttribute("data-reveal-armed")) return;
+      el.setAttribute("data-reveal-armed", "1");
+      var d = parseInt(el.getAttribute("data-reveal-delay") || "", 10);
+      if (isNaN(d)) {
+        var idx = 0;
+        if (el.parentNode) {
+          var sibs = Array.prototype.filter.call(el.parentNode.children, function (s) {
+            return s.hasAttribute && s.hasAttribute("data-reveal");
+          });
+          idx = Math.max(0, sibs.indexOf(el));
+        }
+        d = Math.min(8, idx) * 70;
+      }
+      el.style.transitionDelay = d + "ms";
+      io.observe(el); /* already-in-viewport elements fire immediately */
+    }
+    document.querySelectorAll("[data-reveal]").forEach(arm);
+    if ("MutationObserver" in window && document.body) {
+      var pending = false;
+      new MutationObserver(function (muts) {
+        var hit = muts.some(function (m) {
+          return Array.prototype.some.call(m.addedNodes, function (n) {
+            return n.nodeType === 1 && (n.hasAttribute("data-reveal") ||
+              (n.querySelector && n.querySelector("[data-reveal]")));
+          });
+        });
+        if (!hit || pending) return;
+        pending = true;
+        requestAnimationFrame(function () {
+          pending = false;
+          document.querySelectorAll("[data-reveal]:not(.in)").forEach(arm);
+        });
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  })();
 
   /* ---------- shared: poster fill for static editorial pages ----------
      Scenes, openings and legendary-episode entries are static HTML (SEO +
@@ -546,10 +717,7 @@
     var topBox = document.getElementById("top-strip");
     var cotdBox = document.getElementById("cotd");
     var trendBox = document.getElementById("trending-strip");
-    var SEASON_ENUM = ["WINTER", "SPRING", "SUMMER", "FALL"];
-    function seasonOf(date) {
-      return { season: SEASON_ENUM[Math.floor(date.getMonth() / 3)], year: date.getFullYear() };
-    }
+    function seasonOf(date) { return anilistSeasonOf(date); }
     var HOME_Q = "query ($season: MediaSeason, $year: Int, $start: Int, $end: Int) {" +
       " seasonChart: Page(page: 1, perPage: 24) { media(season: $season, seasonYear: $year, type: ANIME, isAdult: false, sort: [POPULARITY_DESC]) { " + CARD + " } }" +
       " topChart: Page(page: 1, perPage: 12) { media(type: ANIME, isAdult: false, sort: [SCORE_DESC]) { " + CARD + " } }" +
@@ -605,7 +773,7 @@
         if (c.name_kanji) who.appendChild(h("p", "muted", c.name_kanji));
         if (c.favorites) who.appendChild(h("p", null, "★ " + c.favorites.toLocaleString() + " fans on AniList call this character a favourite."));
         if (c.about) who.appendChild(h("p", "muted small", c.about.replace(/\s+/g, " ").slice(0, 260) + "…"));
-        var a = h("a", "btn ghost", "Meet this character"); a.href = "/character/?id=" + c.mal_id;
+        var a = h("a", "btn ghost", "Meet this character"); a.href = charHref(c);
         who.appendChild(a);
         cotdBox.appendChild(who);
       }
@@ -642,10 +810,9 @@
   if (page === "season") {
     var box = document.getElementById("season-grid");
     var title = document.getElementById("season-title");
-    var SEASONS = ["winter", "spring", "summer", "fall"];
     function currentSeason() {
-      var n = new Date(), m = n.getMonth(); // anime seasons: Winter Jan-Mar ... Fall Oct-Dec
-      return { year: n.getFullYear(), season: SEASONS[Math.floor(m / 3)] };
+      var s = anilistSeasonOf(new Date()); /* AniList convention: Dec 2026 = winter 2027 */
+      return { year: s.year, season: s.season.toLowerCase() };
     }
     var cur = currentSeason(), pageNo = 1;
     var yearSel = document.getElementById("season-year");
@@ -808,6 +975,16 @@
   /* ================= SCHEDULE ================= */
   if (page === "schedule") {
     var sbox = document.getElementById("sched-list");
+    /* JS-rendered timezone note (the static intro copy is build.py's):
+       every row below shows the visitor's local time first, JST second. */
+    if (sbox && sbox.parentNode) {
+      var tzName = localTzName();
+      var tzNote = h("p", "muted small",
+        "Times are shown in your timezone" + (tzName ? " (" + tzName + ")" : "") +
+        " first, with Japan time (JST) alongside each show.");
+      tzNote.id = "sched-tz-note";
+      sbox.parentNode.insertBefore(tzNote, sbox);
+    }
     var todayName = DAYS[jstNow().getUTCDay()];
     document.querySelectorAll("[data-day-btn]").forEach(function (b) {
       if (b.getAttribute("data-day-btn") === todayName) b.setAttribute("aria-pressed", "true");
@@ -847,7 +1024,7 @@
   /* ================= GENRE + SEARCH (shared list loader) ================= */
   var LIST_Q = "query ($page: Int, $genre: String, $search: String) { Page(page: $page, perPage: 24) { pageInfo { hasNextPage } " +
     "media(type: ANIME, isAdult: false, genre_in: $genre, search: $search, sort: $sort) { " + CARD + " } } }";
-  function simpleList(boxId, vars, cachePrefix) {
+  function simpleList(boxId, vars, cachePrefix, hooks) {
     var box = document.getElementById(boxId);
     var pg = 1;
     function load(reset) {
@@ -865,7 +1042,12 @@
         if (p.pageInfo && p.pageInfo.hasNextPage) {
           loadMoreBtn(box, function (btn) { pg++; load(false); btn.remove(); });
         }
-      }).catch(function () { if (reset) errorState(box, function () { load(true); }); });
+        if (hooks && hooks.onOk) hooks.onOk();
+      }).catch(function () {
+        if (!reset) return;
+        if (hooks && hooks.onFail) hooks.onFail();
+        else errorState(box, function () { load(true); });
+      });
     }
     load(true);
   }
@@ -918,7 +1100,7 @@
   /* Manga twin of LIST_Q for search results. */
   var LIST_Q_M = "query ($page: Int, $search: String) { Page(page: $page, perPage: 24) { pageInfo { hasNextPage } " +
     "media(type: MANGA, isAdult: false, search: $search, sort: [SEARCH_MATCH]) { " + CARD + " } } }";
-  function simpleMangaList(boxId, search, cachePrefix) {
+  function simpleMangaList(boxId, search, cachePrefix, hooks) {
     var box = document.getElementById(boxId);
     if (!box) return;
     var pg = 1;
@@ -935,9 +1117,82 @@
         if (p.pageInfo && p.pageInfo.hasNextPage) {
           loadMoreBtn(box, function (btn) { pg++; load(false); btn.remove(); });
         }
-      }).catch(function () { if (reset) errorState(box, function () { load(true); }); });
+        if (hooks && hooks.onOk) hooks.onOk();
+      }).catch(function () {
+        if (!reset) return;
+        if (hooks && hooks.onFail) hooks.onFail();
+        else errorState(box, function () { load(true); });
+      });
     }
     load(true);
+  }
+
+  /* ---------- search snapshot fallback (Phase 2) ----------
+     /search/ is live-only by design, so a blocked AniList used to mean a
+     dead search page. When the live search fails (or stalls in the
+     request queue), the baked catalogue index at
+     /assets/data/search-index.json is matched locally instead and the
+     results render through the same card renderers, honestly labelled
+     as snapshot results. Live results stay primary: a live success
+     re-renders its grid (replacing any snapshot cards) and removes the
+     snapshot label for that section.
+     Index record contract: {id, anilistId, malId, type, format, score,
+     popularity, cover, titles:{romaji, english, native}}. The file may
+     be a bare array or an object carrying the array under
+     records/results/items. score is read defensively: >10 is taken as
+     AniList's 0–100 averageScore, otherwise as a 0–10 score. */
+  function indexRecordToRaw(r) {
+    if (!r) return null;
+    var avg = null;
+    if (r.score != null && !isNaN(Number(r.score))) {
+      var s = Number(r.score);
+      avg = s > 10 ? s : Math.round(s * 10);
+    }
+    return {
+      id: r.anilistId != null ? r.anilistId : r.id,
+      idMal: r.malId != null ? r.malId : null,
+      type: r.type, format: r.format,
+      averageScore: avg, popularity: r.popularity,
+      title: r.titles || {},
+      coverImage: r.cover ? { large: r.cover, medium: r.cover } : {}
+    };
+  }
+  function indexMatchRank(titles, nq) {
+    var best = -1;
+    ["romaji", "english", "native"].forEach(function (k) {
+      var nt = normTitleText(titles && titles[k]);
+      if (!nt) return;
+      var r = nt === nq ? 0 : (nt.indexOf(nq) === 0 ? 1 : (nt.indexOf(nq) >= 0 ? 2 : -1));
+      if (r >= 0 && (best < 0 || r < best)) best = r;
+    });
+    return best;
+  }
+  /* Resolves {anime:[normMedia], manga:[normMedia]} ranked exact >
+     prefix > substring with popularity as tiebreak — or null when the
+     index file itself could not be loaded. */
+  function searchIndexLocal(query) {
+    var nq = normTitleText(query);
+    if (!nq) return Promise.resolve({ anime: [], manga: [] });
+    return bakedJson("/assets/data/search-index.json").then(function (data) {
+      if (!data) return null;
+      var records = Array.isArray(data) ? data : (data.records || data.results || data.items || []);
+      var anime = [], manga = [];
+      records.forEach(function (r) {
+        if (!r) return;
+        var rank = indexMatchRank(r.titles, nq);
+        if (rank < 0) return;
+        var raw = indexRecordToRaw(r);
+        if (!raw) return;
+        var item = { rank: rank, pop: Number(r.popularity) || 0, raw: raw };
+        if (r.type === "MANGA") manga.push(item); else anime.push(item);
+      });
+      function byRank(x, y) { return (x.rank - y.rank) || (y.pop - x.pop); }
+      anime.sort(byRank); manga.sort(byRank);
+      return {
+        anime: anime.slice(0, 48).map(function (i) { return normMedia(i.raw); }),
+        manga: manga.slice(0, 48).map(function (i) { return normMedia(i.raw, true); })
+      };
+    });
   }
   if (page === "search") {
     var q = new URLSearchParams(location.search).get("q") || "";
@@ -945,8 +1200,52 @@
     var inp = document.querySelector("form[data-search] input");
     if (inp && q) inp.value = q;
     if (q) {
-      simpleList("search-grid", { search: q, sort: "[SEARCH_MATCH]" }, "search:" + q.toLowerCase());
-      simpleMangaList("search-manga-grid", q, "searchm:" + q.toLowerCase());
+      /* Live search is primary. If it fails (AniList blocked) or stalls,
+         the baked snapshot index answers instead, labelled as such; a
+         late live success replaces the snapshot cards in its section
+         and drops that section's label. The header search lands here
+         too (it routes to /search/?q=), so it shares this fallback. */
+      var liveA = false, liveM = false, snapShown = false;
+      var noteA = null, noteM = null;
+      var gridA = document.getElementById("search-grid");
+      var gridM = document.getElementById("search-manga-grid");
+      function snapNote() {
+        return h("p", "muted small snapshot-note",
+          "Showing the AniMint snapshot — live database unreachable. These results come from the site's baked catalogue snapshot and may not include every title.");
+      }
+      function showSnapshot() {
+        if (snapShown) return;
+        snapShown = true;
+        searchIndexLocal(q).then(function (res) {
+          if (!res) { /* no live data AND no snapshot: the honest busy state */
+            if (!liveA) errorState(gridA, function () { location.reload(); });
+            if (!liveM && gridM) errorState(gridM, function () { location.reload(); });
+            return;
+          }
+          if (!liveA && gridA) {
+            noteA = snapNote();
+            gridA.parentNode.insertBefore(noteA, gridA);
+            fillGrid(gridA, res.anime);
+          }
+          if (!liveM && gridM) {
+            noteM = snapNote();
+            gridM.parentNode.insertBefore(noteM, gridM);
+            fillGridM(gridM, res.manga);
+          }
+        });
+      }
+      simpleList("search-grid", { search: q, sort: "[SEARCH_MATCH]" }, "search:" + q.toLowerCase(), {
+        onOk: function () { liveA = true; if (noteA) { noteA.remove(); noteA = null; } },
+        onFail: showSnapshot
+      });
+      simpleMangaList("search-manga-grid", q, "searchm:" + q.toLowerCase(), {
+        onOk: function () { liveM = true; if (noteM) { noteM.remove(); noteM = null; } },
+        onFail: showSnapshot
+      });
+      /* a live call stuck behind the rate-limit queue shouldn't leave
+         skeletons up forever — the snapshot answers after a few seconds
+         and live data still replaces it if it ever lands */
+      setTimeout(function () { if (!liveA || !liveM) showSnapshot(); }, 4000);
     } else {
       document.getElementById("search-grid").appendChild(h("div", "state", "Type a title above to search the whole AniList database — anime and manga."));
       var smg = document.getElementById("search-manga-grid");
@@ -973,9 +1272,9 @@
       },
       fail: function () { errorState(trBox, function () { location.reload(); }); }
     });
-    var SEASON_ENUM2 = ["WINTER", "SPRING", "SUMMER", "FALL"];
     var nd = new Date(); nd.setMonth(nd.getMonth() + 3);
-    var nSeason = SEASON_ENUM2[Math.floor(nd.getMonth() / 3)], nYear = nd.getFullYear();
+    var nS = anilistSeasonOf(nd);
+    var nSeason = nS.season, nYear = nS.year;
     if (anBox) chartLoad({
       url: "/assets/data/trending-next.json",
       live: function () {
@@ -1067,6 +1366,7 @@
       var c = h("article", "acard");
       var link = h("a");
       link.href = manga ? "/manga/title/?id=" + a.mal_id : "/anime/?id=" + a.mal_id;
+      armHint(link, manga ? "manga" : "anime", a.mal_id, titleOf(a));
       var p = h("div", "poster");
       p.appendChild(img(posterOf(a), titleOf(a) + " poster"));
       if (a.score) p.appendChild(h("span", "score", "★ " + a.score.toFixed(2)));
@@ -1289,6 +1589,41 @@
       });
     });
     var fbox = document.getElementById("finder-results");
+    /* One-line "why this pick" built ONLY from fields the record itself
+       carries: the genres it shares with the selected chips (or its own
+       first genres when no chips were picked), its score, its status,
+       its episode count and its format. Rendered as <p class="finder-why">
+       appended to the card — the CSS worker styles .finder-why. */
+    function finderWhy(a, selected) {
+      var mine = (a.genres || []).map(function (g) { return g.name; });
+      var shared = mine.filter(function (name) { return selected.indexOf(name) >= 0; });
+      var head = (shared.length ? shared : mine).slice(0, 3).join(" · ");
+      var tail = [];
+      if (a.score) tail.push("scored " + a.score.toFixed(1));
+      var run = [];
+      if (a.rawStatus === "FINISHED") run.push("finished");
+      else if (a.rawStatus === "RELEASING") run.push("airing");
+      if (a.episodes) run.push(a.episodes + "-episode");
+      if (a.type) run.push(a.type);
+      if (run.length) tail.push(run.join(" "));
+      if (!head) return tail.join(", ");
+      return tail.length ? head + " — " + tail.join(", ") : head;
+    }
+    function fillGridFinder(list, selected) {
+      fbox.innerHTML = "";
+      if (!list.length) {
+        fbox.appendChild(h("div", "state", "Nothing found for this selection — try widening it."));
+        return;
+      }
+      var g = h("div", "grid");
+      list.forEach(function (a) {
+        var c = card(a);
+        var why = finderWhy(a, selected);
+        if (why) c.appendChild(h("p", "finder-why", why));
+        g.appendChild(c);
+      });
+      fbox.appendChild(g);
+    }
     var FINDER_Q = "query ($genres: [String], $formats: [MediaFormat], $status: [MediaStatus], $score: Int) { Page(page: 1, perPage: 18) { " +
       "media(type: ANIME, isAdult: false, genre_in: $genres, format_in: $formats, status_in: $status, averageScore_greater: $score, sort: [SCORE_DESC]) { " + CARD + " } } }";
     document.getElementById("finder-go").addEventListener("click", function () {
@@ -1308,7 +1643,7 @@
       anilist("finder:" + names.join(",") + ":" + type + ":" + status + ":" + score, FINDER_Q,
         { genres: names.length ? names : null, formats: formats, status: statuses,
           score: score ? Math.round(parseFloat(score) * 10) - 1 : null })
-        .then(function (d) { fillGrid(fbox, ((d.Page && d.Page.media) || []).map(function (m) { return normMedia(m); })); })
+        .then(function (d) { fillGridFinder(((d.Page && d.Page.media) || []).map(function (m) { return normMedia(m); }), names); })
         .catch(function () { errorState(fbox, function () { document.getElementById("finder-go").click(); }); });
     });
     document.getElementById("finder-random").addEventListener("click", function () {
@@ -1411,12 +1746,39 @@
     if (key === "ova") return ["OVA", "SPECIAL", "ONA"];
     return null;
   }
-  function detailQuery(id, typeName, extraFields) {
-    var q = "query ($id: Int) { Media(idMal: $id, type: " + typeName + ") { " + DETAIL + (extraFields || "") + " } }";
-    return anilist("detail:" + typeName + ":" + id, q, { id: id }).then(function (d) {
-      if (d.Media) return d.Media;
-      var q2 = "query ($id: Int) { Media(id: $id, type: " + typeName + ") { " + DETAIL + (extraFields || "") + " } }";
-      return anilist("detailById:" + typeName + ":" + id, q2, { id: id }).then(function (d2) { return d2.Media; });
+  /* Detail fetch with title verification (Phase 2, risk R2).
+     Without a hint this is the historic behaviour: Media(idMal:) first,
+     Media(id:) when that returns null. WITH a hint (the title the card
+     that linked here displayed) every candidate is checked with
+     titlesMatchHint() before it may render: idMal candidate -> AniList-id
+     candidate -> title search (Media(search: hint)) — and if none of
+     them matches the hint, this resolves null so the page shows its
+     honest error state instead of a silently wrong title. */
+  function detailQuery(id, typeName, extraFields, hint) {
+    var fields = DETAIL + (extraFields || "");
+    function byField(field, keyPrefix, keySuffix) {
+      var q = "query ($id: Int) { Media(" + field + ": $id, type: " + typeName + ") { " + fields + " } }";
+      return anilist(keyPrefix + ":" + typeName + ":" + id + (keySuffix || ""), q, { id: id })
+        .then(function (d) { return d.Media || null; });
+    }
+    if (!hint) {
+      return byField("idMal", "detail").then(function (m) {
+        return m || byField("id", "detailById");
+      });
+    }
+    var suffix = ":" + normTitleText(hint).slice(0, 48);
+    function searchByTitle() {
+      var q = "query ($s: String) { Media(search: $s, type: " + typeName + ") { " + fields + " } }";
+      return anilist("detailSearch:" + typeName + suffix, q, { s: hint }).then(function (d) {
+        return (d.Media && titlesMatchHint(d.Media.title, hint)) ? d.Media : null;
+      });
+    }
+    return byField("idMal", "detail", suffix).then(function (m) {
+      if (m && titlesMatchHint(m.title, hint)) return m;
+      return byField("id", "detailById", suffix).then(function (m2) {
+        if (m2 && titlesMatchHint(m2.title, hint)) return m2;
+        return searchByTitle();
+      });
     });
   }
 
@@ -1427,7 +1789,7 @@
       box.appendChild(h("div", "state", "No anime selected — pick one from the charts or search."));
     } else {
       skeleton(box, 4);
-      detailQuery(id, "ANIME").then(function (raw) {
+      detailQuery(id, "ANIME", null, pageTitleHint("anime", id)).then(function (raw) {
         if (!raw) throw new Error("empty");
         var a = normMedia(raw);
         document.title = titleOf(a) + " — Episodes, Score, Watch Order | AniMint";
@@ -1516,6 +1878,7 @@
           var chain = h("div", "chain");
           pre.slice().reverse().forEach(function (e) {
             var lnk = h("a"); lnk.href = "/anime/?id=" + e.mal_id;
+            armHint(lnk, "anime", e.mal_id, e.name);
             lnk.appendChild(h("span", "rel", "Before"));
             lnk.appendChild(h("span", null, e.name));
             chain.appendChild(lnk);
@@ -1526,6 +1889,7 @@
           chain.appendChild(here);
           seq.forEach(function (e) {
             var lnk = h("a"); lnk.href = "/anime/?id=" + e.mal_id;
+            armHint(lnk, "anime", e.mal_id, e.name);
             lnk.appendChild(h("span", "rel", "Next"));
             lnk.appendChild(h("span", null, e.name));
             chain.appendChild(lnk);
@@ -1533,6 +1897,7 @@
           box.appendChild(chain);
           others.forEach(function (e) {
             var lnk = h("a"); lnk.href = "/anime/?id=" + e.mal_id;
+            armHint(lnk, "anime", e.mal_id, e.name);
             lnk.appendChild(h("span", "rel", e.rel));
             lnk.appendChild(h("span", null, e.name));
             chain.appendChild(lnk);
@@ -1631,7 +1996,7 @@
     } else {
       skeleton(mbox2, 4);
       var MANGA_EXTRA = " endDate { year month day } staff(page: 1, perPage: 12) { edges { role node { name { full } } } }";
-      detailQuery(mid, "MANGA", MANGA_EXTRA).then(function (raw) {
+      detailQuery(mid, "MANGA", MANGA_EXTRA, pageTitleHint("manga", mid)).then(function (raw) {
         if (!raw) throw new Error("empty");
         var m = normMedia(raw, true);
         document.title = titleOf(m) + " — Chapters, Score, Reading Order | AniMint";
@@ -1680,6 +2045,7 @@
           var chain = h("div", "chain");
           function chainLink(e, rel) {
             var lnk = h("a"); lnk.href = "/manga/title/?id=" + e.mal_id;
+            armHint(lnk, "manga", e.mal_id, e.name);
             lnk.appendChild(h("span", "rel", rel));
             lnk.appendChild(h("span", null, e.name));
             chain.appendChild(lnk);
@@ -1837,8 +2203,7 @@
   if (page === "archive") {
     var abox = document.getElementById("archive-grid");
     var atitle = document.getElementById("archive-title");
-    var ASEASONS = ["winter", "spring", "summer", "fall"];
-    function seasonOf(date) { return { year: date.getFullYear(), season: ASEASONS[Math.floor(date.getMonth() / 3)] }; }
+    function seasonOf(date) { var s = anilistSeasonOf(date); return { year: s.year, season: s.season.toLowerCase() }; }
     var acur = seasonOf(new Date()), apg = 1;
     var ayearSel = document.getElementById("archive-year");
     for (var ay = acur.year + 1; ay >= 1970; ay--) {
