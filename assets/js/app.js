@@ -1167,27 +1167,114 @@
     });
     return best;
   }
+  /* The index is loaded once and processed once: records are deduped by
+     anilistId (keep first — search-index.json double-lists the 4 known
+     Kitsu shared-ID pairs, which otherwise surface one AniList id under
+     two names) and each record's normalised titles + title tokens are
+     precomputed so the fuzzy pass below stays cheap. Resolves null when
+     the index file itself could not be loaded. */
+  var searchIndexProcessed = null;
+  function loadSearchIndex() {
+    if (searchIndexProcessed) return searchIndexProcessed;
+    searchIndexProcessed = bakedJson("/assets/data/search-index.json").then(function (data) {
+      if (!data) return null;
+      var records = Array.isArray(data) ? data : (data.records || data.results || data.items || []);
+      var seen = {}, out = [];
+      records.forEach(function (r) {
+        if (!r) return;
+        var key = r.anilistId != null ? r.anilistId : (r.id != null ? r.id : null);
+        if (key != null) {
+          if (seen[String(key)]) return;
+          seen[String(key)] = 1;
+        }
+        var normTitles = ["romaji", "english", "native"]
+          .map(function (k) { return normTitleText(r.titles && r.titles[k]); })
+          .filter(function (t) { return !!t; });
+        var tokens = [], tseen = {};
+        normTitles.forEach(function (t) {
+          t.split(" ").forEach(function (tok) {
+            if (tok && !tseen[tok]) { tseen[tok] = 1; tokens.push(tok); }
+          });
+        });
+        out.push({ r: r, tokens: tokens,
+                   fullFuzzy: normTitles.map(function (t) { return t.replace(/ /g, ""); }) });
+      });
+      return out;
+    });
+    return searchIndexProcessed;
+  }
+  /* Fuzzy normalisation: lowercase, punctuation and spaces stripped
+     entirely, so "friern" compares directly against "frieren". */
+  function fuzzyStrip(s) {
+    return String(s || "").toLowerCase()
+      .replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+/g, "");
+  }
+  /* Levenshtein distance, but only exact when it is <= 2 (anything
+     larger returns 3 without finishing the matrix work that matters). */
+  function editDistanceLe2(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 3;
+    if (a === b) return 0;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur[0] = i;
+      var rowMin = cur[0];
+      for (j = 1; j <= b.length; j++) {
+        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        if (cur[j] < rowMin) rowMin = cur[j];
+      }
+      if (rowMin > 2) return 3;
+      var tmp = prev; prev = cur; cur = tmp;
+    }
+    return prev[b.length];
+  }
   /* Resolves {anime:[normMedia], manga:[normMedia]} ranked exact >
      prefix > substring with popularity as tiebreak — or null when the
-     index file itself could not be loaded. */
+     index file itself could not be loaded. When the normal ranking finds
+     nothing at all, a fuzzy pass compares the stripped query against
+     each record's title tokens and full titles at edit distance <= 2
+     and returns the best <= 8 matches through the same rendering path,
+     so a misspelling like "friern" still finds Frieren. */
   function searchIndexLocal(query) {
     var nq = normTitleText(query);
     if (!nq) return Promise.resolve({ anime: [], manga: [] });
-    return bakedJson("/assets/data/search-index.json").then(function (data) {
-      if (!data) return null;
-      var records = Array.isArray(data) ? data : (data.records || data.results || data.items || []);
+    return loadSearchIndex().then(function (entries) {
+      if (!entries) return null;
       var anime = [], manga = [];
-      records.forEach(function (r) {
-        if (!r) return;
-        var rank = indexMatchRank(r.titles, nq);
+      entries.forEach(function (e) {
+        var rank = indexMatchRank(e.r.titles, nq);
         if (rank < 0) return;
-        var raw = indexRecordToRaw(r);
+        var raw = indexRecordToRaw(e.r);
         if (!raw) return;
-        var item = { rank: rank, pop: Number(r.popularity) || 0, raw: raw };
-        if (r.type === "MANGA") manga.push(item); else anime.push(item);
+        var item = { rank: rank, pop: Number(e.r.popularity) || 0, raw: raw };
+        if (e.r.type === "MANGA") manga.push(item); else anime.push(item);
       });
       function byRank(x, y) { return (x.rank - y.rank) || (y.pop - x.pop); }
       anime.sort(byRank); manga.sort(byRank);
+      if (!anime.length && !manga.length) {
+        var fq = fuzzyStrip(query);
+        if (!fq) return { anime: [], manga: [] };
+        var cand = [];
+        entries.forEach(function (e) {
+          var best = 3;
+          e.tokens.concat(e.fullFuzzy).forEach(function (t) {
+            if (!t) return;
+            var d = editDistanceLe2(fq, t);
+            if (d < best) best = d;
+          });
+          if (best > 2) return;
+          var raw = indexRecordToRaw(e.r);
+          if (!raw) return;
+          cand.push({ dist: best, pop: Number(e.r.popularity) || 0, raw: raw, manga: e.r.type === "MANGA" });
+        });
+        cand.sort(function (x, y) { return (x.dist - y.dist) || (y.pop - x.pop); });
+        var fanime = [], fmanga = [];
+        cand.slice(0, 8).forEach(function (c) {
+          (c.manga ? fmanga : fanime).push(normMedia(c.raw, c.manga));
+        });
+        return { anime: fanime, manga: fmanga };
+      }
       return {
         anime: anime.slice(0, 48).map(function (i) { return normMedia(i.raw); }),
         manga: manga.slice(0, 48).map(function (i) { return normMedia(i.raw, true); })
@@ -1746,14 +1833,168 @@
     if (key === "ova") return ["OVA", "SPECIAL", "ONA"];
     return null;
   }
+  /* ---------- detail id-space map + snapshot fallback (W2) ----------
+     External sites (Dreamland) link /anime/?id=<AniList id> with no
+     title hint, and some AniList ids numerically equal a DIFFERENT
+     title's MAL id — the historic MAL-first lookup could then silently
+     render the wrong anime. /assets/data/id-map.json (generated) lists
+     which numeric ids exist in which space: {anilist:[ids], mal:[ids]}.
+     It is fetched lazily, once (the promise is cached); when it cannot
+     be loaded the historic behaviour below is kept exactly. */
+  var idMapPromise = null;
+  function loadIdMap() {
+    if (idMapPromise) return idMapPromise;
+    idMapPromise = bakedJson("/assets/data/id-map.json").then(function (d) {
+      if (!d) return null;
+      var out = { anilist: {}, mal: {} };
+      function fill(dst, list) {
+        (Array.isArray(list) ? list : []).forEach(function (v) {
+          if (v != null && !isNaN(Number(v))) dst[String(Number(v))] = 1;
+        });
+      }
+      fill(out.anilist, d.anilist || d.anilistIds);
+      fill(out.mal, d.mal || d.malIds);
+      return out;
+    }).catch(function () { return null; });
+    return idMapPromise;
+  }
+  /* /assets/data/title-fallback.json (generated) holds rich baked
+     records keyed by AniList id, each with a "staticUrl" to its full
+     AniMint page. Fetched lazily, once (the promise is cached); a
+     missing/unloadable file simply means no snapshot is available. */
+  var titleFallbackPromise = null;
+  function loadTitleFallback() {
+    if (titleFallbackPromise) return titleFallbackPromise;
+    titleFallbackPromise = bakedJson("/assets/data/title-fallback.json")
+      .catch(function () { return null; });
+    return titleFallbackPromise;
+  }
+  function fallbackTypeOk(rec, typeName) {
+    if (!rec || !rec.type) return true;
+    return String(rec.type).toUpperCase() === typeName;
+  }
+  /* Finds the snapshot record for a detail-page arrival: direct hit by
+     AniList id first (the file is keyed by it), else a reverse match on
+     the record's own idMal (arrivals from AniMint's own cards carry a
+     MAL-space id). Returns null when nothing honestly matches. */
+  function fallbackRecordFor(data, id, typeName) {
+    if (!data) return null;
+    var entries = [];
+    if (Array.isArray(data)) {
+      entries = data.map(function (r) { return { key: null, rec: r }; });
+    } else {
+      var src = (data.records && typeof data.records === "object") ? data.records
+        : (data.items && typeof data.items === "object") ? data.items : data;
+      if (Array.isArray(src)) {
+        entries = src.map(function (r) { return { key: null, rec: r }; });
+      } else if (src && typeof src === "object") {
+        Object.keys(src).forEach(function (k) {
+          if (src[k] && typeof src[k] === "object") entries.push({ key: k, rec: src[k] });
+        });
+      }
+    }
+    var i, e;
+    for (i = 0; i < entries.length; i++) {
+      e = entries[i];
+      var aid = e.rec.anilistId != null ? e.rec.anilistId : (e.rec.id != null ? e.rec.id : (e.key != null ? Number(e.key) : null));
+      if (aid != null && Number(aid) === Number(id) && fallbackTypeOk(e.rec, typeName)) return e.rec;
+    }
+    for (i = 0; i < entries.length; i++) {
+      e = entries[i];
+      var mal = e.rec.idMal != null ? e.rec.idMal : e.rec.malId;
+      if (mal != null && Number(mal) === Number(id) && fallbackTypeOk(e.rec, typeName)) return e.rec;
+    }
+    return null;
+  }
+  function snapshotTitlesOf(rec) {
+    if (rec.title && typeof rec.title === "object") return rec.title;
+    if (rec.titles && typeof rec.titles === "object") return rec.titles;
+    if (typeof rec.title === "string" && rec.title) return { english: rec.title, romaji: rec.title, native: "" };
+    return {};
+  }
+  /* Renders the baked snapshot of a title into a detail page when live
+     AniList details are unavailable. Only fields the record actually
+     carries are shown — nothing is fabricated — and the view is
+     clearly labelled as a snapshot with a link to the title's full
+     static AniMint page when the record provides one. */
+  function renderSnapshotDetail(box, rec, kind) {
+    var isManga = kind === "manga";
+    var titles = snapshotTitlesOf(rec);
+    var titleText = titles.english || titles.romaji || titles.native || rec.name || "Untitled";
+    box.innerHTML = "";
+    document.title = titleText + " | AniMint";
+    var hero = h("div", "detail-hero");
+    var cover = (rec.coverImage && (rec.coverImage.large || rec.coverImage.medium)) || rec.cover || rec.poster || rec.image || "";
+    hero.appendChild(img(cover, titleText + (isManga ? " cover" : " poster"), "poster"));
+    var info = h("div", "info");
+    info.appendChild(h("h1", null, titleText));
+    var alts = [];
+    [titles.romaji, titles.native, titles.english].forEach(function (t) {
+      if (t && t !== titleText && alts.indexOf(t) < 0) alts.push(t);
+    });
+    if (alts.length) info.appendChild(h("p", "muted", alts.join(" · ")));
+    info.appendChild(h("p", "muted small snapshot-note",
+      "Live details are unavailable right now — showing AniMint's saved snapshot."));
+    var syn = stripHtml(rec.description || rec.synopsis || "");
+    if (syn) info.appendChild(h("p", null, syn));
+    if (rec.staticUrl) {
+      var btnWrap = h("p"); btnWrap.style.margin = "10px 0";
+      var btn = h("a", "btn", "Full AniMint page for this title");
+      btn.href = rec.staticUrl;
+      btnWrap.appendChild(btn);
+      info.appendChild(btnWrap);
+    }
+    hero.appendChild(info);
+    box.appendChild(hero);
+    var score = null;
+    if (rec.averageScore != null && !isNaN(Number(rec.averageScore))) score = Number(rec.averageScore) / 10;
+    else if (rec.score != null && !isNaN(Number(rec.score))) score = Number(rec.score) > 10 ? Number(rec.score) / 10 : Number(rec.score);
+    var seasonYear = rec.seasonYear || (rec.startDate && rec.startDate.year) || null;
+    var facts = h("div", "facts");
+    function fact(k, v) { if (v == null || v === "") return; var f = h("div", "fact"); f.appendChild(h("div", "k", k)); f.appendChild(h("div", "v", String(v))); facts.appendChild(f); }
+    fact("Format", fmtLabel(rec.format) || null);
+    if (!isManga) fact("Episodes", rec.episodes != null ? rec.episodes : null);
+    if (isManga || rec.chapters != null) fact("Chapters", rec.chapters != null ? rec.chapters : null);
+    if (isManga || rec.volumes != null) fact("Volumes", rec.volumes != null ? rec.volumes : null);
+    fact("Status", rec.status ? statusLabel(rec.status, isManga) : null);
+    fact("Season", rec.season ? rec.season.charAt(0).toUpperCase() + rec.season.slice(1).toLowerCase() + (seasonYear ? " " + seasonYear : "") : (seasonYear ? String(seasonYear) : null));
+    fact("Score", score ? "★ " + score.toFixed(2) : null);
+    fact("Popularity", rec.popularity != null ? Number(rec.popularity).toLocaleString() + " tracking on AniList" : null);
+    fact("Favourites", rec.favourites != null ? Number(rec.favourites).toLocaleString() : null);
+    box.appendChild(facts);
+    var genres = (rec.genres || []).map(function (g) { return (g && typeof g === "object") ? (g.name || "") : String(g || ""); }).filter(function (g) { return !!g; });
+    if (genres.length) {
+      var gt = h("div", "tags");
+      genres.forEach(function (g) { gt.appendChild(h("span", "tag", g)); });
+      box.appendChild(gt);
+    }
+  }
+  /* Detail-page failure path: try the baked snapshot first; only when
+     no record honestly matches does the page keep its honest error
+     state. A present title hint is still honoured — a snapshot whose
+     titles do not match the hint is never rendered. */
+  function detailFallbackOrError(box, id, typeName, kind, hint) {
+    return loadTitleFallback().then(function (data) {
+      var rec = fallbackRecordFor(data, id, typeName);
+      if (rec && hint && !titlesMatchHint(snapshotTitlesOf(rec), hint)) rec = null;
+      if (rec) { renderSnapshotDetail(box, rec, kind); return; }
+      errorState(box, function () { location.reload(); });
+    }).catch(function () { errorState(box, function () { location.reload(); }); });
+  }
+
   /* Detail fetch with title verification (Phase 2, risk R2).
-     Without a hint this is the historic behaviour: Media(idMal:) first,
-     Media(id:) when that returns null. WITH a hint (the title the card
-     that linked here displayed) every candidate is checked with
-     titlesMatchHint() before it may render: idMal candidate -> AniList-id
-     candidate -> title search (Media(search: hint)) — and if none of
-     them matches the hint, this resolves null so the page shows its
-     honest error state instead of a silently wrong title. */
+     Without a hint the historic behaviour is Media(idMal:) first,
+     Media(id:) when that returns null — EXCEPT when the generated
+     id-map proves the number lives in AniList space (alone or in both
+     spaces): then Media(id:) goes first, because external arrivals
+     carry AniList ids and AniMint's own hinted arrivals are verified
+     anyway. When the id-map is unavailable, historic order is kept.
+     WITH a hint (the title the card that linked here displayed) every
+     candidate is checked with titlesMatchHint() before it may render:
+     idMal candidate -> AniList-id candidate -> title search
+     (Media(search: hint)) — and if none of them matches the hint, this
+     resolves null so the page shows its honest error state instead of
+     a silently wrong title. */
   function detailQuery(id, typeName, extraFields, hint) {
     var fields = DETAIL + (extraFields || "");
     function byField(field, keyPrefix, keySuffix) {
@@ -1762,8 +2003,15 @@
         .then(function (d) { return d.Media || null; });
     }
     if (!hint) {
-      return byField("idMal", "detail").then(function (m) {
-        return m || byField("id", "detailById");
+      return loadIdMap().then(function (map) {
+        if (map && map.anilist[String(id)]) {
+          return byField("id", "detailById").then(function (m) {
+            return m || byField("idMal", "detail");
+          });
+        }
+        return byField("idMal", "detail").then(function (m) {
+          return m || byField("id", "detailById");
+        });
       });
     }
     var suffix = ":" + normTitleText(hint).slice(0, 48);
@@ -1789,7 +2037,8 @@
       box.appendChild(h("div", "state", "No anime selected — pick one from the charts or search."));
     } else {
       skeleton(box, 4);
-      detailQuery(id, "ANIME", null, pageTitleHint("anime", id)).then(function (raw) {
+      var animeHint = pageTitleHint("anime", id);
+      detailQuery(id, "ANIME", null, animeHint).then(function (raw) {
         if (!raw) throw new Error("empty");
         var a = normMedia(raw);
         document.title = titleOf(a) + " — Episodes, Score, Watch Order | AniMint";
@@ -1917,7 +2166,7 @@
           box.appendChild(recBox);
           fillGrid(recBox, recs);
         }
-      }).catch(function () { errorState(box, function () { location.reload(); }); });
+      }).catch(function () { detailFallbackOrError(box, id, "ANIME", "anime", animeHint); });
     }
   }
 
@@ -1996,7 +2245,8 @@
     } else {
       skeleton(mbox2, 4);
       var MANGA_EXTRA = " endDate { year month day } staff(page: 1, perPage: 12) { edges { role node { name { full } } } }";
-      detailQuery(mid, "MANGA", MANGA_EXTRA, pageTitleHint("manga", mid)).then(function (raw) {
+      var mangaHint = pageTitleHint("manga", mid);
+      detailQuery(mid, "MANGA", MANGA_EXTRA, mangaHint).then(function (raw) {
         if (!raw) throw new Error("empty");
         var m = normMedia(raw, true);
         document.title = titleOf(m) + " — Chapters, Score, Reading Order | AniMint";
@@ -2073,7 +2323,7 @@
           mbox2.appendChild(recBox);
           fillGridM(recBox, recs);
         }
-      }).catch(function () { errorState(mbox2, function () { location.reload(); }); });
+      }).catch(function () { detailFallbackOrError(mbox2, mid, "MANGA", "manga", mangaHint); });
     }
   }
 

@@ -16,28 +16,28 @@
 <meta property="og:title" content="Understanding Anime Ratings &amp; Scores — AniMint">
 <meta property="og:description" content="What an AniList score really means, why 7 is average, how score differs from popularity, and how adult-content flags work. AniMint guide.">
 <meta property="og:url" content="https://animint.pages.dev/guides/understanding-ratings-scores/">
-<meta property="og:image" content="https://animint.pages.dev/og-image.png?v=20261208p2">
+<meta property="og:image" content="https://animint.pages.dev/og-image.png?v=20261209e1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Understanding Anime Ratings &amp; Scores — AniMint">
 <meta name="twitter:description" content="What an AniList score really means, why 7 is average, how score differs from popularity, and how adult-content flags work. AniMint guide.">
-<meta name="twitter:image" content="https://animint.pages.dev/og-image.png?v=20261208p2">
+<meta name="twitter:image" content="https://animint.pages.dev/og-image.png?v=20261209e1">
 <meta name="theme-color" content="#BF00FF">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png?v=20261208p2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261208p2">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261208p2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261208p2">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261208p2">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261208p2">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png?v=20261209e1">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261209e1">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261209e1">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261209e1">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261209e1">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261209e1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=20261208p2">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261209e1">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -72,7 +72,7 @@
    "name": "How does AniMint handle adult titles?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "AniList flags titles with adult (18+) content. AniMint keeps flagged titles out of every chart, search result and finder result, and if you land on one's title page directly, its facts carry an 'Adults (18+)' audience note so you can judge for yourself and your household. The flag describes content, never quality."
+    "text": "AniList flags titles with adult (18+) content. AniMint's live AniList search keeps flagged titles out, as do its live chart and finder queries \u2014 that promise covers the live AniList results; the baked snapshot search carries no adult flag, so AniMint cannot make the same promise for the snapshot fallback. If you land on a flagged title's page directly, its facts carry an 'Adults (18+)' audience note so you can judge for yourself and your household. The flag describes content, never quality."
    }
   },
   {
@@ -90,8 +90,8 @@
 <body>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.svg?v=20261208p2" alt="AniMint logo" width="96" height="96"></span>Ani<em>Mint</em></a>
-    <nav class="main-nav" aria-label="Main"><a href="/season/">Season Chart</a><a href="/top/">Top Anime</a><a href="/movies/">Movies</a><a href="/trending/">Trending</a><a href="/upcoming/">Upcoming</a><a href="/scenes/">Scenes</a><a href="/manga/">Manga</a><a href="/characters/">Characters</a><a href="/schedule/">Schedule</a><a href="/finder/">Finder</a><a href="/quiz/">Quiz</a><a href="/mylist/">My List</a><a href="/watchlist/">Watchlist</a><a href="/guides/" aria-current="page">Guides</a></nav>
+    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.svg?v=20261209e1" alt="AniMint logo" width="96" height="96"></span>Ani<em>Mint</em></a>
+    <nav class="main-nav" aria-label="Main"><a href="/season/">Season Chart</a><a href="/top/">Top Anime</a><a href="/movies/">Movies</a><a href="/trending/">Trending</a><a href="/upcoming/">Upcoming</a><a href="/scenes/">Scenes</a><a href="/manga/">Manga</a><a href="/characters/">Characters</a><a href="/schedule/">Schedule</a><a href="/finder/">Finder</a><a href="/quiz/">Quiz</a><a href="/mylist/">My List</a><a href="/watchlist/">Watchlist</a><a href="/guides/" aria-current="page">Guides</a><a href="/search/">Search</a></nav>
   </div>
 </header>
 
@@ -132,10 +132,11 @@
       <h2>Content flags are a different thing entirely</h2>
       <p>Separately from scores, AniList flags titles whose content is aimed at adults (18+). The flag describes
       content suitability, never quality — it covers a huge range from gritty war stories to crude comedies.
-      AniMint keeps flagged titles out of its charts and search results, and marks the flag in a title's facts
-      when you land on its page directly, so the choice stays yours.</p>
+      AniMint's live AniList search keeps flagged titles out, as do its live chart and finder queries; the baked
+      snapshot search carries no adult flag, so that exclusion is a live-search promise, not a snapshot one.
+      AniMint marks the flag in a title's facts when you land on its page directly, so the choice stays yours.</p>
       <h2>Common questions</h2>
-      <details class="faq"><summary>What is a good AniList score?</summary><p>AniList scores run from 0 to 100; AniMint shows them divided by 10, so read them like this: 8.5 and up is elite, 8.0–8.4 is strong, 7.5–7.9 is solid, 7.0–7.4 is decent with caveats, and below 7 is niche or flawed. Because the people scoring a show are mostly fans who chose to watch it, scores skew generous — a 7 is closer to 'average' than to 'bad'.</p></details><details class="faq"><summary>Why do sequels score higher than first seasons?</summary><p>Audience filtering. Viewers who disliked season one rarely watch — or score — season two, so later seasons are rated almost entirely by surviving fans. A sequel's higher score does not necessarily mean it is better; compare first seasons against first seasons for a fair fight.</p></details><details class="faq"><summary>What is the difference between score and popularity?</summary><p>Score is how highly the people who rated a show rated it. Popularity is how many AniList users track the show at all — its cultural footprint. A title can sit near the top of popularity with a middling score: watched by everyone, argued about by everyone. The two numbers answer different questions.</p></details><details class="faq"><summary>How does AniMint handle adult titles?</summary><p>AniList flags titles with adult (18+) content. AniMint keeps flagged titles out of every chart, search result and finder result, and if you land on one's title page directly, its facts carry an 'Adults (18+)' audience note so you can judge for yourself and your household. The flag describes content, never quality.</p></details><details class="faq"><summary>Can I trust the score of a brand-new show?</summary><p>Carefully. Early scores rest on few voters, and they swing as episodes land and hype settles. Use the tracker count as a sample-size clue: a score backed by a few hundred trackers is a rumour, one backed by a few hundred thousand is a census. For airing shows, treat the score as a weather report, not a verdict; AniMint's seasonal chart re-ranks live as the numbers move.</p></details>
+      <details class="faq"><summary>What is a good AniList score?</summary><p>AniList scores run from 0 to 100; AniMint shows them divided by 10, so read them like this: 8.5 and up is elite, 8.0–8.4 is strong, 7.5–7.9 is solid, 7.0–7.4 is decent with caveats, and below 7 is niche or flawed. Because the people scoring a show are mostly fans who chose to watch it, scores skew generous — a 7 is closer to 'average' than to 'bad'.</p></details><details class="faq"><summary>Why do sequels score higher than first seasons?</summary><p>Audience filtering. Viewers who disliked season one rarely watch — or score — season two, so later seasons are rated almost entirely by surviving fans. A sequel's higher score does not necessarily mean it is better; compare first seasons against first seasons for a fair fight.</p></details><details class="faq"><summary>What is the difference between score and popularity?</summary><p>Score is how highly the people who rated a show rated it. Popularity is how many AniList users track the show at all — its cultural footprint. A title can sit near the top of popularity with a middling score: watched by everyone, argued about by everyone. The two numbers answer different questions.</p></details><details class="faq"><summary>How does AniMint handle adult titles?</summary><p>AniList flags titles with adult (18+) content. AniMint's live AniList search keeps flagged titles out, as do its live chart and finder queries — that promise covers the live AniList results; the baked snapshot search carries no adult flag, so AniMint cannot make the same promise for the snapshot fallback. If you land on a flagged title's page directly, its facts carry an 'Adults (18+)' audience note so you can judge for yourself and your household. The flag describes content, never quality.</p></details><details class="faq"><summary>Can I trust the score of a brand-new show?</summary><p>Carefully. Early scores rest on few voters, and they swing as episodes land and hype settles. Use the tracker count as a sample-size clue: a score backed by a few hundred trackers is a rumour, one backed by a few hundred thousand is a census. For airing shows, treat the score as a weather report, not a verdict; AniMint's seasonal chart re-ranks live as the numbers move.</p></details>
     </section>
     <div class="ad-slot" data-slot="page-bottom"></div>
   </div>
@@ -152,6 +153,7 @@
       <a href="/trending/">Trending Now</a>
       <a href="/upcoming/">Upcoming</a>
       <a href="/mylist/">My List</a>
+      <a href="/gems/">Hidden Gems</a>
       <a href="/scenes/">Legendary Scenes</a>
       <a href="/top-episodes/">Legendary Episodes</a>
       <a href="/openings/">Legendary Openings</a>
@@ -159,6 +161,7 @@
       <a href="/characters/">Characters</a>
       <a href="/archive/">Season Archive</a>
       <a href="/guides/">Guides</a>
+      <a href="/watch-order/">Watch Orders</a>
       <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Watch legally on Dreamland</a>
     </div>
     <p class="foot-note">AniMint is a fan-made discovery hub. It does not host, stream or offer downloads of any anime.
@@ -167,7 +170,7 @@
     For legal free watching, see Dreamland. AniMint is not affiliated with AniList or Kitsu.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=20261208p2"></script>
-<script src="/assets/js/app.js?v=20261208p2"></script>
+<script src="/assets/js/ads.js?v=20261209e1"></script>
+<script src="/assets/js/app.js?v=20261209e1"></script>
 </body>
 </html>

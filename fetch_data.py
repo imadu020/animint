@@ -72,8 +72,11 @@ STATUS_MAP = {"current": "RELEASING", "finished": "FINISHED",
               "tba": "NOT_YET_RELEASED", "upcoming": "NOT_YET_RELEASED",
               "unreleased": "NOT_YET_RELEASED"}
 # AniList season convention: Dec–Feb WINTER, Mar–May SPRING, Jun–Aug
-# SUMMER, Sep–Nov FALL. (Derived from the start month in convert(); the
-# season-pool membership override in main() still wins for chart files.)
+# SUMMER, Sep–Nov FALL — and a December start belongs to the FOLLOWING
+# year's WINTER (Dec 2026 is WINTER 2027), so seasonYear is the start
+# year + 1 in exactly that case. (Derived from the start month in
+# convert(); the season-pool membership override in main() still wins
+# for chart files.)
 SEASON_OF_MONTH = {1: "WINTER", 2: "WINTER", 3: "SPRING", 4: "SPRING",
                    5: "SPRING", 6: "SUMMER", 7: "SUMMER", 8: "SUMMER",
                    9: "FALL", 10: "FALL", 11: "FALL", 12: "WINTER"}
@@ -171,6 +174,9 @@ def convert(rec, included, kind, required_genre=None):
     poster = a.get("posterImage") or {}
     sd = parse_date(a.get("startDate"))
     season = SEASON_OF_MONTH.get(sd["month"]) if sd["month"] else None
+    season_year = sd["year"]
+    if season == "WINTER" and sd["month"] == 12 and season_year is not None:
+        season_year += 1  # AniList: December premieres are next year's Winter
     rating = a.get("averageRating")
     try:
         score = int(round(float(rating))) if rating is not None else None
@@ -186,7 +192,7 @@ def convert(rec, included, kind, required_genre=None):
         "volumes": a.get("volumeCount"),
         "status": STATUS_MAP.get(a.get("status") or "", "FINISHED"),
         "season": season,
-        "seasonYear": sd["year"],
+        "seasonYear": season_year,
         "averageScore": score,
         "popularity": a.get("userCount") or 0,
         "favourites": a.get("favoritesCount") or 0,
@@ -292,7 +298,9 @@ def bucket(items, fmtkey):
 
 def current_season():
     m = TODAY.month
-    return SEASON_OF_MONTH[m], TODAY.year
+    # AniList convention: December is the FOLLOWING year's Winter.
+    y = TODAY.year + 1 if m == 12 else TODAY.year
+    return SEASON_OF_MONTH[m], y
 
 
 def next_season():

@@ -34,6 +34,7 @@ NAV = [
     ("/mylist/", "My List"),
     ("/watchlist/", "Watchlist"),
     ("/guides/", "Guides"),
+    ("/search/", "Search"),
 ]
 
 SISTERS = [
@@ -78,28 +79,28 @@ def head(title, desc, path, ld=None, extra="", robots="index, follow", canonical
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="{BASE}/og-image.png?v=20261208p2">
+<meta property="og:image" content="{BASE}/og-image.png?v=20261209e1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="{BASE}/og-image.png?v=20261208p2">
+<meta name="twitter:image" content="{BASE}/og-image.png?v=20261209e1">
 <meta name="theme-color" content="{COLOR}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png?v=20261208p2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261208p2">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261208p2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261208p2">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261208p2">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261208p2">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png?v=20261209e1">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=20261209e1">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=20261209e1">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=20261209e1">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=20261209e1">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/icon-512.png?v=20261209e1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=20261208p2">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261209e1">
 {ld_html}{extra}</head>
 """
 
@@ -110,7 +111,7 @@ def header(current):
     return f"""<body>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.svg?v=20261208p2" alt="AniMint logo" width="96" height="96"></span>Ani<em>Mint</em></a>
+    <a class="logo" href="/"><span class="logo-mark logo-art"><img src="/assets/img/logo.svg?v=20261209e1" alt="AniMint logo" width="96" height="96"></span>Ani<em>Mint</em></a>
     <nav class="main-nav" aria-label="Main">{links}</nav>
   </div>
 </header>
@@ -220,6 +221,7 @@ def footer():
       <a href="/trending/">Trending Now</a>
       <a href="/upcoming/">Upcoming</a>
       <a href="/mylist/">My List</a>
+      <a href="/gems/">Hidden Gems</a>
       <a href="/scenes/">Legendary Scenes</a>
       <a href="/top-episodes/">Legendary Episodes</a>
       <a href="/openings/">Legendary Openings</a>
@@ -227,6 +229,7 @@ def footer():
       <a href="/characters/">Characters</a>
       <a href="/archive/">Season Archive</a>
       <a href="/guides/">Guides</a>
+      <a href="/watch-order/">Watch Orders</a>
       <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Watch legally on Dreamland</a>
     </div>
     <p class="foot-note">AniMint is a fan-made discovery hub. It does not host, stream or offer downloads of any anime.
@@ -235,8 +238,8 @@ def footer():
     For legal free watching, see Dreamland. AniMint is not affiliated with AniList or Kitsu.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=20261208p2"></script>
-<script src="/assets/js/app.js?v=20261208p2"></script>
+<script src="/assets/js/ads.js?v=20261209e1"></script>
+<script src="/assets/js/app.js?v=20261209e1"></script>
 </body>
 </html>"""
 
@@ -289,10 +292,10 @@ def home():
         <a href="/gems/">Hidden gems</a>
         <a href="/quiz/">Play the quiz</a>
       </nav>
-      <img class="hero-art" src="/assets/img/hero.jpg?v=20261208p2" width="1600" height="900"
+      <img class="hero-art" src="/assets/img/hero.jpg?v=20261209e1" width="1600" height="900"
         alt="Original AniMint key visual: anime friends on a night rooftop above a violet neon city, watching glowing countdown clocks for the next episode">
       <div class="stats">
-        <div class="stat"><span class="num">49</span><span class="lbl">pages of charts, tools and guides</span></div>
+        <div class="stat"><span class="num">{len(load_corpus()['rich']):,}</span><span class="lbl">full title pages — scores, synopses &amp; similar picks</span></div>
         <div class="stat"><span class="num">20</span><span class="lbl">legendary scenes, written up spoiler-light</span></div>
         <div class="stat"><span class="num">8</span><span class="lbl">rounds in the guess-the-anime quiz</span></div>
       </div>
@@ -423,8 +426,8 @@ def season_page():
     {adslot("page-bottom")}
     <section data-reveal class="block article">
       <h2>How anime seasons work</h2>
-      <p>Anime runs in four seasons a year — Winter (January–March), Spring (April–June), Summer (July–September) and
-      Fall (October–December) — and most shows air one episode a week for about three months (one “cour”).
+      <p>Anime runs in four seasons a year — Winter (December–February), Spring (March–May), Summer (June–August) and
+      Fall (September–November) — and most shows air one episode a week for about three months (one “cour”).
       New to seasons? Read our plain-language explainer: <a href="/guides/anime-seasons-explained/">Anime Seasons, Explained</a>.</p>
     </section>
   </div>
@@ -913,7 +916,7 @@ def gems_page():
       <h1>Hidden Gem Anime</h1>
       <p class="muted" style="max-width:46em">Great anime is not always famous anime. AniMint digs for titles the
       fans who found them scored <strong>8 or higher</strong> — but that only a small crowd has ever watched.
-      Every gem below starts from AniMint's baked snapshot and refreshes live when AniList answers: high score, small audience, sorted by score.</p>
+      The default dig runs on AniMint's saved pool of titles — it works even when AniList is unreachable. Narrow the dig to a genre and AniMint fetches live from AniList instead: high score, small audience, sorted by score.</p>
       <div class="pickbox">
         <h3>Narrow the dig</h3>
         <div>
@@ -937,8 +940,8 @@ def gems_page():
     </section>
   </div>
 </main>"""
-    PAGES.append(page("/gems/", "/finder/", "Hidden Gem Anime — Great Shows Nobody Watched | AniMint",
-                      "Hidden gem anime on AniMint: series and movies scored 8+ by fans but watched by few — from the baked snapshot, refreshed live. Find the classic you missed.", body, crumb_ld("Hidden Gem Anime", "/gems/")))
+    PAGES.append(page("/gems/", "/gems/", "Hidden Gem Anime — Great Shows Nobody Watched | AniMint",
+                      "Hidden gem anime on AniMint: series and movies scored 8+ by fans but watched by few — the default dig runs on the saved pool; genre digs fetch live.", body, crumb_ld("Hidden Gem Anime", "/gems/")))
 
 
 def crumb3_ld(mid_name, mid_path, name, path):
@@ -1179,10 +1182,10 @@ def scenes_hub():
       what the moment is, where to find it, and why it still lands. Two collections to start; the argument in the
       comments of your heart is part of the fun.</p>
       <div class="guide-grid">
-        <div class="fcard"><a href="/scenes/heroic/"><img class="card-art" src="/assets/img/genre-action.jpg?v=20261208p2" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a heroic sword clash, made for AniMint"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><h3>Most Heroic Moments</h3>
+        <div class="fcard"><a href="/scenes/heroic/"><img class="card-art" src="/assets/img/genre-action.jpg?v=20261209e1" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a heroic sword clash, made for AniMint"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><h3>Most Heroic Moments</h3>
           <p>Last stands, impossible arrivals and sacrifices that redefined their series — ten scenes where a
           character becomes a legend.</p></a></div>
-        <div class="fcard"><a href="/scenes/emotional/"><img class="card-art" src="/assets/img/genre-drama.jpg?v=20261208p2" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a rainy station farewell, made for AniMint"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
+        <div class="fcard"><a href="/scenes/emotional/"><img class="card-art" src="/assets/img/genre-drama.jpg?v=20261209e1" width="1600" height="700" loading="lazy" alt="Original anime-style illustration of a rainy station farewell, made for AniMint"><div class="ic">💧</div><h3>Most Emotional Moments</h3>
           <p>Goodbyes, letters and funerals that emptied tissue boxes worldwide — ten scenes fans still cannot
           watch with dry eyes.</p></a></div>
       </div>
@@ -1482,7 +1485,7 @@ def genre_pages():
                 {"@type": "ListItem", "position": 2, "name": f"Best {name} Anime", "item": f"{BASE}/genre/{slug}/"},
             ],
         }
-        art = (f'<img class="genre-art" src="/assets/img/genre-{slug}.jpg?v=20261208p2" width="1600" height="700" loading="lazy" '
+        art = (f'<img class="genre-art" src="/assets/img/genre-{slug}.jpg?v=20261209e1" width="1600" height="700" loading="lazy" '
                f'alt="Original {name} anime-style illustration, made for AniMint">') if slug in ART_GENRE_SLUGS else ""
         body = f"""
 <main data-page="genre" data-genre-name="{name}">
@@ -1511,7 +1514,7 @@ def genre_pages():
     </section>
   </div>
 </main>"""
-        PAGES.append(page(f"/genre/{slug}/", "", f"Best {name} Anime — Top Rated | AniMint",
+        PAGES.append(page(f"/genre/{slug}/", "", f"Best {name} Anime — Top {genre_rich_anime_count(name)} Ranked by Score | AniMint",
                           f"Best {name} anime ranked by fan score — {GENRE_DESCRIPTORS[slug]}. Top series and movies with full title pages, live from AniList.", body, ld))
 
 
@@ -1540,6 +1543,8 @@ def guides_index():
           <p>Winter, Spring, Summer, Fall — what a “cour” is, why most shows run 12 episodes, and how to follow a season without drowning.</p></a></div>
         <div class="fcard"><a href="/guides/watch-order-explained/"><h3>Watch Orders, Explained</h3>
           <p>Release order vs story order, what counts as filler, and how AniMint builds a franchise's watch order automatically.</p></a></div>
+        <div class="fcard"><a href="/watch-order/"><h3>Franchise Watch Orders</h3>
+          <p>The big ones, entry by entry: Fate, Monogatari, JoJo, Evangelion, Attack on Titan and more — release order, plus story order where it can be verified.</p></a></div>
         <div class="fcard"><a href="/guides/new-to-anime/"><h3>New to Anime? Start Here</h3>
           <p>A starter list matched to taste — thrillers, adventures, tearjerkers and comedies that hook people in three episodes or less.</p></a></div>
         <div class="fcard"><a href="/guides/anime-movies-vs-series/"><h3>Anime Movies vs Series — Where to Start</h3>
@@ -1566,7 +1571,7 @@ def guides_index():
     <section data-reveal class="block">
       <h2>Browse by genre</h2>
       <div class="guide-grid">
-        {''.join(f'<div class="fcard"><a href="/genre/{s}/"><img class="card-art" src="/assets/img/genre-{s}.jpg?v=20261208p2" width="1600" height="700" loading="lazy" alt="Original {n} anime-style illustration, made for AniMint"><h3>Best {n} Anime</h3><p>{esc(t)}</p></a></div>' for _, s, n, t, _ in GENRES)}
+        {''.join(f'<div class="fcard"><a href="/genre/{s}/"><img class="card-art" src="/assets/img/genre-{s}.jpg?v=20261209e1" width="1600" height="700" loading="lazy" alt="Original {n} anime-style illustration, made for AniMint"><h3>Best {n} Anime</h3><p>{esc(t)}</p></a></div>' for _, s, n, t, _ in GENRES)}
       </div>
       <p>More genres: {''.join(f'<a href="/genre/{s}/">Best {n} Anime</a> · ' for _, s, n, _, _ in MORE_GENRES)[:-3]}</p>
     </section>
@@ -1579,7 +1584,7 @@ def guides_index():
 def guide_seasons():
     faqs = [
         ("What are the four anime seasons?",
-         "Winter (January to March), Spring (April to June), Summer (July to September) and Fall (October to December). New shows start in the first weeks of each season, following the Japanese TV calendar."),
+         "Winter (December to February), Spring (March to May), Summer (June to August) and Fall (September to November). New shows start in the first weeks of each season, following the Japanese TV calendar — and a show that premieres in December counts as the following year's Winter season, the convention AniList uses."),
         ("What is a cour?",
          "A cour is one broadcast block of roughly three months — usually 11 to 13 weekly episodes. A 'two-cour' show runs about six months, sometimes split into two parts with a break between them."),
         ("Why do so many anime have exactly 12 or 13 episodes?",
@@ -1596,8 +1601,10 @@ def guide_seasons():
       all starting within a few weeks of each other. That is the anime season system — the heartbeat of the whole medium —
       and once you understand it, following anime gets much easier.</p>
       <h2>The four seasons</h2>
-      <p>Japanese television runs in four blocks a year, and anime follows them: <strong>Winter</strong> (January–March),
-      <strong>Spring</strong> (April–June), <strong>Summer</strong> (July–September) and <strong>Fall</strong> (October–December).
+      <p>Japanese television runs in four blocks a year, and anime follows them: <strong>Winter</strong> (December–February),
+      <strong>Spring</strong> (March–May), <strong>Summer</strong> (June–August) and <strong>Fall</strong> (September–November).
+      One quirk matters: a show that premieres in December counts as the <em>following</em> year's Winter season —
+      the convention AniList uses, and the one AniMint's charts follow.
       Fall and Spring are traditionally the biggest seasons, when the highest-profile adaptations launch; Winter and Summer
       are a little quieter and often where sleeper hits hide. You can browse any of them — past or upcoming — on the
       <a href="/season/">seasonal chart</a>.</p>
@@ -1662,7 +1669,9 @@ def guide_watch_order():
       <p>Open any title on AniMint and, when the franchise has related entries, you will find a <strong>Watch order</strong>
       section built from AniList's relation data: prequels above, the title you are viewing marked in the middle,
       sequels below, and side stories, spin-offs and alternate versions listed after the main line. Follow the chain
-      from the top and you are watching the franchise the way it was released — no spreadsheets, no forum archaeology.</p>
+      from the top and you are watching the franchise in story order — the chain is built from AniList's prequel and
+      sequel relations, so entries are laid out by where they fall in the story, not by when they were released —
+      no spreadsheets, no forum archaeology.</p>
       <h2>A practical rule of thumb</h2>
       <ul>
         <li>First time with a franchise? <strong>Release order.</strong></li>
@@ -1805,7 +1814,7 @@ def guide_ratings_scores():
         ("What is the difference between score and popularity?",
          "Score is how highly the people who rated a show rated it. Popularity is how many AniList users track the show at all — its cultural footprint. A title can sit near the top of popularity with a middling score: watched by everyone, argued about by everyone. The two numbers answer different questions."),
         ("How does AniMint handle adult titles?",
-         "AniList flags titles with adult (18+) content. AniMint keeps flagged titles out of every chart, search result and finder result, and if you land on one's title page directly, its facts carry an 'Adults (18+)' audience note so you can judge for yourself and your household. The flag describes content, never quality."),
+         "AniList flags titles with adult (18+) content. AniMint's live AniList search keeps flagged titles out, as do its live chart and finder queries — that promise covers the live AniList results; the baked snapshot search carries no adult flag, so AniMint cannot make the same promise for the snapshot fallback. If you land on a flagged title's page directly, its facts carry an 'Adults (18+)' audience note so you can judge for yourself and your household. The flag describes content, never quality."),
         ("Can I trust the score of a brand-new show?",
          "Carefully. Early scores rest on few voters, and they swing as episodes land and hype settles. Use the tracker count as a sample-size clue: a score backed by a few hundred trackers is a rumour, one backed by a few hundred thousand is a census. For airing shows, treat the score as a weather report, not a verdict; AniMint's seasonal chart re-ranks live as the numbers move."),
     ]
@@ -1847,8 +1856,9 @@ def guide_ratings_scores():
       <h2>Content flags are a different thing entirely</h2>
       <p>Separately from scores, AniList flags titles whose content is aimed at adults (18+). The flag describes
       content suitability, never quality — it covers a huge range from gritty war stories to crude comedies.
-      AniMint keeps flagged titles out of its charts and search results, and marks the flag in a title's facts
-      when you land on its page directly, so the choice stays yours.</p>
+      AniMint's live AniList search keeps flagged titles out, as do its live chart and finder queries; the baked
+      snapshot search carries no adult flag, so that exclusion is a live-search promise, not a snapshot one.
+      AniMint marks the flag in a title's facts when you land on its page directly, so the choice stays yours.</p>
       <h2>Common questions</h2>
       {faq_html(faqs)}
     </section>
@@ -1930,7 +1940,7 @@ def not_found():
 <main>
   <div class="wrap">
     <section data-reveal class="block" style="text-align:center;padding:70px 0">
-      <img class="mascot-404" src="/assets/img/mascot.png?v=20261208p2" width="512" height="512" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes">
+      <img class="mascot-404" src="/assets/img/mascot.png?v=20261209e1" width="512" height="512" alt="AniMint mascot — original anime girl with violet hair and mint-green eyes">
       <h1>Lost in another world?</h1>
       <p class="muted">This page got isekai'd. Let's get you back.</p>
       <p><a class="btn" href="/">Go to the homepage</a></p>
@@ -1940,6 +1950,698 @@ def not_found():
     html += footer()
     with open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8") as f:
         f.write(html)
+
+
+# =====================================================================
+# W1 (9 Dec 2026) — static expansion generated from the baked union:
+# per-title pages, year pages, season pages, genre x format pages,
+# manga genre pages, plus the id-map / title-fallback data files the
+# app.js worker consumes. All data comes from assets/data/*.json as
+# baked by fetch_data.py — nothing is fetched and nothing is invented.
+# =====================================================================
+import re
+import urllib.parse
+from collections import Counter
+
+NEW_URLS = []
+TITLE_STATS = {"checked": 0, "title_violations": 0, "desc_violations": 0}
+
+GENRE_SLUG = {name: slug for _, slug, name, _, _ in ALL_GENRES}
+FORMAT_LABEL = {"TV": "TV", "TV_SHORT": "TV Short", "MOVIE": "Movie", "OVA": "OVA",
+                "ONA": "ONA", "SPECIAL": "Special", "MUSIC": "Music",
+                "MANGA": "Manga", "NOVEL": "Novel", "ONE_SHOT": "One-shot"}
+
+
+def slugify(text, cap=60):
+    s = re.sub(r"[^a-z0-9]+", "-", (text or "").lower())
+    s = re.sub(r"-{2,}", "-", s).strip("-")
+    if len(s) > cap:
+        s = s[:cap].rstrip("-")
+    return s or "title"
+
+
+def display_title(r):
+    t = r.get("title") or {}
+    return t.get("english") or t.get("romaji") or t.get("native") or "Unknown title"
+
+
+def eff_year(r):
+    """AniList seasonYear with the December rule applied: a WINTER title
+    whose startDate month is December belongs to the FOLLOWING year's
+    Winter season."""
+    y = r.get("seasonYear")
+    if y is None:
+        return None
+    sd = r.get("startDate") or {}
+    if r.get("season") == "WINTER" and sd.get("month") == 12:
+        return y + 1
+    return y
+
+
+def is_rich(r):
+    return bool((r.get("description") or "").strip() and r.get("genres")
+                and r.get("averageScore") is not None and r.get("format")
+                and r.get("seasonYear") is not None)
+
+
+def score10(r):
+    return f"{(r.get('averageScore') or 0) / 10:.1f}"
+
+
+def status_label(r):
+    s = r.get("status") or ""
+    if s == "FINISHED":
+        return "Finished"
+    if s == "RELEASING":
+        return "Currently publishing" if r.get("type") == "MANGA" else "Currently airing"
+    if s == "NOT_YET_RELEASED":
+        return "Not yet released"
+    if s == "CANCELLED":
+        return "Cancelled"
+    if s == "HIATUS":
+        return "On hiatus"
+    return s.replace("_", " ").title() if s else ""
+
+
+def clean_synopsis(desc):
+    """Split a trailing '(Source: X)' attribution off a description.
+    Returns (text_without_attribution, source_or_None)."""
+    text = (desc or "").strip()
+    m = re.search(r"\(\s*Source:\s*([^)]+)\)\s*$", text)
+    if m:
+        return text[:m.start()].rstrip(), m.group(1).strip()
+    return text, None
+
+
+def first_sentence(text):
+    t = " ".join((text or "").split())
+    m = re.search(r"^.*?[.!?](?=\s|$)", t)
+    return m.group(0) if m else t
+
+
+_CORPUS = None
+
+
+def load_corpus():
+    """Union of every AniList-shaped record baked in assets/data/, one
+    canonical record per AniList id (most file occurrences, then longest
+    description, then highest popularity), plus the RICH subset and the
+    derived page sets (years / season cells / manga genres)."""
+    global _CORPUS
+    if _CORPUS is not None:
+        return _CORPUS
+    data_dir = os.path.join(ROOT, "assets", "data")
+    skip = {"manifest.json", "search-index.json", "id-map.json", "title-fallback.json"}
+    instances = {}
+    counts = Counter()
+    for fn in sorted(os.listdir(data_dir)):
+        if not fn.endswith(".json") or fn in skip:
+            continue
+        try:
+            with open(os.path.join(data_dir, fn), encoding="utf-8") as f:
+                payload = json.load(f)
+        except (OSError, ValueError):
+            continue
+        recs = []
+        if isinstance(payload, dict) and isinstance(payload.get("Page"), dict):
+            recs = payload["Page"].get("media") or []
+        elif isinstance(payload, dict) and fn == "home.json":
+            for v in payload.values():
+                if isinstance(v, dict) and isinstance(v.get("media"), list):
+                    recs.extend(v["media"])
+        elif isinstance(payload, dict) and fn == "upcoming.json":
+            for k in ("anime", "manga"):
+                if isinstance(payload.get(k), list):
+                    recs.extend(payload[k])
+        elif isinstance(payload, list):
+            recs = [x for x in payload if isinstance(x, dict) and isinstance(x.get("title"), dict)]
+        for r in recs:
+            if not isinstance(r, dict) or not r.get("id") or not isinstance(r.get("title"), dict):
+                continue
+            counts[r["id"]] += 1
+            instances.setdefault(r["id"], []).append(r)
+    union = {}
+    for rid, lst in instances.items():
+        union[rid] = max(lst, key=lambda r: (counts[rid], len(r.get("description") or ""),
+                                             r.get("popularity") or 0))
+    for cid in (97983, 2246, 100815, 11061):
+        if cid in instances:
+            alts = sorted({display_title(x) for x in instances[cid]})
+            print(f"[union] collision id {cid}: canonical = {display_title(union[cid])!r} "
+                  f"(occurrences {counts[cid]}; titles seen across files: {alts})")
+    rich = []
+    for r in union.values():
+        if not is_rich(r):
+            continue
+        r["_effYear"] = eff_year(r)
+        r["_display"] = display_title(r)
+        r["_slug"] = slugify(r["_display"])
+        base = "/anime/" if r.get("type") == "ANIME" else "/manga/"
+        r["_url"] = f"{base}{r['id']}-{r['_slug']}/"
+        rich.append(r)
+    for typ in ("ANIME", "MANGA"):
+        subset = [r for r in rich if r.get("type") == typ]
+        for i, r in enumerate(sorted(subset, key=lambda r: (-(r.get("averageScore") or 0),
+                                                             -(r.get("popularity") or 0), r["id"]))):
+            r["_scoreRank"] = i + 1
+        for i, r in enumerate(sorted(subset, key=lambda r: (-(r.get("popularity") or 0), r["id"]))):
+            r["_popRank"] = i + 1
+    anime = [r for r in rich if r.get("type") == "ANIME"]
+    manga = [r for r in rich if r.get("type") == "MANGA"]
+    year_counts = Counter(r["_effYear"] for r in anime if r["_effYear"])
+    season_counts = Counter((r.get("season"), r["_effYear"]) for r in anime
+                            if r.get("season") and r["_effYear"])
+    manga_genre_counts = Counter(g for r in manga for g in (r.get("genres") or []))
+    _CORPUS = {
+        "union": union, "rich": rich, "anime": anime, "manga": manga,
+        "year_pages": {y for y, n in year_counts.items() if n >= 10},
+        "season_cells": {c for c, n in season_counts.items() if n >= 10},
+        "manga_genre_slugs": {slugify(g) for g, n in manga_genre_counts.items() if n >= 10},
+        "manga_genre_counts": manga_genre_counts,
+    }
+    print(f"[union] {len(union)} distinct AniList ids; RICH {len(rich)} "
+          f"({len(anime)} anime / {len(manga)} manga)")
+    return _CORPUS
+
+
+def genre_rich_anime_count(name):
+    return sum(1 for r in load_corpus()["anime"] if name in (r.get("genres") or []))
+
+
+def _truncate_words(text, budget_esc):
+    """Longest word-boundary prefix of text whose HTML-escaped length
+    fits budget_esc (falls back to a hard character cut)."""
+    out = ""
+    for w in text.split(" "):
+        cand = (out + " " + w) if out else w
+        if len(esc(cand)) > budget_esc:
+            break
+        out = cand
+    if not out:
+        out = text[:max(1, budget_esc)]
+        while out and len(esc(out)) > budget_esc:
+            out = out[:-1]
+    return out
+
+
+def fit_title(display, romaji, is_manga):
+    """Title tag fitted to <=60 chars AS SERVED (HTML-escaped length, so
+    '&' counts as '&amp;'). Steps per brief: drop the romaji parenthesis
+    only when english == romaji or romaji is missing; if still long,
+    drop ' & Similar Anime/Manga'; then truncate the display title at a
+    word boundary (and, as a last resort, the romaji too)."""
+    kind = "Chapters, Score & Similar Manga" if is_manga else "Episodes, Score & Similar Anime"
+    kind_short = "Chapters, Score" if is_manga else "Episodes, Score"
+    paren = f" ({romaji})" if romaji and romaji != display else ""
+    t = f"{display}{paren} — {kind} | AniMint"
+    if len(esc(t)) <= 60:
+        return t
+    t = f"{display}{paren} — {kind_short} | AniMint"
+    if len(esc(t)) <= 60:
+        return t
+    suffix = f"{paren} — {kind_short} | AniMint"
+    budget = 60 - len(esc(suffix)) - 1
+    if budget >= 8:
+        t = f"{_truncate_words(display, budget)}…{suffix}"
+        if len(esc(t)) <= 60:
+            return t
+    suffix2 = f" — {kind_short} | AniMint"
+    budget = 60 - len(esc(suffix2)) - 1
+    b = _truncate_words(f"{display}{paren}", budget)
+    return f"{b}…{suffix2}"
+
+
+def fit_desc(display, year, count_clause, score, sentence, is_manga):
+    """Meta description fitted to <=160 chars AS SERVED (HTML-escaped
+    length). The synopsis sentence is truncated first, per brief."""
+    tail = "Genres, season & similar manga — AniMint." if is_manga else "Genres, season & similar anime — AniMint."
+    head = f"{display} ({year}) — "
+    if count_clause:
+        head += f"{count_clause}, "
+    head += f"rated {score}/10. "
+
+    def assemble(sent):
+        return head + (sent + " " if sent else "") + tail
+
+    desc = assemble(sentence)
+    if len(esc(desc)) <= 160:
+        return desc
+    if sentence:
+        s = sentence
+        while s and len(esc(assemble(s.rstrip() + "…"))) > 160:
+            s = s[:max(0, len(s) - 8)].rstrip()
+            if " " in s:
+                s = s[:s.rfind(" ")].rstrip()
+        if s:
+            return assemble(s.rstrip() + "…")
+    desc = assemble("")
+    while len(esc(desc)) > 159 and len(desc) > 1:
+        desc = desc[:-1]
+    return desc.rstrip() + "…"
+
+
+def title_card(r, rank=None, why=None):
+    cover = (r.get("coverImage") or {}).get("large") or ""
+    img = f'<img src="{esc(cover)}" alt="{esc(r["_display"])} poster" loading="lazy">' if cover else ""
+    score = f'<span class="score">★ {score10(r)}</span>' if r.get("averageScore") is not None else ""
+    rank_html = f'<span class="rank">#{rank}</span>' if rank else ""
+    meta = []
+    if r.get("format"):
+        meta.append(FORMAT_LABEL.get(r["format"], r["format"]))
+    if r.get("type") == "MANGA":
+        if r.get("chapters"):
+            meta.append(f'{r["chapters"]} ch')
+        elif r.get("volumes"):
+            meta.append(f'{r["volumes"]} vol')
+    elif r.get("episodes"):
+        meta.append(f'{r["episodes"]} ep')
+    if r.get("_effYear"):
+        meta.append(str(r["_effYear"]))
+    tags = "".join(f'<span class="tag">{esc(g)}</span>' for g in (r.get("genres") or [])[:3])
+    why_html = f'<div class="finder-why">{esc(why)}</div>' if why else ""
+    return (f'<article class="acard"><a href="{r["_url"]}">'
+            f'<div class="poster">{img}{score}{rank_html}</div>'
+            f'<div class="body"><div class="t">{esc(r["_display"])}</div>'
+            f'<div class="meta">{" · ".join(meta)}</div>'
+            f'<div class="tags">{tags}</div>{why_html}</div></a></article>')
+
+
+def ranked_grid(records, with_why=None):
+    cards = []
+    for i, r in enumerate(records):
+        why = with_why(r) if with_why else None
+        cards.append(title_card(r, rank=i + 1, why=why))
+    return f'<div class="grid">{"".join(cards)}</div>'
+
+
+def title_schema(r, synopsis_text):
+    fmt = r.get("format")
+    if r.get("type") == "MANGA":
+        stype = "Book"
+    elif fmt == "MOVIE":
+        stype = "Movie"
+    elif fmt in ("TV", "TV_SHORT", "OVA", "ONA", "SPECIAL"):
+        stype = "TVSeries"
+    else:
+        stype = "CreativeWork"
+    t = r.get("title") or {}
+    alt = [x for x in (t.get("romaji"), t.get("native")) if x and x != r["_display"]]
+    sd = r.get("startDate") or {}
+    dp = None
+    if sd.get("year"):
+        dp = f"{sd['year']:04d}"
+        if sd.get("month"):
+            dp += f"-{sd['month']:02d}"
+            if sd.get("day"):
+                dp += f"-{sd['day']:02d}"
+    sch = {"@context": "https://schema.org", "@type": stype, "name": r["_display"],
+           "description": synopsis_text[:500], "genre": r.get("genres") or []}
+    if alt:
+        sch["alternateName"] = alt
+    cover = (r.get("coverImage") or {}).get("large") or ""
+    if cover:
+        sch["image"] = cover
+    if dp:
+        sch["datePublished"] = dp
+    if r.get("type") == "ANIME" and r.get("episodes"):
+        sch["numberOfEpisodes"] = r["episodes"]
+    return sch
+
+
+def title_faqs(r):
+    d = r["_display"]
+    is_manga = r.get("type") == "MANGA"
+    qs = []
+    if is_manga:
+        if r.get("chapters"):
+            a = f"{d} has {r['chapters']} chapters"
+            if r.get("volumes"):
+                a += f" collected in {r['volumes']} volumes"
+            qs.append((f"How many chapters does {d} have?", a + "."))
+    elif r.get("episodes"):
+        n = r["episodes"]
+        qs.append((f"How many episodes does {d} have?",
+                   f"{d} has {n} episode" + ("s." if n != 1 else ".")))
+    st = r.get("status")
+    if st:
+        lab = status_label(r)
+        if st == "FINISHED":
+            a = f"Yes — {d} is finished."
+        elif st == "RELEASING":
+            a = (f"No — {d} is still publishing." if is_manga else f"No — {d} is still airing.")
+        elif st == "NOT_YET_RELEASED":
+            a = f"No — {d} has not been released yet."
+        else:
+            a = f"{d}'s status is: {lab}."
+        qs.append(((f"Has {d} finished publishing?" if is_manga else f"Is {d} finished?"), a))
+    qs.append((f"What score does {d} have?",
+               f"{d} is rated {score10(r)}/10 — an AniList average score of {r.get('averageScore')}/100 "
+               f"from AniList fan ratings, as baked in AniMint's snapshot."))
+    if r.get("season") and r.get("_effYear"):
+        qs.append((f"When is {d} from?",
+                   f"{d} is a {r['season'].title()} {r['_effYear']} title."))
+    elif r.get("_effYear"):
+        qs.append((f"When is {d} from?", f"{d} is from {r['_effYear']}."))
+    return qs[:3]
+
+
+def similar_titles(r, corpus):
+    mine = set(r.get("genres") or [])
+    out = []
+    pool = corpus["manga"] if r.get("type") == "MANGA" else corpus["anime"]
+    for o in pool:
+        if o["id"] == r["id"]:
+            continue
+        shared = mine & set(o.get("genres") or [])
+        if not shared:
+            continue
+        out.append((-len(shared), abs((o.get("averageScore") or 0) - (r.get("averageScore") or 0)),
+                    -(o.get("popularity") or 0), o, sorted(shared)))
+    out.sort(key=lambda x: (x[0], x[1], x[2]))
+    return [(o, shared) for _, _, _, o, shared in out[:8]]
+
+
+def title_pages():
+    corpus = load_corpus()
+    made = {"anime": 0, "manga": 0}
+    for r in corpus["rich"]:
+        is_manga = r.get("type") == "MANGA"
+        t = r.get("title") or {}
+        display, romaji = r["_display"], t.get("romaji")
+        title = fit_title(display, romaji, is_manga)
+        syn_text, source = clean_synopsis(r.get("description"))
+        if is_manga:
+            clause = (f"{r['chapters']} chapters" if r.get("chapters")
+                      else (f"{r['volumes']} volumes" if r.get("volumes") else None))
+        elif r.get("format") == "MOVIE":
+            clause = "anime film"
+        elif r.get("episodes"):
+            clause = f"{r['episodes']} episodes"
+        else:
+            clause = None
+        desc = fit_desc(display, r["_effYear"], clause, score10(r), first_sentence(syn_text), is_manga)
+        TITLE_STATS["checked"] += 1
+        if len(esc(title)) > 60:
+            TITLE_STATS["title_violations"] += 1
+        if len(esc(desc)) > 160:
+            TITLE_STATS["desc_violations"] += 1
+        cover = (r.get("coverImage") or {}).get("large") or ""
+        if cover:
+            media_html = (f'<img class="poster" src="{esc(cover)}" alt="{esc(display)} poster" '
+                          f'width="230" height="322">')
+        else:
+            media_html = ('<div class="poster" role="img" aria-label="No cover art in the snapshot for '
+                          f'{esc(display)}" style="width:230px;height:322px;border-radius:12px;flex:none;'
+                          'display:flex;align-items:center;justify-content:center;text-align:center;'
+                          'padding:16px;background:var(--card2);border:1px solid var(--violet);'
+                          f'color:var(--muted)">{esc(display)}<br><span class="small">No cover art in snapshot</span></div>')
+        alt_bits = [x for x in (t.get("romaji"), t.get("native")) if x]
+        alt_line = (f'<p class="muted">{" · ".join(esc(x) for x in alt_bits)}</p>' if alt_bits else "")
+        paras = "".join(f"<p>{esc(p)}</p>" for p in re.split(r"\n\s*\n", syn_text) if p.strip())
+        credit = (f'<p class="muted small">Synopsis source: {esc(source)} · Data: AniList &amp; Kitsu snapshot</p>'
+                  if source else "")
+        facts = []
+        if r.get("format"):
+            facts.append(("Format", FORMAT_LABEL.get(r["format"], r["format"])))
+        if is_manga:
+            if r.get("chapters"):
+                facts.append(("Chapters", f"{r['chapters']:,}"))
+            if r.get("volumes"):
+                facts.append(("Volumes", f"{r['volumes']:,}"))
+        elif r.get("episodes"):
+            facts.append(("Episodes", f"{r['episodes']:,}"))
+        if status_label(r):
+            facts.append(("Status", status_label(r)))
+        if r.get("season") and r.get("_effYear"):
+            facts.append(("Season", f"{r['season'].title()} {r['_effYear']}"))
+        if r.get("_effYear"):
+            facts.append(("Year", str(r["_effYear"])))
+        facts.append(("Score", f"{score10(r)}/10"))
+        facts.append(("Popularity", f"{r.get('popularity') or 0:,} AniList trackers"))
+        facts.append(("Favourites", f"{r.get('favourites') or 0:,}"))
+        kind = "manga" if is_manga else "anime"
+        links = f'<a href="https://anilist.co/{kind}/{r["id"]}" target="_blank" rel="noopener">AniList</a>'
+        if r.get("idMal"):
+            links += (f' · <a href="https://myanimelist.net/{kind}/{r["idMal"]}" '
+                      f'target="_blank" rel="noopener">MyAnimeList</a>')
+        facts.append(("More", links))
+        facts_html = "".join(f'<div class="fact"><div class="k">{esc(k)}</div><div class="v">{v}</div></div>'
+                             for k, v in facts)
+        chips = []
+        for g in (r.get("genres") or []):
+            if is_manga:
+                gs = slugify(g)
+                if gs in corpus["manga_genre_slugs"]:
+                    chips.append(f'<a class="chip" href="/manga/genre/{gs}/">{esc(g)} manga</a>')
+            elif g in GENRE_SLUG:
+                chips.append(f'<a class="chip" href="/genre/{GENRE_SLUG[g]}/">{esc(g)}</a>')
+        if not is_manga:
+            if r.get("season") and (r["season"], r["_effYear"]) in corpus["season_cells"]:
+                chips.append(f'<a class="chip" href="/season/{r["season"].lower()}-{r["_effYear"]}/">'
+                             f'{r["season"].title()} {r["_effYear"]} season</a>')
+            if r.get("_effYear") in corpus["year_pages"]:
+                chips.append(f'<a class="chip" href="/year/{r["_effYear"]}/">Best of {r["_effYear"]}</a>')
+        chips_html = f'<div class="chips">{"".join(chips)}</div>' if chips else ""
+        sims = similar_titles(r, corpus)
+        sim_cards = "".join(title_card(o, why=f"Shares {', '.join(shared)} · rated {score10(o)}")
+                            for o, shared in sims)
+        sim_word = "Manga" if is_manga else "Anime"
+        sim_html = (f'<section data-reveal class="block"><h2>{sim_word} like {esc(display)}</h2>'
+                    f'<div class="grid">{sim_cards}</div></section>') if sims else ""
+        faqs = title_faqs(r)
+        if is_manga:
+            cta_id = r.get("idMal") or r["id"]
+            cta = f"/manga/title/?id={cta_id}&t={urllib.parse.quote(display)}"
+        else:
+            cta = f"/anime/?id={r['id']}&t={urllib.parse.quote(display)}"
+        crumb = crumb3_ld("Top Manga" if is_manga else "Anime",
+                          "/manga/" if is_manga else "/anime/", display, r["_url"])
+        body = f"""
+<main>
+  <div class="wrap">
+    <nav aria-label="Breadcrumb"><p class="muted small"><a href="/">Home</a> ›
+      <a href="{"/manga/" if is_manga else "/anime/"}">{"Manga" if is_manga else "Anime"}</a> › {esc(display)}</p></nav>
+    <section data-reveal class="block">
+      <div class="detail-hero">
+        {media_html}
+        <div class="info">
+          <h1>{esc(display)}</h1>
+          {alt_line}
+          <p><span class="count-chip">#{r.get("_scoreRank", "–")} by score on AniMint</span>
+          <span class="count-chip">#{r.get("_popRank", "–")} by popularity on AniMint</span></p>
+          <p class="muted">Ranks are computed across AniMint's own snapshot of {("manga" if is_manga else "anime")} titles — not AniList's or MyAnimeList's official ranks.</p>
+        </div>
+      </div>
+      <div class="facts">{facts_html}</div>
+      {chips_html}
+      <h2>Synopsis</h2>
+      {paras}
+      {credit}
+      <p><a class="btn" href="{esc(cta)}">Live details, schedule &amp; official streaming links</a></p>
+    </section>
+    {sim_html}
+    <section data-reveal class="block article">
+      <h2>Common questions</h2>
+      {faq_html(faqs)}
+    </section>
+    {adslot("page-bottom")}
+  </div>
+</main>"""
+        PAGES.append(page(r["_url"], "/manga/" if is_manga else "", title, desc, body,
+                          [crumb, title_schema(r, syn_text), faq_ld(faqs)]))
+        NEW_URLS.append(r["_url"])
+        made["manga" if is_manga else "anime"] += 1
+    print(f"[title_pages] anime {made['anime']} + manga {made['manga']}; "
+          f"title violations {TITLE_STATS['title_violations']}/{TITLE_STATS['checked']}, "
+          f"desc violations {TITLE_STATS['desc_violations']}")
+
+
+def year_pages():
+    corpus = load_corpus()
+    groups = {}
+    for r in corpus["anime"]:
+        if r.get("_effYear"):
+            groups.setdefault(r["_effYear"], []).append(r)
+    years = sorted(y for y, lst in groups.items() if len(lst) >= 10)
+    for idx, y in enumerate(years):
+        ranked = sorted(groups[y], key=lambda r: (-(r.get("averageScore") or 0),
+                                                  -(r.get("popularity") or 0), r["id"]))
+        path = f"/year/{y}/"
+        title = f"Best Anime of {y} — All {len(ranked)} Titles Ranked by Score | AniMint"
+        desc = (f"Best anime of {y}: all {len(ranked)} titles in AniMint's snapshot ranked by AniList fan "
+                f"score, with episodes, genres and full title pages. The complete {y} chart, not a top-10.")
+        if len(desc) > 160:
+            desc = desc[:157].rstrip() + "…"
+        prev_html = (f'<a class="btn ghost" href="/year/{years[idx - 1]}/">← Best anime of {years[idx - 1]}</a>'
+                     if idx > 0 else "")
+        next_html = (f'<a class="btn ghost" href="/year/{years[idx + 1]}/">Best anime of {years[idx + 1]} →</a>'
+                     if idx < len(years) - 1 else "")
+        body = f"""
+<main>
+  <div class="wrap">
+    <section data-reveal class="block">
+      <h1>Best Anime of {y}</h1>
+      <p class="muted" style="max-width:46em">Every {y} anime in AniMint's snapshot with a fan score —
+      all {len(ranked)} titles, ranked by AniList average score (highest first). Season membership follows
+      the AniList convention: a December premiere counts as the following year's Winter season.
+      Open any title for its full page: synopsis, facts, similar anime and live streaming links.</p>
+      {ranked_grid(ranked)}
+      <p style="display:flex;gap:10px;flex-wrap:wrap">{prev_html}{next_html}</p>
+    </section>
+    {adslot("page-bottom")}
+  </div>
+</main>"""
+        ld = itemlist_ld(f"Best Anime of {y}", [(r["_display"], r["_url"]) for r in ranked[:50]])
+        PAGES.append(page(path, "", title, desc, body, [crumb_ld(f"Best Anime of {y}", path), ld]))
+        NEW_URLS.append(path)
+    print(f"[year_pages] {len(years)} years: {years[0]}–{years[-1]}" if years else "[year_pages] none")
+
+
+def season_pages():
+    corpus = load_corpus()
+    groups = {}
+    for r in corpus["anime"]:
+        if r.get("season") and r.get("_effYear"):
+            groups.setdefault((r["season"], r["_effYear"]), []).append(r)
+    cells = sorted((c for c, lst in groups.items() if len(lst) >= 10), key=lambda c: (c[1], c[0]))
+    for season, y in cells:
+        ranked = sorted(groups[(season, y)], key=lambda r: (-(r.get("averageScore") or 0),
+                                                             -(r.get("popularity") or 0), r["id"]))
+        s_title = season.title()
+        path = f"/season/{season.lower()}-{y}/"
+        title = f"{s_title} {y} Anime — Full Chart Ranked by Score | AniMint"
+        desc = (f"The full {s_title} {y} anime chart on AniMint: all {len(ranked)} scored titles in the "
+                f"snapshot, ranked by AniList fan score, with episodes, genres and full title pages.")
+        if len(desc) > 160:
+            desc = desc[:157].rstrip() + "…"
+        year_link = (f'<p><a class="btn ghost" href="/year/{y}/">Best anime of {y} — full year chart →</a></p>'
+                     if y in corpus["year_pages"] else "")
+        body = f"""
+<main>
+  <div class="wrap">
+    <section data-reveal class="block">
+      <h1>{s_title} {y} Anime</h1>
+      <p class="muted" style="max-width:46em">Every {s_title} {y} title in AniMint's snapshot with a fan
+      score — all {len(ranked)} of them, ranked by AniList average score. Season membership follows the
+      AniList convention (Winter runs December–February, and a December premiere counts as the following
+      year's Winter). For the interactive chart with live data, see the <a href="/season/">season chart</a>.</p>
+      {ranked_grid(ranked)}
+      {year_link}
+    </section>
+    {adslot("page-bottom")}
+  </div>
+</main>"""
+        ld = itemlist_ld(f"{s_title} {y} Anime", [(r["_display"], r["_url"]) for r in ranked[:50]])
+        PAGES.append(page(path, "/season/", title, desc, body,
+                          [crumb3_ld("Season Chart", "/season/", f"{s_title} {y} Anime", path), ld]))
+        NEW_URLS.append(path)
+    print(f"[season_pages] {len(cells)} season cells")
+
+
+def genre_format_pages():
+    corpus = load_corpus()
+    buckets = [
+        ("tv", ("TV", "TV_SHORT"), "Anime Series"),
+        ("movies", ("MOVIE",), "Anime Movies"),
+        ("ova", ("OVA", "SPECIAL", "ONA"), "Anime OVAs & Specials"),
+    ]
+    made = 0
+    for _, slug, name, _, _ in ALL_GENRES:
+        in_genre = [r for r in corpus["anime"] if name in (r.get("genres") or [])]
+        for seg, formats, label in buckets:
+            lst = [r for r in in_genre if r.get("format") in formats]
+            if len(lst) < 10:
+                continue
+            ranked = sorted(lst, key=lambda r: (-(r.get("averageScore") or 0),
+                                                -(r.get("popularity") or 0), r["id"]))
+            path = f"/genre/{slug}/{seg}/"
+            title = f"Best {name} {label} — Top {len(ranked)} Ranked by Score | AniMint"
+            desc = (f"Best {name.lower()} {label.lower()} on AniMint: the top {len(ranked)} ranked by AniList "
+                    f"fan score, with episodes, seasons and full title pages for every entry.")
+            if len(desc) > 160:
+                desc = desc[:157].rstrip() + "…"
+            body = f"""
+<main>
+  <div class="wrap">
+    <section data-reveal class="block">
+      <h1>Best {name} {label}</h1>
+      <p class="muted" style="max-width:46em">The highest-rated {name.lower()} {label.lower()} in AniMint's
+      snapshot — all {len(ranked)} titles with a fan score, ranked by AniList average score.
+      For every format together, see <a href="/genre/{slug}/">Best {name} Anime</a>.</p>
+      {ranked_grid(ranked)}
+    </section>
+    {adslot("page-bottom")}
+  </div>
+</main>"""
+            ld = itemlist_ld(f"Best {name} {label}", [(r["_display"], r["_url"]) for r in ranked[:50]])
+            PAGES.append(page(path, "", title, desc, body,
+                              [crumb3_ld(f"Best {name} Anime", f"/genre/{slug}/",
+                                        f"Best {name} {label}", path), ld]))
+            NEW_URLS.append(path)
+            made += 1
+    mmade = 0
+    for g, n in sorted(corpus["manga_genre_counts"].items()):
+        if n < 10:
+            continue
+        gs = slugify(g)
+        lst = [r for r in corpus["manga"] if g in (r.get("genres") or [])]
+        ranked = sorted(lst, key=lambda r: (-(r.get("averageScore") or 0),
+                                            -(r.get("popularity") or 0), r["id"]))
+        path = f"/manga/genre/{gs}/"
+        title = f"Best {g} Manga — Top {len(ranked)} Ranked by Score | AniMint"
+        desc = (f"Best {g.lower()} manga on AniMint: the top {len(ranked)} ranked by AniList fan score, "
+                f"with chapters, volumes and full title pages for every entry.")
+        if len(desc) > 160:
+            desc = desc[:157].rstrip() + "…"
+        body = f"""
+<main>
+  <div class="wrap">
+    <section data-reveal class="block">
+      <h1>Best {g} Manga</h1>
+      <p class="muted" style="max-width:46em">The highest-rated {g.lower()} manga in AniMint's snapshot —
+      all {len(ranked)} titles with a fan score, ranked by AniList average score.
+      For the full manga chart, see <a href="/manga/">Top Manga</a>.</p>
+      {ranked_grid(ranked)}
+    </section>
+    {adslot("page-bottom")}
+  </div>
+</main>"""
+        ld = itemlist_ld(f"Best {g} Manga", [(r["_display"], r["_url"]) for r in ranked[:50]])
+        PAGES.append(page(path, "/manga/", title, desc, body,
+                          [crumb3_ld("Top Manga", "/manga/", f"Best {g} Manga", path), ld]))
+        NEW_URLS.append(path)
+        mmade += 1
+    print(f"[genre_format_pages] {made} anime genre x format pages, {mmade} manga genre pages")
+
+
+def data_files():
+    corpus = load_corpus()
+    union = corpus["union"]
+    id_map = {"anilist": sorted(union.keys()),
+              "mal": sorted({r["idMal"] for r in union.values() if r.get("idMal")})}
+    with open(os.path.join(ROOT, "assets", "data", "id-map.json"), "w", encoding="utf-8") as f:
+        json.dump(id_map, f, ensure_ascii=False)
+    fallback = {}
+    for r in corpus["rich"]:
+        t = r.get("title") or {}
+        syn_text, _src = clean_synopsis(r.get("description"))
+        fallback[str(r["id"])] = {
+            "title": {"english": t.get("english"), "romaji": t.get("romaji"), "native": t.get("native")},
+            "display": r["_display"],
+            "type": r.get("type"), "format": r.get("format"),
+            "episodes": r.get("episodes"), "chapters": r.get("chapters"), "volumes": r.get("volumes"),
+            "status": r.get("status"), "season": r.get("season"), "effYear": r["_effYear"],
+            "averageScore": r.get("averageScore"), "popularity": r.get("popularity"),
+            "favourites": r.get("favourites"), "genres": r.get("genres") or [],
+            "description": syn_text[:600],
+            "cover": (r.get("coverImage") or {}).get("large") or "",
+            "idMal": r.get("idMal"), "staticUrl": r["_url"],
+        }
+    with open(os.path.join(ROOT, "assets", "data", "title-fallback.json"), "w", encoding="utf-8") as f:
+        json.dump(fallback, f, ensure_ascii=False)
+    print(f"[data_files] id-map: {len(id_map['anilist'])} anilist / {len(id_map['mal'])} mal ids; "
+          f"title-fallback: {len(fallback)} RICH titles")
+
 
 
 def static_files():
@@ -1964,11 +2666,175 @@ def static_files():
             "/guides/", "/guides/anime-seasons-explained/", "/guides/watch-order-explained/", "/guides/new-to-anime/",
             "/guides/anime-movies-vs-series/", "/guides/understanding-ratings-scores/",
             "/about/", "/privacy/"] + [f"/genre/{s}/" for _, s, _, _, _ in ALL_GENRES]
+    for _u in NEW_URLS:
+        if _u not in urls:
+            urls.append(_u)
     items = "".join(
         f"  <url><loc>{BASE}{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls)
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n")
     return urls
+
+
+WO_FORMAT_LABELS = {"TV": "TV series", "TV_SHORT": "TV short", "MOVIE": "Film",
+                    "OVA": "OVA", "ONA": "ONA", "SPECIAL": "Special", "MUSIC": "Music video"}
+
+
+def watch_order_pages():
+    """Per-franchise watch-order pages from assets/data/watchorders.json
+    (baked release orders + Kitsu-verified story orders, 9 Dec 2026).
+    No filler ranges and no canon claims — the data file is the truth."""
+    path_data = os.path.join(ROOT, "assets", "data", "watchorders.json")
+    if not os.path.exists(path_data):
+        print("[watch-order] watchorders.json missing — skipped")
+        return
+    with open(path_data, encoding="utf-8") as f:
+        data = json.load(f)
+    corpus = load_corpus()
+    rich_url = {r["id"]: r["_url"] for r in corpus["rich"]}
+
+    def entry_link(e):
+        if e["anilistId"] in rich_url:
+            return rich_url[e["anilistId"]]
+        return f"/anime/?id={e['anilistId']}&t={e['title']}"
+
+    franchises = data.get("franchises") or []
+    cards = ""
+    for fr in franchises:
+        story_badge = (' <span class="wo-badge">Story order included</span>'
+                       if fr.get("storyOrder") else "")
+        cards += (f'<div class="fcard"><a href="/watch-order/{fr["slug"]}/">'
+                  f'<h3>{esc(fr["name"])} Watch Order</h3>'
+                  f'<p>{esc(fr["blurb"])}</p>'
+                  f'<p class="muted small">{fr["entryCount"]} entries in release order{story_badge}</p>'
+                  f'</a></div>')
+    hub_ld = {
+        "@context": "https://schema.org", "@type": "ItemList",
+        "name": "AniMint Anime Watch Orders",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": f'{fr["name"]} Watch Order',
+             "url": f'{BASE}/watch-order/{fr["slug"]}/'}
+            for i, fr in enumerate(franchises)],
+    }
+    hub_body = f"""
+<main>
+  <div class="wrap">
+    <section data-reveal class="block">
+      <h1>Anime Watch Orders</h1>
+      <p class="muted" style="max-width:46em">Long franchises are confusing: sequels, prequels, films and
+      retellings everywhere. Each guide below lists every entry in AniMint's catalogue in
+      <strong>release order</strong> — the safe order for a first watch — and adds the
+      <strong>story (chronological) order</strong> where the prequel/sequel chain could be verified
+      end to end. New here? Read <a href="/guides/watch-order-explained/">Watch Orders, Explained</a> first.</p>
+      <div class="guide-grid">
+        {cards}
+      </div>
+    </section>
+    {adslot("page-bottom")}
+  </div>
+</main>"""
+    PAGES.append(page("/watch-order/", "/guides/", "Anime Watch Orders — Franchises in the Right Order | AniMint",
+                      "Watch orders for the big anime franchises: every series, season and film in release order, plus verified story order where the chain is proven. On AniMint.",
+                      hub_body, hub_ld))
+    NEW_URLS.append("/watch-order/")
+
+    year_now = datetime.date.today().year
+    for fr in franchises:
+        entries = fr["entries"]
+        total_eps = sum(e.get("episodes") or 0 for e in entries)
+        first = entries[0]
+        rows = ""
+        for i, e in enumerate(entries, 1):
+            eps = f'{e["episodes"]} ep' if e.get("episodes") else "—"
+            yr = e.get("year") or "TBA"
+            rows += (f'<tr><td>{i}</td><td><a href="{entry_link(e)}">{esc(e["title"])}</a></td>'
+                     f'<td>{WO_FORMAT_LABELS.get(e["format"], e["format"])}</td><td>{yr}</td><td>{eps}</td></tr>')
+        story_ids = fr.get("storyOrder")
+        same_order = bool(story_ids) and story_ids == [e["anilistId"] for e in entries]
+        if story_ids and not same_order:
+            by_id = {e["anilistId"]: e for e in entries}
+            items = "".join(
+                f'<li><a href="{entry_link(by_id[i])}">{esc(by_id[i]["title"])}</a> '
+                f'<span class="muted small">({WO_FORMAT_LABELS.get(by_id[i]["format"], by_id[i]["format"])}, '
+                f'{by_id[i].get("year") or "TBA"})</span></li>'
+                for i in story_ids if i in by_id)
+            story_html = f"""
+    <section data-reveal class="block article">
+      <h2>{esc(fr["name"])} story order (chronological)</h2>
+      <p>The order events happen inside the story, following the prequel/sequel chain. Most fans still
+      recommend release order for a first watch — story order is the rewatch order.</p>
+      <ol class="wo-list">{items}</ol>
+      <p class="muted small">{esc(fr.get("storyNote") or "")}</p>
+    </section>"""
+        elif same_order:
+            story_html = f"""
+    <section data-reveal class="block article">
+      <h2>Story order</h2>
+      <p>For {esc(fr["name"])}, the story (chronological) order and the release order are the same —
+      the table above is both. {esc(fr.get("storyNote") or "")}</p>
+    </section>"""
+        else:
+            story_html = f"""
+    <section data-reveal class="block article">
+      <h2>Why there is no separate story order here</h2>
+      <p>{esc(fr.get("storyNote") or "The prequel/sequel chain for this franchise could not be verified end to end, so AniMint publishes the release order only rather than guess.")}</p>
+    </section>"""
+        faqs = [
+            (f'In what order should I watch {fr["name"]}?',
+             f'Watch in release order: start with {first["title"]} ({first.get("year") or "the first entry"}) '
+             f'and follow the table on this page. It lists all {fr["entryCount"]} catalogue entries in the '
+             f'order they came out, which is how the story was revealed to audiences.'),
+            (f'How many {fr["name"]} anime are there?',
+             f'AniMint\'s catalogue holds {fr["entryCount"]} entries for this franchise'
+             + (f', totalling {total_eps} episodes and films.' if total_eps else '.')),
+            (f'Should I watch {fr["name"]} in release order or story order?',
+             ('Both orders are listed on this page. Release order is the recommended first watch; '
+              'story order is best saved for a rewatch.' if story_ids and not same_order else
+              'Release order — it is the order the story was written to be seen in, and for this '
+              'franchise it is the only order AniMint can publish with confidence.')),
+        ]
+        body = f"""
+<main>
+  <div class="wrap">
+    <section data-reveal class="block">
+      <p class="crumb"><a href="/guides/">Guides</a> · <a href="/watch-order/">Watch Orders</a></p>
+      <h1>{esc(fr["name"])} Watch Order</h1>
+      <p class="muted" style="max-width:46em">{esc(fr["blurb"])}</p>
+      <div class="wo-answer">
+        <strong>The short answer:</strong> watch in release order — start with
+        <a href="{entry_link(first)}">{esc(first["title"])}</a> ({first.get("year") or "the first entry"}).
+        All {fr["entryCount"]} catalogue entries are in the table below.
+      </div>
+      <h2>{esc(fr["name"])} in release order</h2>
+      <table class="wo-table">
+        <thead><tr><th>#</th><th>Title</th><th>Format</th><th>Year</th><th>Episodes</th></tr></thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p class="muted small">Built from AniMint's catalogue snapshot (December 2026). Entries not in the
+      catalogue — some spin-offs and specials — are not listed; anything newer is on the
+      <a href="/season/">season chart</a>.</p>
+    </section>
+    {story_html}
+    {adslot("page-bottom")}
+    <section data-reveal class="block article">
+      <h2>Questions fans ask</h2>
+      {faq_html(faqs)}
+      <p>New to watch orders in general? <a href="/guides/watch-order-explained/">Watch Orders, Explained</a>
+      covers release vs story order and what filler actually means.</p>
+    </section>
+  </div>
+</main>"""
+        path = f'/watch-order/{fr["slug"]}/'
+        title = f'{fr["name"]} Watch Order — Release & Story Order ({year_now}) | AniMint'
+        if len(esc(title)) > 60:
+            title = f'{fr["name"]} Watch Order ({year_now}) | AniMint'
+        PAGES.append(page(path, "/guides/", title,
+                          f'{fr["name"]} watch order: all {fr["entryCount"]} series, seasons and films in release order'
+                          + (', plus the verified story order.' if story_ids else '.')
+                          + ' Quick answer, full table and FAQ — on AniMint.',
+                          body, [crumb3_ld("Watch Orders", "/watch-order/", f'{fr["name"]} Watch Order', path), faq_ld(faqs)]))
+        NEW_URLS.append(path)
+    print(f"[watch-order] {len(franchises)} franchise pages + hub")
 
 
 def main():
@@ -1979,6 +2845,7 @@ def main():
     openings_page(); genre_pages(); guides_index()
     guide_seasons(); guide_watch_order(); guide_new(); guide_movies_vs_series()
     guide_ratings_scores(); about_page(); privacy_page()
+    title_pages(); year_pages(); season_pages(); genre_format_pages(); watch_order_pages(); data_files()
     not_found()
     urls = static_files()
     print(f"AniMint built: {len(PAGES)} pages + 404, sitemap {len(urls)} URLs")
