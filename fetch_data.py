@@ -204,8 +204,10 @@ def convert(rec, included, kind, required_genre=None):
             "native": titles.get("ja_jp") or None,
         },
         "coverImage": {
-            "large": poster.get("large") or poster.get("medium") or poster.get("original") or "",
-            "medium": poster.get("medium") or poster.get("small") or poster.get("large") or "",
+            # Kitsu sometimes returns pre-signed S3 poster URLs that expire
+            # in 15 minutes; store the unsigned media.kitsu.app equivalent.
+            "large": _clean_cover(poster.get("large") or poster.get("medium") or poster.get("original") or ""),
+            "medium": _clean_cover(poster.get("medium") or poster.get("small") or poster.get("large") or ""),
         },
         "description": a.get("synopsis") or "",
     }
@@ -214,6 +216,16 @@ def convert(rec, included, kind, required_genre=None):
     out["_kitsu"] = {"id": int(rec["id"]), "slug": a.get("slug"),
                      "tba": a.get("tba"), "startRaw": a.get("startDate")}
     return out
+
+
+
+def _clean_cover(url):
+    u = url or ""
+    if "X-Amz-Signature" in u:
+        u = u.split("?")[0].replace(
+            "kitsu-production-media.s3.us-west-002.backblazeb2.com",
+            "media.kitsu.app")
+    return u
 
 
 def _cap_genres(genres, required_genre):

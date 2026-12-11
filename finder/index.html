@@ -36,8 +36,44 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
+<link rel="preconnect" href="https://media.kitsu.app">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css?v=20261209e1">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "AniMint",
+   "item": "https://animint.pages.dev/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Recommendation Finder",
+   "item": "https://animint.pages.dev/finder/"
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "AniMint Anime Recommendation Finder",
+ "url": "https://animint.pages.dev/finder/",
+ "applicationCategory": "EntertainmentApplication",
+ "operatingSystem": "Web",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ }
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -77,6 +113,10 @@
         </div>
       </div>
       <div id="finder-results"><div class="state">Your picks will appear here. No genres chosen means “the best of everything”.</div></div>
+      <p>Prefer a ready-made list? <a href="/anime-recommendations/">Anime recommendations by mood</a> ·
+      <a href="/best-short-anime/">Best short anime (13 episodes or fewer)</a> ·
+      <a href="/completed-anime/">Completed anime to binge</a> ·
+      <a href="/gems/">Hidden gems</a> · <a href="/movies/">Top anime movies</a></p>
     </section>
     <div class="ad-slot" data-slot="page-bottom"></div>
   </div>
@@ -102,6 +142,10 @@
       <a href="/archive/">Season Archive</a>
       <a href="/guides/">Guides</a>
       <a href="/watch-order/">Watch Orders</a>
+      <a href="/anime-recommendations/">Anime Recommendations</a>
+      <a href="/best-short-anime/">Best Short Anime</a>
+      <a href="/completed-anime/">Completed Anime to Binge</a>
+      <a href="/season/winter-2027/">Winter 2027 Anime</a>
       <a href="https://dreamlandhd.pages.dev" target="_blank" rel="noopener">Watch legally on Dreamland</a>
     </div>
     <p class="foot-note">AniMint is a fan-made discovery hub. It does not host, stream or offer downloads of any anime.
@@ -111,6 +155,6 @@
   </div>
 </footer>
 <script src="/assets/js/ads.js?v=20261209e1"></script>
-<script src="/assets/js/app.js?v=20261209e1"></script>
+<script src="/assets/js/app.js?v=20261211a1"></script>
 </body>
 </html>

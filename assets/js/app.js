@@ -243,12 +243,24 @@
     if (text != null) n.textContent = text;
     return n;
   }
+  /* Some baked Kitsu posters are pre-signed S3 URLs that expired
+     15 minutes after the bake; the same path serves unsigned from
+     media.kitsu.app, so normalise before loading. */
+  function cleanCover(src) {
+    var u = String(src || "");
+    if (u.indexOf("X-Amz-Signature") !== -1) {
+      u = u.split("?")[0].replace(
+        "kitsu-production-media.s3.us-west-002.backblazeb2.com",
+        "media.kitsu.app");
+    }
+    return u;
+  }
   function img(src, alt, cls, eager) {
     var n = h("img", cls || "");
     n.loading = eager ? "eager" : "lazy";
     if (eager) n.setAttribute("fetchpriority", "high");
     n.decoding = "async";
-    n.alt = alt || ""; n.src = src || "";
+    n.alt = alt || ""; n.src = cleanCover(src);
     n.addEventListener("error", function () { n.style.visibility = "hidden"; });
     return n;
   }
