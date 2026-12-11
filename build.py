@@ -461,8 +461,8 @@ def season_page():
 <main data-page="season">
   <div class="wrap">
     <section data-reveal class="block">
-      <h1 id="season-title">Seasonal Anime Chart</h1>
-      <p class="muted" style="max-width:46em">Every anime airing in the selected season, straight from AniList.
+      <h1 id="season-title">Anime Season Chart</h1>
+      <p class="muted" style="max-width:46em">The anime season chart: every anime airing in the selected season, straight from AniList.
       Pick a season and year to time-travel — or plan ahead with next season's announcements.</p>
       <div class="chiptabs" role="group" aria-label="Season">
         <button data-season-btn="winter" aria-pressed="false">❄️ Winter</button>
@@ -485,8 +485,8 @@ def season_page():
     </section>
   </div>
 </main>"""
-    PAGES.append(page("/season/", "/season/", "Seasonal Anime Chart — What's Airing This Season | AniMint",
-                      "Browse the full seasonal anime chart: every show airing this season with scores, episode counts and genres — plus past and future seasons. Live data on AniMint.", body,
+    PAGES.append(page("/season/", "/season/", "Anime Season Chart — What's Airing This Season | AniMint",
+                      "Browse the full anime season chart: every show airing this season with scores, episode counts and genres — plus past and future seasons. Live data on AniMint.", body,
                       snapshot_itemlist_ld("Fall 2026 Seasonal Anime Chart", "season-fall-2026-p1.json")))
 
 
