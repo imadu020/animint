@@ -1638,6 +1638,8 @@ def guides_index():
           <p>Release order vs story order, what counts as filler, and how AniMint builds a franchise's watch order automatically.</p></a></div>
         <div class="fcard"><a href="/watch-order/"><h3>Franchise Watch Orders</h3>
           <p>The big ones, entry by entry: Fate, Monogatari, JoJo, Evangelion, Attack on Titan and more — release order, plus story order where it can be verified.</p></a></div>
+        <div class="fcard"><a href="/guides/anime-filler-episodes/"><h3>Anime Filler Episodes — What to Skip</h3>
+          <p>Which series are mostly filler (Boruto 71%), which have none, and a free planner that shows the hours skipping saves you.</p></a></div>
         <div class="fcard"><a href="/guides/new-to-anime/"><h3>New to Anime? Start Here</h3>
           <p>A starter list matched to taste — thrillers, adventures, tearjerkers and comedies that hook people in three episodes or less.</p></a></div>
         <div class="fcard"><a href="/guides/anime-movies-vs-series/"><h3>Anime Movies vs Series — Where to Start</h3>
@@ -1685,6 +1687,7 @@ def guides_index():
                            ("Anime Seasons, Explained", "/guides/anime-seasons-explained/"),
                            ("Watch Orders, Explained", "/guides/watch-order-explained/"),
                            ("Franchise Watch Orders", "/watch-order/"),
+                           ("Anime Filler Episodes — What to Skip", "/guides/anime-filler-episodes/"),
                            ("New to Anime? Start Here", "/guides/new-to-anime/"),
                            ("Anime Movies vs Series", "/guides/anime-movies-vs-series/"),
                            ("Understanding Ratings & Scores", "/guides/understanding-ratings-scores/"),
@@ -1800,6 +1803,136 @@ def guide_watch_order():
 </main>"""
     PAGES.append(page("/guides/watch-order-explained/", "/guides/", "Watch Orders Explained — Release vs Story Order | AniMint",
                       "How anime watch orders work: release order vs story order, what filler is, and how AniMint builds franchise watch-order chains from AniList data.", body, faq_ld(faqs)))
+
+
+FILLER_DATA = [  # (series, total eps, filler eps) — checked 13 Dec 2026 against
+    # episode-guide sources (fan-wiki chapter mapping + Wikipedia episode lists);
+    # mixed/anime-canon episodes are NOT counted as filler. One Piece is ongoing,
+    # so its total keeps growing and its percentage will drift down.
+    ("Boruto", 293, 208), ("Bleach", 366, 159), ("Naruto", 220, 91),
+    ("Naruto Shippuden", 500, 191), ("Black Clover", 177, 35),
+    ("Inuyasha", 193, 37), ("Fairy Tail", 328, 50), ("Dragon Ball", 153, 20),
+    ("Blue Exorcist", 73, 9), ("Dragon Ball Z", 291, 30),
+    ("One Piece", 1180, 102), ("Fullmetal Alchemist: Brotherhood", 64, 2),
+    ("My Hero Academia", 170, 3), ("Demon Slayer", 63, 1),
+    ("Hunter x Hunter (2011)", 148, 2), ("Jujutsu Kaisen", 59, 0),
+    ("Fire Force", 73, 0), ("Attack on Titan", 89, 0), ("Dr. Stone", 94, 0),
+]
+
+
+def guide_filler():
+    faqs = [
+        ("What is a filler episode in anime?",
+         "A filler episode is anime-original material that does not adapt the manga (or novel) the series is based on. Studios make filler when a weekly show catches up to a slower-publishing manga and needs to buy time without overtaking the source story."),
+        ("Is it safe to skip filler episodes?",
+         "For the main story, yes. Filler arcs are written to leave the canon plot untouched, so the manga storyline never depends on them. The only cost is character breathing room — and the rare small callback. Mixed episodes (part manga, part original) and anime-canon episodes (adapted from official novels) are worth keeping."),
+        ("Which anime has the most filler?",
+         "Boruto, by a wide margin: about 71% of its 293 episodes (208) are filler. Next are Bleach (43.4%, 159 of 366), Naruto (41.4%, 91 of 220) and Naruto Shippuden (38.2%, 191 of 500). Modern seasonal shows like Jujutsu Kaisen, Attack on Titan and Dr. Stone have none."),
+        ("How much time do you save skipping filler?",
+         "At roughly 23 minutes an episode: skipping Bleach filler saves about 61 hours, Naruto Shippuden about 73 hours, Boruto about 80 hours, and One Piece about 39 hours despite its low 8.6% filler share. Use the planner above with your own pace to get your exact finish date."),
+        ("Why does One Piece have so little filler for its size?",
+         "One Piece stretches canon material with slower pacing instead of inventing whole arcs, so only about 8.6% of its 1,180 episodes are filler — short side trips between sagas rather than season-long detours. The trade-off is episodes that cover very little manga per week."),
+        ("Does skipping filler hurt the story or characters?",
+         "The plot, no. Some filler is genuinely loved — fans often keep Bleach's Zanpakuto arc (episodes 230–255), One Piece's G-8 arc (196–206) and Naruto's Kakashi-mask episode (101). Treat those as optional specials: skip first, come back if you miss the cast."),
+    ]
+    rows = "".join(
+        f"<tr><td>{i}</td><td>{name}</td><td>{total:,}</td><td>{filler}</td>"
+        f"<td>{filler/total*100:.1f}%</td><td>{round(filler*23/60)}h</td></tr>"
+        for i, (name, total, filler) in enumerate(
+            sorted(FILLER_DATA, key=lambda r: -r[2]/r[1]), 1))
+    options = "".join(
+        f'<option value="{i}">{name} — {filler/total*100:.1f}% filler</option>'
+        for i, (name, total, filler) in enumerate(FILLER_DATA))
+    import json as _json
+    data_js = _json.dumps([{"n": n, "t": t, "f": f} for n, t, f in FILLER_DATA])
+    body = f"""
+<main>
+  <div class="wrap article">
+    <section data-reveal class="block">
+      <h1>Anime Filler Episodes: Which Ones Can You Skip?</h1>
+      <p><strong>Answer in 10 seconds:</strong> filler is anime-only material made while the manga catches up, and
+      skipping it is safe for the story. The heaviest series is <strong>Boruto (71% filler)</strong>, then Bleach
+      (43.4%), Naruto (41.4%) and Naruto Shippuden (38.2%). One Piece is only 8.6% filler, and modern hits like
+      Jujutsu Kaisen, Attack on Titan and Dr. Stone have <strong>zero</strong>. Pick your series below to see exactly
+      how many episodes — and hours — you can skip.</p>
+      <h2>Filler skip planner</h2>
+      <p>Choose a series and your watching pace. The planner works out the canon-only episode count, the hours
+      skipping saves you (at about 23 minutes an episode), and when you would finish either way. Your choice is
+      remembered on this device only.</p>
+      <p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <select class="sel" id="fp-series" aria-label="Series">{options}</select>
+        <label>Episodes a day
+          <input id="fp-pace" type="number" min="1" max="50" value="4" style="width:4.5em;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink)"></label>
+        <button class="btn ghost" id="fp-copy" type="button">Copy my plan</button>
+      </p>
+      <p id="fp-out" aria-live="polite" style="font-size:1.05rem"></p>
+      <p class="muted">Free · No sign-up · Runs on your device · No watermark. Episode counts checked
+      13 December 2026; mixed and anime-canon episodes count as story, not filler. One Piece is still airing,
+      so its total grows weekly.</p>
+      <h2>Which anime has the most filler?</h2>
+      <p>The pattern is simple: the further a weekly anime ran ahead of its manga, the more filler it needed.
+      Shows made a season at a time sit at the bottom with none at all.</p>
+      <div style="overflow-x:auto"><table class="wo-table">
+        <thead><tr><th>#</th><th>Series</th><th>Episodes</th><th>Filler</th><th>Filler %</th><th>Hours saved</th></tr></thead>
+        <tbody>{rows}</tbody>
+      </table></div>
+      <h2>Canon, filler, mixed, anime-canon — the four labels</h2>
+      <ul>
+        <li><strong>Canon</strong> — adapts the manga. Always watch.</li>
+        <li><strong>Filler</strong> — anime-original, leaves the story untouched. Safe to skip.</li>
+        <li><strong>Mixed</strong> — part manga, part original padding. Watch; the canon scenes matter.</li>
+        <li><strong>Anime-canon</strong> — adapted from official novels or written with the author. Keep; it is real story.</li>
+      </ul>
+      <h2>Filler fans still tell you to watch</h2>
+      <p>Skipping everything is the fast route, not the only route. The detours fans most often keep:
+      One Piece's G-8 arc (episodes 196–206), Bleach's Zanpakuto Unknown Tales (230–255), Naruto Shippuden's
+      Kakashi Anbu story (349–361) and Naruto's Kakashi-mask episode (101). Our honest advice: skip first,
+      finish the story, then return for these as specials if you miss the cast.</p>
+      <h2>How to check any series yourself</h2>
+      <p>Compare the episode against the manga chapters it adapts — fan wikis list chapter mappings per episode,
+      and Wikipedia's episode lists flag anime-original arcs. When both agree an episode adapts no chapter, it is
+      filler. For franchise order around the filler, use AniMint's
+      <a href="/watch-order/">franchise watch orders</a> and the
+      <a href="/guides/watch-order-explained/">watch-order guide</a>; our sister site
+      <a href="https://anime-watch-order-wire.pages.dev" rel="noopener">Anime Watch-Order Wire</a> covers
+      watch orders and filler skips franchise by franchise.</p>
+      <h2>Common questions</h2>
+      {faq_html(faqs)}
+    </section>
+    {adslot("page-bottom")}
+  </div>
+</main>
+<script>
+(function(){{
+  var D={data_js},sel=document.getElementById('fp-series'),pace=document.getElementById('fp-pace'),
+      out=document.getElementById('fp-out'),copy=document.getElementById('fp-copy');
+  try{{var s=JSON.parse(localStorage.getItem('animint-filler')||'null');
+       if(s){{sel.value=s.i;pace.value=s.p;}}}}catch(e){{}}
+  function fmt(d){{return d.toLocaleDateString(undefined,{{day:'numeric',month:'short',year:'numeric'}});}}
+  function plan(){{
+    var r=D[+sel.value],p=Math.max(1,Math.min(50,+pace.value||1)),canon=r.t-r.f,
+        hrs=Math.round(r.f*23/60),now=new Date(),
+        dAll=new Date(now.getTime()+Math.ceil(r.t/p)*864e5),
+        dCanon=new Date(now.getTime()+Math.ceil(canon/p)*864e5);
+    var txt=r.n+': watch '+canon+' canon episodes, skip '+r.f+' filler ('+(r.f/r.t*100).toFixed(1)+
+      '%). Skipping saves about '+hrs+' hours. At '+p+' episode'+(p>1?'s':'')+' a day you finish the story by '+
+      fmt(dCanon)+' instead of '+fmt(dAll)+'.';
+    out.textContent=txt;
+    try{{localStorage.setItem('animint-filler',JSON.stringify({{i:sel.value,p:p}}));}}catch(e){{}}
+    return txt;
+  }}
+  sel.addEventListener('change',plan);pace.addEventListener('input',plan);plan();
+  copy.addEventListener('click',function(){{
+    var t=plan()+' Plan made free on AniMint: https://animint.pages.dev/guides/anime-filler-episodes/';
+    if(navigator.clipboard){{navigator.clipboard.writeText(t).then(function(){{
+      copy.textContent='Copied!';setTimeout(function(){{copy.textContent='Copy my plan';}},2000);}});}}
+  }});
+}})();
+</script>"""
+    PAGES.append(page("/guides/anime-filler-episodes/", "/guides/",
+                      "Anime Filler Episodes — Which Ones Can You Skip? | AniMint",
+                      "What filler episodes are, which anime has the most filler (Boruto 71%, Bleach 43.4%, Naruto 41.4%), how many hours skipping saves, and a free skip planner for 19 series.",
+                      body, faq_ld(faqs)))
 
 
 def guide_new():
@@ -2820,7 +2953,7 @@ def static_files():
             "/trending/", "/upcoming/", "/mylist/", "/watchlist/",
             "/guides/", "/guides/anime-seasons-explained/", "/guides/watch-order-explained/", "/guides/new-to-anime/",
             "/guides/anime-movies-vs-series/", "/guides/understanding-ratings-scores/",
-            "/about/", "/privacy/"] + [f"/genre/{s}/" for _, s, _, _, _ in ALL_GENRES]
+            "/guides/anime-filler-episodes/", "/about/", "/privacy/"] + [f"/genre/{s}/" for _, s, _, _, _ in ALL_GENRES]
     for _u in NEW_URLS:
         if _u not in urls:
             urls.append(_u)
@@ -3274,7 +3407,7 @@ def main():
     character_page(); archive_page(); gems_page(); trending_page(); upcoming_page(); mylist_page(); watchlist_page()
     scenes_pages(); legendary_episodes_page()
     openings_page(); genre_pages(); guides_index()
-    guide_seasons(); guide_watch_order(); guide_new(); guide_movies_vs_series()
+    guide_seasons(); guide_watch_order(); guide_filler(); guide_new(); guide_movies_vs_series()
     guide_ratings_scores(); about_page(); privacy_page()
     title_pages(); year_pages(); season_pages(); genre_format_pages(); recommendation_pages(); winter_2027_page(); watch_order_pages(); data_files()
     not_found()
