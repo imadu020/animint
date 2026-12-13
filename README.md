@@ -1,5 +1,8 @@
 # AniMint — the free anime fan hub
 
+Live: https://animint.pages.dev — seasonal charts, episode countdowns, watch orders,
+and the [anime filler episodes guide + skip planner](https://animint.pages.dev/guides/anime-filler-episodes/).
+
 Seasonal anime charts, a weekly airing schedule with live episode countdowns, top
 anime charts with a TV / movies / OVA & specials split, franchise watch orders, a
 recommendation finder and a guess-the-anime quiz — plus top manga charts (manga,
