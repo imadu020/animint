@@ -849,7 +849,7 @@
     function load(reset) {
       if (reset) { pageNo = 1; skeleton(box, 12); }
       var gen = ++seasonGen, pgNo = pageNo;
-      title.textContent = cur.season[0].toUpperCase() + cur.season.slice(1) + " " + cur.year;
+      title.textContent = "Anime Season Chart — " + cur.season[0].toUpperCase() + cur.season.slice(1) + " " + cur.year;
       chartLoad({
         url: "/assets/data/season-" + cur.season + "-" + cur.year + "-p" + pgNo + ".json",
         once: !reset,

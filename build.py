@@ -457,13 +457,43 @@ def static_top_section(heading, intro, records):
 
 
 def season_page():
+    faqs = [
+        ("What is an anime season chart?",
+         "An anime season chart lists the anime airing in one broadcast season — Winter, Spring, "
+         "Summer or Fall of a given year — so you can see a whole season at a glance instead of "
+         "title by title. On AniMint the chart loads the selected season from AniList, most "
+         "popular first, with each show's score, episode count and genres."),
+        ("Which anime season is it right now?",
+         "Anime seasons follow the Japanese broadcast calendar, and AniList counts December as "
+         "the following year's Winter season — so a show premiering in December 2026 belongs to "
+         "Winter 2027, not Fall 2026. This page opens on the current season automatically; use "
+         "the season buttons and year picker to browse any other season."),
+        ("Where does the season chart data come from?",
+         "Live from the AniList API in your browser, with a build-time snapshot as fallback so "
+         "the chart still renders if AniList is unreachable. Scores are AniList average scores "
+         "from fan ratings, so a brand-new season's scores move as more fans rate each show."),
+        ("What is the difference between the season chart and the schedule?",
+         "The season chart answers 'what is airing this season?' — every show in the season, "
+         "ranked. The weekly airing schedule answers 'what airs today?' — the same shows laid "
+         "out by weekday with next-episode countdowns."),
+    ]
+    fall_static = static_top_section(
+        "Fall 2026 anime — snapshot top 12 by score",
+        "The highest-scored Fall 2026 titles in AniMint's saved snapshot (Ecchi-genre titles "
+        "omitted from this curated list). This list is baked into the page, so it renders even "
+        "when the live database is unreachable. See the full "
+        "<a href=\"/season/fall-2026/\">Fall 2026 chart</a>, or plan ahead with "
+        "<a href=\"/season/winter-2027/\">Winter 2027 premieres</a>.",
+        ranked_anime(lambda r: r.get("season") == "FALL" and r.get("_effYear") == 2026, 12))
     body = f"""
 <main data-page="season">
   <div class="wrap">
     <section data-reveal class="block">
       <h1 id="season-title">Anime Season Chart</h1>
-      <p class="muted" style="max-width:46em">The anime season chart: every anime airing in the selected season, straight from AniList.
-      Pick a season and year to time-travel — or plan ahead with next season's announcements.</p>
+      <p class="muted" style="max-width:46em">The anime season chart: every anime airing in the selected season, straight from AniList,
+      most popular first — with scores, episode counts and genres on every card.
+      Pick a season and year to time-travel, check <a href="/season/winter-2027/">Winter 2027 premieres</a>,
+      or see what airs today on the <a href="/schedule/">weekly schedule</a>.</p>
       <div class="chiptabs" role="group" aria-label="Season">
         <button data-season-btn="winter" aria-pressed="false">❄️ Winter</button>
         <button data-season-btn="spring" aria-pressed="false">🌸 Spring</button>
@@ -478,16 +508,35 @@ def season_page():
     </section>
     {adslot("page-bottom")}
     <section data-reveal class="block article">
+      <h2>How to read the anime season chart</h2>
+      <p>The chart opens on the current season and orders shows by AniList popularity — how many
+      fans are tracking them — so the season's biggest titles come first. The score on each card is
+      the AniList average fan score out of 10; early in a season it rests on few ratings and moves
+      week to week, while a finished season's scores have settled. Tap any card for the full title
+      page, then keep track of what you are watching in <a href="/mylist/">My List</a> or build a
+      <a href="/watchlist/">watchlist</a> for the season.</p>
+      <p>Planning further ahead? <a href="/upcoming/">Upcoming anime &amp; manga</a> lists announced
+      titles with dates and countdowns, <a href="/trending/">Trending Now</a> shows what fans are
+      watching this week, and the <a href="/archive/">season archive</a> goes back through past
+      seasons year by year.</p>
+    </section>
+    {fall_static}
+    <section data-reveal class="block article">
       <h2>How anime seasons work</h2>
       <p>Anime runs in four seasons a year — Winter (December–February), Spring (March–May), Summer (June–August) and
       Fall (September–November) — and most shows air one episode a week for about three months (one “cour”).
-      New to seasons? Read our plain-language explainer: <a href="/guides/anime-seasons-explained/">Anime Seasons, Explained</a>.</p>
+      December premieres count as the following year's Winter season, which is why a December 2026
+      premiere appears under Winter 2027. New to seasons? Read our plain-language explainer:
+      <a href="/guides/anime-seasons-explained/">Anime Seasons, Explained</a>.</p>
+      <h2>Anime season chart — common questions</h2>
+      {faq_html(faqs)}
     </section>
   </div>
 </main>"""
     PAGES.append(page("/season/", "/season/", "Anime Season Chart — What's Airing This Season | AniMint",
-                      "Browse the full anime season chart: every show airing this season with scores, episode counts and genres — plus past and future seasons. Live data on AniMint.", body,
-                      snapshot_itemlist_ld("Fall 2026 Seasonal Anime Chart", "season-fall-2026-p1.json")))
+                      "Anime season chart: browse every anime airing this season — and any past or future season — with AniList scores, popularity, episode counts and genres. Free on AniMint.", body,
+                      [x for x in (snapshot_itemlist_ld("Fall 2026 Seasonal Anime Chart", "season-fall-2026-p1.json"),
+                                   faq_ld(faqs)) if x]))
 
 
 def top_page():
