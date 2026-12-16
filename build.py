@@ -249,8 +249,196 @@ def footer():
 </html>"""
 
 
+# --- Ads fix 16 Dec 2026 (batch B): placement postprocessor, applied
+# to every generated page so rebuilds keep Native near result/FAQ,
+# leaderboard below hero, 300x250 at end. See assets/js/ads.js.
+def fix_ads_html(html, site):
+    import re as _re
+    # cache-bust loader + stylesheet so the fix reaches returning visitors
+    html = _re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=adsfix16', html)
+    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=adsfix16', html)
+    if 'ad-slot' not in html:
+        return html
+    NATIVE = '<div class="ad-slot native-slot" data-slot="native"></div>'
+    LEADER = '<div class="ad-slot leader-slot" data-slot="page-top"></div>'
+    BOTTOM = '<div class="ad-slot" data-slot="page-bottom"></div>'
+    if site == 'arrival-atlas':
+        BOTTOM = '<div class="ad-slot wrap" data-slot="page-bottom"></div>'
+        LEADER = '<div class="ad-slot wrap leader-slot" data-slot="page-top"></div>'
+    if site == 'eta-atlas':
+        BOTTOM = '<div class="ad-slot wrap" data-slot="page-bottom"></div>'
+        LEADER = '<div class="ad-slot wrap leader-slot" data-slot="page-top"></div>'
+    if site == 'citizenship-atlas':
+        BOTTOM = '<div class="ad-slot bottom-slot" data-slot="page-bottom"></div>'
+
+    def slot_div(name):
+        m = _re.search(r'<div[^>]*data-slot="' + name + r'"[^>]*></div>', html)
+        return m
+
+    def section_start_before(pos):
+        """Start of the <section> enclosing position pos, if it opens nearby."""
+        s = html.rfind('<section', 0, pos)
+        if s >= 0 and pos - s < 400 and '</section>' not in html[s:pos]:
+            return s
+        return pos
+
+    def insert_at(pos, snippet):
+        nonlocal html
+        html = html[:pos] + snippet + '\n' + html[pos:]
+
+    # --- DraftMint: Native (tool-bottom) was buried after Other-tools/FAQ.
+    # Move it directly below the tool card (before the guide section).
+    if site == 'draftmint':
+        m = slot_div('tool-bottom')
+        g0 = html.find('<section class="guide">')
+        if m and 'native-slot' in m.group(0):
+            return html  # already moved (idempotent)
+        if m:
+            div = m.group(0).replace('class="ad-slot"', 'class="ad-slot native-slot"')
+            html = html[:m.start()] + html[m.end():]
+            g = html.find('<section class="guide">')
+            if g < 0:
+                g = html.find('<section class="content-sec">')
+            if g < 0:  # about/privacy: after the first content card
+                c = html.find('<div class="card"')
+                if c >= 0:
+                    depth, i = 0, c
+                    for mm in _re.finditer(r'<div\b|</div>', html[c:]):
+                        depth += 1 if mm.group(0) == '<div' else -1
+                        if depth == 0:
+                            i = c + mm.end(); break
+                    g = i
+            if g < 0:
+                g = m.start()  # keep original spot rather than drop it
+            insert_at(g, div)
+        # leader stacked directly on the 300: move leader mid-page
+        lm = slot_div('leader'); bm = slot_div('page-bottom')
+        if lm and bm and abs(lm.start() - bm.start()) < 200:
+            div = lm.group(0)
+            html = html[:lm.start()] + html[lm.end():]
+            anchor = _re.search(r'<h2[^>]*>[^<]*(?:Other tools|Questions people ask)', html)
+            if anchor:
+                insert_at(section_start_before(anchor.start()), div)
+            else:
+                cards = [mm.start() for mm in _re.finditer(r'<div class="card"', html)]
+                insert_at(cards[-1] if cards else slot_div('page-bottom').start(), div)
+        return html
+
+    # --- Wire sites: leaderboard sat above the hero (before <main>).
+    # Move it below the hero / page-head, or below the article title block.
+    if site in ('travel-rules-wire', 'anime-watch-order-wire'):
+        m = slot_div('page-top')
+        if m and m.start() < html.find('<main'):
+            div = m.group(0)
+            html = html[:m.start()] + html[m.end():]
+            hero = _re.search(r'<section[^>]*class="[^"]*(?:hero|page-head)[^"]*"[^>]*>', html)
+            if hero:
+                depth, end = 0, hero.end()
+                for mm in _re.finditer(r'<section\b|</section>', html[hero.start():]):
+                    depth += 1 if mm.group(0) == '<section' else -1
+                    if depth == 0:
+                        end = hero.start() + mm.end(); break
+                insert_at(end, div)
+            else:
+                h2 = html.find('<h2')
+                if h2 >= 0:
+                    insert_at(h2, div)
+
+    # --- Convert an existing mid-page 300 slot into the Native slot where it
+    # already sits next to the result/tool (no extra ad added).
+    converted = False
+    for mid in ('below-programmes', 'below-checker'):
+        m = slot_div(mid)
+        if m:
+            html = html[:m.start()] + NATIVE + html[m.end():]
+            converted = True
+
+    # --- Arrival: results 300 stacked directly on page-bottom 300: drop the
+    # duplicate end slot (the 300 stays at the results screen).
+    if site == 'arrival-atlas':
+        html = _re.sub(r'(<div[^>]*data-slot="results"[^>]*></div>)\s*<div[^>]*data-slot="page-bottom"[^>]*></div>',
+                       r'\1', html)
+
+    bottom = slot_div('page-bottom')
+    native = slot_div('native')
+
+    # --- Native placement: near result/tool, before FAQ; 300 at page end.
+    if not native and not converted:
+        if bottom:
+            bpos = bottom.start()
+            faq = _re.search(r'<h2[^>]*>[^<]*(?:[Qq]uestions|FAQ|Frequently asked)', html)
+            if faq and faq.start() < bpos:
+                insert_at(section_start_before(faq.start()), NATIVE)
+            elif faq and faq.start() > bpos:
+                # page-bottom already sits before the FAQ: Native takes that
+                # spot, the 300 moves to the end (before related/footer).
+                html = html[:bpos] + NATIVE + html[bottom.end():]
+                anchor = _re.search(r'<h2[^>]*>[^<]*(?:Related sites|All our websites|Other countries|Other programmes|More by|More from)', html[faq.start():])
+                f = html.find('<footer')
+                if anchor and (f < 0 or faq.start() + anchor.start() < f):
+                    insert_at(section_start_before(faq.start() + anchor.start()), BOTTOM)
+                else:
+                    insert_at(f if f >= 0 else len(html), BOTTOM)
+            else:
+                anchor = _re.search(r'<h2[^>]*>[^<]*(?:More from|More by|Related sites|All our websites|Other countries|Other programmes)', html)
+                if anchor and anchor.start() < bpos:
+                    insert_at(section_start_before(anchor.start()), NATIVE)
+                else:
+                    # mid-page section boundary if a clean one exists,
+                    # else Native takes the bottom spot and the 300 goes
+                    # last (before footer, after related/closing bands)
+                    secs = [mm.end() for mm in _re.finditer(r'</section>', html) if mm.end() < bpos]
+                    h1 = html.find('</h1>')
+                    secs = [s for s in secs if s > h1 and bpos * 0.25 < s < bpos * 0.8
+                            and 'ad-slot' not in html[s:s + 120]
+                            and 'ad-slot' not in html[max(0, s - 200):s]]
+                    arts = [mm.end() for mm in _re.finditer(r'</article>', html) if mm.end() < bpos]
+                    if secs:
+                        insert_at(min(secs, key=lambda s: abs(s - bpos * 0.5)), NATIVE)
+                    elif len(arts) >= 6:
+                        # list/grid page: Native mid-grid, 300 stays at end
+                        insert_at(arts[len(arts) // 2], NATIVE)
+                    else:
+                        html = html[:bpos] + NATIVE + html[bottom.end():]
+                        f = html.find('<footer')
+                        insert_at(f if f >= 0 else len(html), BOTTOM)
+        else:
+            # no end slot at all: Native before related/footer, 300 last
+            anchor = _re.search(r'<h2[^>]*>[^<]*(?:Related sites|All our websites)', html)
+            if anchor:
+                insert_at(section_start_before(anchor.start()), NATIVE)
+            f = html.find('<footer')
+            insert_at(f if f >= 0 else len(html), BOTTOM)
+
+    # --- Leaderboard missing (AniMint inner pages etc.): add below hero,
+    # i.e. after the first content section. Existing key, desktop only
+    # (CSS hides .leader-slot / page-top on phones, loader viewport-gates).
+    if not slot_div('page-top') and site != 'draftmint':
+        h1 = html.find('</h1>')
+        first_slot = html.find('ad-slot')
+        secs = [mm.end() for mm in _re.finditer(r'</section>', html)
+                if mm.end() > h1 and (first_slot < 0 or mm.end() < first_slot)]
+        spot = None
+        for s in secs:
+            if 'ad-slot' not in html[s:s + 160]:
+                spot = s; break
+        if spot is not None:
+            insert_at(spot, LEADER)
+        else:
+            # below the hero intro: before the grid / first heading
+            art = html.find('<article', h1 if h1 >= 0 else 0)
+            h2 = html.find('<h2', h1 if h1 >= 0 else 0)
+            spot = art if art >= 0 else h2
+            if spot >= 0:
+                insert_at(spot, LEADER)
+            elif h1 >= 0:
+                insert_at(h1 + len('</h1>'), LEADER)
+    return html
+
+
 def page(path, current, title, desc, body, ld=None, extra="", robots="index, follow", canonical=True):
     html = head(title, desc, path, ld, extra, robots=robots, canonical=canonical) + header(current) + body + footer()
+    html = fix_ads_html(html, 'animint')
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
