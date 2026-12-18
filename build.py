@@ -100,8 +100,8 @@ def head(title, desc, path, ld=None, extra="", robots="index, follow", canonical
 <link rel="preconnect" href="https://graphql.anilist.co">
 <link rel="preconnect" href="https://s4.anilist.co">
 <link rel="preconnect" href="https://media.kitsu.app">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=20261209e1">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
 {ld_html}{extra}</head>
 """
 
@@ -243,7 +243,7 @@ def footer():
     For legal free watching, see Dreamland. AniMint is not affiliated with AniList or Kitsu.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=20261209e1"></script>
+<script src="/assets/js/ads.js?v=adsfix16"></script>
 <script src="/assets/js/app.js?v=20261211a1"></script>
 </body>
 </html>"""
@@ -256,7 +256,7 @@ def fix_ads_html(html, site):
     import re as _re
     # cache-bust loader + stylesheet so the fix reaches returning visitors
     html = _re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=adsfix16', html)
-    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=design16', html)
+    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=rounded18', html)
     if 'ad-slot' not in html:
         return html
     NATIVE = '<div class="ad-slot native-slot" data-slot="native"></div>'
@@ -473,7 +473,7 @@ def home():
   <div class="wrap">
     <div class="hero">
       <span class="kicker">For anime fans · Free · No sign-up</span>
-      <h1>Every anime season, <span class="hl">one fresh hub.</span></h1>
+      <h1>Anime seasons, episodes and what to watch next</h1>
       <p class="lede">What is airing this season, when the next episode lands, what to watch next —
       AniMint pulls live data from AniList so you stop scrolling and start watching.</p>
       {search_form()}
