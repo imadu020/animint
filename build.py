@@ -102,6 +102,7 @@ def head(title, desc, path, ld=None, extra="", robots="index, follow", canonical
 <link rel="preconnect" href="https://media.kitsu.app">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
+<link rel="stylesheet" href="/assets/cine3d.css?v=scene19"><script src="/assets/cine3d.js?v=scene19" defer></script>
 {ld_html}{extra}</head>
 """
 
