@@ -1,15 +1,11 @@
-/* AniMint - ad loader (Adsterra, existing keys only).
-   Placements fixed 16 Dec 2026 (batch B, same fix as ImageTools):
-   page-top = 728x90 leaderboard below hero (desktop only).
-   native = Native banner near result/tool, before FAQ.
-   page-bottom = 300x250 at page end.
-   One Native per page, every slot labelled on fill, no popunder,
-   no social bar, no sticky. Empty slots render nothing. */
+/* AniMint - ad loader (Adsterra, existing Native key only).
+   Imad ads order 20 Dec 2026: exactly ONE Native banner per page,
+   near the main content/tool. Leaderboard, 300x250 and the footer
+   Sponsored smartlink were removed. No popunder, no social bar,
+   no sticky. Empty slot renders nothing; label shows only on fill. */
 window.ADS_CONFIG = {
   slots: {
-    "page-top": "<script>atOptions={'key':'2f5f93dbf04d5bc7693ac3abcacaee1f','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/2f5f93dbf04d5bc7693ac3abcacaee1f/invoke.js\"></script>",
-    "native": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/6a9bf9dd415a9e67208465da273e0c33/invoke.js\"></script><div id=\"container-6a9bf9dd415a9e67208465da273e0c33\"></div>",
-    "page-bottom": "<script>atOptions={'key':'c87e44e6f079689262d6ab0dc562fe96','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/c87e44e6f079689262d6ab0dc562fe96/invoke.js\"></script>"
+    "native": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/6a9bf9dd415a9e67208465da273e0c33/invoke.js\"></script><div id=\"container-6a9bf9dd415a9e67208465da273e0c33\"></div>"
   }
 };
 

@@ -53,7 +53,7 @@
  }
 }
 </script>
-<style>:root{--cine-accent:#f472b6;--cine-accent2:#a78bfa}</style><link rel="stylesheet" href="/assets/cine3d.css?v=scene19"></head>
+<style>:root{--cine-accent:#f472b6;--cine-accent2:#a78bfa}</style><link rel="stylesheet" href="/assets/cine3d.css?v=scene19"><style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style></head>
 <body>
 <header class="site-header">
   <div class="wrap header-in">
@@ -69,7 +69,7 @@
       <h1>Anime seasons, episodes and what to watch next</h1>
       <p class="lede">What is airing this season, when the next episode lands, what to watch next —
       AniMint pulls live data from AniList so you stop scrolling and start watching.</p>
-      <form class="searchbar" data-search role="search"><input type="search" name="q" placeholder="Search any anime — try “Frieren”…" aria-label="Search anime" autocomplete="off"><button class="btn" type="submit">Search</button></form>
+      <form class="searchbar" data-search role="search"><label class="sr-only" for="anime-search">Search anime</label><input id="anime-search" type="search" name="q" placeholder="Search any anime — try “Frieren”…" aria-label="Search anime" autocomplete="off"><button class="btn" type="submit">Search</button></form>
       <p class="muted small">Live data via the AniList API. AniMint never hosts episodes — title pages link to official streaming.</p>
       <nav class="quickbar" aria-label="Quick jumps">
         <a href="/trending/">Trending now</a>
@@ -89,21 +89,21 @@
         <div class="stat"><span class="num">8</span><span class="lbl">rounds in the guess-the-anime quiz</span></div>
       </div>
       <p class="src">Show data, scores and artwork from <strong>AniList</strong> · build-time catalogue snapshot from <strong>Kitsu</strong>.</p>
+      <p class="src">Data attribution: show data, scores and artwork are provided by <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a> through its free API (adult titles are filtered out). If AniList is busy or unreachable, AniMint falls back to a saved catalogue snapshot, so charts still load — countdowns then wait for the live data. AniMint is not affiliated with AniList or Kitsu and never hosts episodes; title pages link to official streaming.</p>
     </div>
 
     <section data-reveal class="block">
-      <div class="cotd" id="cotd"><p class="muted">Loading today's character…</p></div>
+      <div class="cotd" id="cotd"><p class="muted">Loading today's character from AniList… Meanwhile, meet the <a href="/characters/">most-loved anime characters</a>.</p></div>
     </section>
 
     <section data-reveal class="block tint">
       <div class="section-head"><span class="eyebrow">Today</span><h2>Airing today</h2><a class="more" href="/schedule/">Full weekly schedule →</a></div>
       <p class="muted">The most-followed shows with an episode today, and a live countdown to each drop (Japan time).</p>
-      <div id="airing-today"></div>
+      <div id="airing-today"><p class="muted">Loading today's airing list from AniList… If it does not load, the <a href="/schedule/">full weekly schedule</a> shows every episode day with countdowns to each drop.</p></div>
     </section>
-    <div class="ad-slot" data-slot="page-top"></div>
     <section data-reveal class="block">
       <div class="section-head"><span class="eyebrow">Season chart</span><h2>This season's chart</h2><a class="more" href="/season/">Browse the whole season →</a></div>
-      <div id="season-now"></div>
+      <div id="season-now"><p class="muted">Loading this season's chart from AniList… You can also <a href="/season/">browse the whole season chart</a>, <a href="/upcoming/">see upcoming anime</a> or <a href="/trending/">check what is trending now</a>.</p></div>
     </section><div class="ad-slot native-slot" data-slot="native"></div>
 
 
@@ -138,12 +138,12 @@
     <section data-reveal class="block">
       <div class="section-head"><span class="eyebrow">This week</span><h2>Trending now</h2><a class="more" href="/trending/">Trending + next-season hype →</a></div>
       <p class="muted">What the whole AniList community is watching and talking about this week — ranked by AniList's live trending score.</p>
-      <div id="trending-strip"></div>
+      <div id="trending-strip"><p class="muted">Loading trending anime from AniList… The <a href="/trending/">trending page</a> has the full list plus next-season hype.</p></div>
     </section>
 
     <section data-reveal class="block tint">
       <div class="section-head"><span class="eyebrow">All time</span><h2>Top anime of all time</h2><a class="more" href="/top/">Full chart →</a></div>
-      <div id="top-strip"></div>
+      <div id="top-strip"><p class="muted">Loading the all-time top anime from AniList… The <a href="/top/">full top-anime chart</a> ranks the highest-rated titles ever.</p></div>
     </section>
 
     <section data-reveal class="block">
@@ -169,8 +169,6 @@
       </p>
       <p class="fine">AniMint never hosts episodes — every title page links out to official streaming.</p>
     </section>
-    <div class="ad-slot" data-slot="page-bottom"></div>
-    
     <section data-reveal class="block fleetdir" id="all-our-websites">
       <h2>All our websites</h2>
       <p class="muted">Every free site we make — no sign-up anywhere.</p>
@@ -186,7 +184,6 @@
       <a href="/about/">About AniMint</a>
       <a href="/privacy/">Privacy</a>
       <a href="/#all-our-websites">All our websites</a>
-      <a href="https://araplhn.org/4/8af1c21f8e1f5c04996908ad0fb60765" target="_blank" rel="sponsored noopener">Sponsored</a>
       <a href="/trending/">Trending Now</a>
       <a href="/upcoming/">Upcoming</a>
       <a href="/mylist/">My List</a>
@@ -211,7 +208,7 @@
     For legal free watching, see Dreamland. AniMint is not affiliated with AniList or Kitsu.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=adsfix16"></script>
+<script src="/assets/js/ads.js?v=native20dec"></script>
 <script src="/assets/js/app.js?v=20261211a1"></script>
 <script src="/assets/cine3d.js?v=scene19" defer></script></body>
 </html>

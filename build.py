@@ -121,7 +121,10 @@ def header(current):
 
 
 def adslot(slot):
-    return f'<div class="ad-slot" data-slot="{slot}"></div>'
+    # 20 Dec 2026 ads order: exactly one Native per page (fix_ads_html
+    # dedupes if a template asks twice). Old page-top/page-bottom
+    # slots now render the Native unit near the main content.
+    return '<div class="ad-slot native-slot" data-slot="native"></div>'
 
 
 
@@ -219,7 +222,6 @@ def footer():
       <a href="/about/">About AniMint</a>
       <a href="/privacy/">Privacy</a>
       <a href="/#all-our-websites">All our websites</a>
-      <a href="https://araplhn.org/4/8af1c21f8e1f5c04996908ad0fb60765" target="_blank" rel="sponsored noopener">Sponsored</a>
       <a href="/trending/">Trending Now</a>
       <a href="/upcoming/">Upcoming</a>
       <a href="/mylist/">My List</a>
@@ -244,198 +246,38 @@ def footer():
     For legal free watching, see Dreamland. AniMint is not affiliated with AniList or Kitsu.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js?v=adsfix16"></script>
+<script src="/assets/js/ads.js?v=native20dec"></script>
 <script src="/assets/js/app.js?v=20261211a1"></script>
 </body>
 </html>"""
 
 
-# --- Ads fix 16 Dec 2026 (batch B): placement postprocessor, applied
-# to every generated page so rebuilds keep Native near result/FAQ,
-# leaderboard below hero, 300x250 at end. See assets/js/ads.js.
+# --- Ads order 20 Dec 2026: one Native per page only. See assets/js/ads.js.
 def fix_ads_html(html, site):
+    """20 Dec 2026 ads order: exactly ONE Native banner per page, near
+    the main content. Strip leaderboard/300x250 slots and the footer
+    Sponsored smartlink; dedupe Native; if a page has none, insert it
+    after the first content section following the H1."""
     import re as _re
-    # cache-bust loader + stylesheet so the fix reaches returning visitors
-    html = _re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=adsfix16', html)
+    html = _re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=native20dec', html)
     html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=rounded18', html)
-    if 'ad-slot' not in html:
-        return html
-    NATIVE = '<div class="ad-slot native-slot" data-slot="native"></div>'
-    LEADER = '<div class="ad-slot leader-slot" data-slot="page-top"></div>'
-    BOTTOM = '<div class="ad-slot" data-slot="page-bottom"></div>'
-    if site == 'arrival-atlas':
-        BOTTOM = '<div class="ad-slot wrap" data-slot="page-bottom"></div>'
-        LEADER = '<div class="ad-slot wrap leader-slot" data-slot="page-top"></div>'
-    if site == 'eta-atlas':
-        BOTTOM = '<div class="ad-slot wrap" data-slot="page-bottom"></div>'
-        LEADER = '<div class="ad-slot wrap leader-slot" data-slot="page-top"></div>'
-    if site == 'citizenship-atlas':
-        BOTTOM = '<div class="ad-slot bottom-slot" data-slot="page-bottom"></div>'
-
-    def slot_div(name):
-        m = _re.search(r'<div[^>]*data-slot="' + name + r'"[^>]*></div>', html)
-        return m
-
-    def section_start_before(pos):
-        """Start of the <section> enclosing position pos, if it opens nearby."""
-        s = html.rfind('<section', 0, pos)
-        if s >= 0 and pos - s < 400 and '</section>' not in html[s:pos]:
-            return s
-        return pos
-
-    def insert_at(pos, snippet):
-        nonlocal html
-        html = html[:pos] + snippet + '\n' + html[pos:]
-
-    # --- DraftMint: Native (tool-bottom) was buried after Other-tools/FAQ.
-    # Move it directly below the tool card (before the guide section).
-    if site == 'draftmint':
-        m = slot_div('tool-bottom')
-        g0 = html.find('<section class="guide">')
-        if m and 'native-slot' in m.group(0):
-            return html  # already moved (idempotent)
-        if m:
-            div = m.group(0).replace('class="ad-slot"', 'class="ad-slot native-slot"')
-            html = html[:m.start()] + html[m.end():]
-            g = html.find('<section class="guide">')
-            if g < 0:
-                g = html.find('<section class="content-sec">')
-            if g < 0:  # about/privacy: after the first content card
-                c = html.find('<div class="card"')
-                if c >= 0:
-                    depth, i = 0, c
-                    for mm in _re.finditer(r'<div\b|</div>', html[c:]):
-                        depth += 1 if mm.group(0) == '<div' else -1
-                        if depth == 0:
-                            i = c + mm.end(); break
-                    g = i
-            if g < 0:
-                g = m.start()  # keep original spot rather than drop it
-            insert_at(g, div)
-        # leader stacked directly on the 300: move leader mid-page
-        lm = slot_div('leader'); bm = slot_div('page-bottom')
-        if lm and bm and abs(lm.start() - bm.start()) < 200:
-            div = lm.group(0)
-            html = html[:lm.start()] + html[lm.end():]
-            anchor = _re.search(r'<h2[^>]*>[^<]*(?:Other tools|Questions people ask)', html)
-            if anchor:
-                insert_at(section_start_before(anchor.start()), div)
-            else:
-                cards = [mm.start() for mm in _re.finditer(r'<div class="card"', html)]
-                insert_at(cards[-1] if cards else slot_div('page-bottom').start(), div)
-        return html
-
-    # --- Wire sites: leaderboard sat above the hero (before <main>).
-    # Move it below the hero / page-head, or below the article title block.
-    if site in ('travel-rules-wire', 'anime-watch-order-wire'):
-        m = slot_div('page-top')
-        if m and m.start() < html.find('<main'):
-            div = m.group(0)
-            html = html[:m.start()] + html[m.end():]
-            hero = _re.search(r'<section[^>]*class="[^"]*(?:hero|page-head)[^"]*"[^>]*>', html)
-            if hero:
-                depth, end = 0, hero.end()
-                for mm in _re.finditer(r'<section\b|</section>', html[hero.start():]):
-                    depth += 1 if mm.group(0) == '<section' else -1
-                    if depth == 0:
-                        end = hero.start() + mm.end(); break
-                insert_at(end, div)
-            else:
-                h2 = html.find('<h2')
-                if h2 >= 0:
-                    insert_at(h2, div)
-
-    # --- Convert an existing mid-page 300 slot into the Native slot where it
-    # already sits next to the result/tool (no extra ad added).
-    converted = False
-    for mid in ('below-programmes', 'below-checker'):
-        m = slot_div(mid)
-        if m:
-            html = html[:m.start()] + NATIVE + html[m.end():]
-            converted = True
-
-    # --- Arrival: results 300 stacked directly on page-bottom 300: drop the
-    # duplicate end slot (the 300 stays at the results screen).
-    if site == 'arrival-atlas':
-        html = _re.sub(r'(<div[^>]*data-slot="results"[^>]*></div>)\s*<div[^>]*data-slot="page-bottom"[^>]*></div>',
-                       r'\1', html)
-
-    bottom = slot_div('page-bottom')
-    native = slot_div('native')
-
-    # --- Native placement: near result/tool, before FAQ; 300 at page end.
-    if not native and not converted:
-        if bottom:
-            bpos = bottom.start()
-            faq = _re.search(r'<h2[^>]*>[^<]*(?:[Qq]uestions|FAQ|Frequently asked)', html)
-            if faq and faq.start() < bpos:
-                insert_at(section_start_before(faq.start()), NATIVE)
-            elif faq and faq.start() > bpos:
-                # page-bottom already sits before the FAQ: Native takes that
-                # spot, the 300 moves to the end (before related/footer).
-                html = html[:bpos] + NATIVE + html[bottom.end():]
-                anchor = _re.search(r'<h2[^>]*>[^<]*(?:Related sites|All our websites|Other countries|Other programmes|More by|More from)', html[faq.start():])
-                f = html.find('<footer')
-                if anchor and (f < 0 or faq.start() + anchor.start() < f):
-                    insert_at(section_start_before(faq.start() + anchor.start()), BOTTOM)
-                else:
-                    insert_at(f if f >= 0 else len(html), BOTTOM)
-            else:
-                anchor = _re.search(r'<h2[^>]*>[^<]*(?:More from|More by|Related sites|All our websites|Other countries|Other programmes)', html)
-                if anchor and anchor.start() < bpos:
-                    insert_at(section_start_before(anchor.start()), NATIVE)
-                else:
-                    # mid-page section boundary if a clean one exists,
-                    # else Native takes the bottom spot and the 300 goes
-                    # last (before footer, after related/closing bands)
-                    secs = [mm.end() for mm in _re.finditer(r'</section>', html) if mm.end() < bpos]
-                    h1 = html.find('</h1>')
-                    secs = [s for s in secs if s > h1 and bpos * 0.25 < s < bpos * 0.8
-                            and 'ad-slot' not in html[s:s + 120]
-                            and 'ad-slot' not in html[max(0, s - 200):s]]
-                    arts = [mm.end() for mm in _re.finditer(r'</article>', html) if mm.end() < bpos]
-                    if secs:
-                        insert_at(min(secs, key=lambda s: abs(s - bpos * 0.5)), NATIVE)
-                    elif len(arts) >= 6:
-                        # list/grid page: Native mid-grid, 300 stays at end
-                        insert_at(arts[len(arts) // 2], NATIVE)
-                    else:
-                        html = html[:bpos] + NATIVE + html[bottom.end():]
-                        f = html.find('<footer')
-                        insert_at(f if f >= 0 else len(html), BOTTOM)
-        else:
-            # no end slot at all: Native before related/footer, 300 last
-            anchor = _re.search(r'<h2[^>]*>[^<]*(?:Related sites|All our websites)', html)
-            if anchor:
-                insert_at(section_start_before(anchor.start()), NATIVE)
-            f = html.find('<footer')
-            insert_at(f if f >= 0 else len(html), BOTTOM)
-
-    # --- Leaderboard missing (AniMint inner pages etc.): add below hero,
-    # i.e. after the first content section. Existing key, desktop only
-    # (CSS hides .leader-slot / page-top on phones, loader viewport-gates).
-    if not slot_div('page-top') and site != 'draftmint':
+    html = _re.sub(r'<div[^>]*data-slot="(?:page-top|page-bottom)"[^>]*></div>\s*', '', html)
+    html = _re.sub(r'\s*<a href="https://araplhn\.org/[^"]*"[^>]*>Sponsored</a>', '', html)
+    natives = list(_re.finditer(r'<div[^>]*data-slot="native"[^>]*></div>', html))
+    for m in reversed(natives[1:]):
+        html = html[:m.start()] + html[m.end():]
+    if not natives and '<main' in html:
+        NATIVE = '<div class="ad-slot native-slot" data-slot="native"></div>'
         h1 = html.find('</h1>')
-        first_slot = html.find('ad-slot')
-        secs = [mm.end() for mm in _re.finditer(r'</section>', html)
-                if mm.end() > h1 and (first_slot < 0 or mm.end() < first_slot)]
-        spot = None
-        for s in secs:
-            if 'ad-slot' not in html[s:s + 160]:
-                spot = s; break
-        if spot is not None:
-            insert_at(spot, LEADER)
+        sec = html.find('</section>', h1 if h1 >= 0 else 0)
+        if sec >= 0:
+            pos = sec + len('</section>')
+            html = html[:pos] + '\n' + NATIVE + html[pos:]
         else:
-            # below the hero intro: before the grid / first heading
-            art = html.find('<article', h1 if h1 >= 0 else 0)
-            h2 = html.find('<h2', h1 if h1 >= 0 else 0)
-            spot = art if art >= 0 else h2
-            if spot >= 0:
-                insert_at(spot, LEADER)
-            elif h1 >= 0:
-                insert_at(h1 + len('</h1>'), LEADER)
+            f = html.find('<footer')
+            if f >= 0:
+                html = html[:f] + NATIVE + '\n' + html[f:]
     return html
-
 
 def page(path, current, title, desc, body, ld=None, extra="", robots="index, follow", canonical=True):
     html = head(title, desc, path, ld, extra, robots=robots, canonical=canonical) + header(current) + body + footer()
@@ -449,7 +291,7 @@ def page(path, current, title, desc, body, ld=None, extra="", robots="index, fol
 
 def search_form(placeholder="Search any anime — try “Frieren”…"):
     return (f'<form class="searchbar" data-search role="search">'
-            f'<input type="search" name="q" placeholder="{placeholder}" aria-label="Search anime" autocomplete="off">'
+            f'<label class="sr-only" for="anime-search">Search anime</label><input id="anime-search" type="search" name="q" placeholder="{placeholder}" aria-label="Search anime" autocomplete="off">'
             f'<button class="btn" type="submit">Search</button></form>')
 
 
@@ -497,21 +339,22 @@ def home():
         <div class="stat"><span class="num">8</span><span class="lbl">rounds in the guess-the-anime quiz</span></div>
       </div>
       <p class="src">Show data, scores and artwork from <strong>AniList</strong> · build-time catalogue snapshot from <strong>Kitsu</strong>.</p>
+      <p class="src">Data attribution: show data, scores and artwork are provided by <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a> through its free API (adult titles are filtered out). If AniList is busy or unreachable, AniMint falls back to a saved catalogue snapshot, so charts still load — countdowns then wait for the live data. AniMint is not affiliated with AniList or Kitsu and never hosts episodes; title pages link to official streaming.</p>
     </div>
 
     <section data-reveal class="block">
-      <div class="cotd" id="cotd"><p class="muted">Loading today's character…</p></div>
+      <div class="cotd" id="cotd"><p class="muted">Loading today's character from AniList… Meanwhile, meet the <a href="/characters/">most-loved anime characters</a>.</p></div>
     </section>
 
     <section data-reveal class="block tint">
       <div class="section-head"><span class="eyebrow">Today</span><h2>Airing today</h2><a class="more" href="/schedule/">Full weekly schedule →</a></div>
       <p class="muted">The most-followed shows with an episode today, and a live countdown to each drop (Japan time).</p>
-      <div id="airing-today"></div>
+      <div id="airing-today"><p class="muted">Loading today's airing list from AniList… If it does not load, the <a href="/schedule/">full weekly schedule</a> shows every episode day with countdowns to each drop.</p></div>
     </section>
     {adslot("page-top")}
     <section data-reveal class="block">
       <div class="section-head"><span class="eyebrow">Season chart</span><h2>This season's chart</h2><a class="more" href="/season/">Browse the whole season →</a></div>
-      <div id="season-now"></div>
+      <div id="season-now"><p class="muted">Loading this season's chart from AniList… You can also <a href="/season/">browse the whole season chart</a>, <a href="/upcoming/">see upcoming anime</a> or <a href="/trending/">check what is trending now</a>.</p></div>
     </section>
 
     <section data-reveal class="block tint">
@@ -545,12 +388,12 @@ def home():
     <section data-reveal class="block">
       <div class="section-head"><span class="eyebrow">This week</span><h2>Trending now</h2><a class="more" href="/trending/">Trending + next-season hype →</a></div>
       <p class="muted">What the whole AniList community is watching and talking about this week — ranked by AniList's live trending score.</p>
-      <div id="trending-strip"></div>
+      <div id="trending-strip"><p class="muted">Loading trending anime from AniList… The <a href="/trending/">trending page</a> has the full list plus next-season hype.</p></div>
     </section>
 
     <section data-reveal class="block tint">
       <div class="section-head"><span class="eyebrow">All time</span><h2>Top anime of all time</h2><a class="more" href="/top/">Full chart →</a></div>
-      <div id="top-strip"></div>
+      <div id="top-strip"><p class="muted">Loading the all-time top anime from AniList… The <a href="/top/">full top-anime chart</a> ranks the highest-rated titles ever.</p></div>
     </section>
 
     <section data-reveal class="block">
